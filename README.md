@@ -4,9 +4,9 @@
 
 ## 在线试玩
 
-用手机、平板或电脑打开[兔兔漫游记](https://shelllayer.github.io/tutu-play/)。首次由大人确认五个入口，再点「出发」。线上试玩使用手绘街区，五个场景、小游戏、语音和音乐都能玩。地点、画作和积木保存在当前设备的浏览器中。
+用手机、平板或电脑打开[兔兔漫游记](https://shelllayer.github.io/tutu-neighborhood/)。首次由大人确认五个入口，再点「出发」。线上试玩使用手绘街区，五个场景、小游戏、语音和音乐都能玩。地点、画作和积木保存在当前设备的浏览器中。
 
-开发时向本仓库的 `main` 分支推送改动，GitHub Actions 会运行 `npm run build:pages`，并将 `dist-pages/` 同步到[公开试玩站](https://github.com/ShellLayer/tutu-play)。发布密钥仅对试玩站仓库有写权限。家庭存档留在玩家浏览器，高德安全密钥由地图服务端读取。
+源码和 GitHub Pages 同属[这个公开仓库](https://github.com/ShellLayer/tutu-neighborhood)。向 `main` 分支推送改动后，GitHub Actions 会运行 `npm run build:pages`，将构建结果直接发布到同一个试玩网址。家庭存档留在玩家浏览器，高德安全密钥由地图服务端读取。
 
 ## 怎么开始玩
 
