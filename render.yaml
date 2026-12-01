@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: tutu-neighborhood
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: AMAP_JS_KEY
+        sync: false
+      - key: AMAP_SECURITY_CODE
+        sync: false

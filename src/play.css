@@ -1,0 +1,818 @@
+.parent-label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #697c68;
+  font-size: 13px;
+}
+
+.setup-page .hero {
+  padding: 23px 0 19px;
+}
+
+.setup-page .hero h1 {
+  font-size: clamp(29px,3vw,41px);
+  margin: 0 0 5px;
+}
+
+.setup-page .progress-meta {
+  margin: 0 0 12px;
+}
+
+.setup-page .progress-meta h2 {
+  font-size: 22px;
+  color: #345540;
+}
+
+.setup-page .place-row {
+  min-height: 54px;
+}
+
+.setup-page .btn {
+  min-height: 44px;
+}
+
+.setup-page .map-caption {
+  justify-content: flex-start;
+}
+
+.family-menu {
+  display: grid;
+  gap: 10px;
+}
+
+.family-menu .btn {
+  min-height: 46px;
+}
+
+.kid-page {
+  --ink: #345740;
+  --cream: #fffaf0;
+  max-width: 1160px;
+  width: calc(100% - 52px);
+  margin: 0 auto;
+  padding-bottom: 12px;
+  color: var(--ink);
+}
+
+.play-header,.play-tools,.play-brand,.story-heading,.story-title,.story-nav,.pocket-tools,.kid-tool,.sound-circle,.replay,.travel-button,.start-adventure {
+  display: flex;
+  align-items: center;
+}
+
+.play-header {
+  justify-content: space-between;
+  min-height: 68px;
+  gap: 16px;
+}
+
+.play-brand {
+  gap: 10px;
+}
+
+.play-brand img {
+  width: 36px;
+  height: 36px;
+}
+
+.play-brand strong {
+  font-size: 19px;
+  letter-spacing: .04em;
+}
+
+.play-tools,.story-nav {
+  gap: 9px;
+}
+
+.kid-tool,.sound-circle,.replay,.travel-button {
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 18px;
+  background: #fffdf4;
+  border: 1.5px solid #d8dcc5;
+  color: #456346;
+  padding: 8px 13px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.sound-circle,.replay {
+  padding: 7px;
+  border-radius: 50%;
+}
+
+.play-tools .kid-tool {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.kid-tool:hover,.replay:hover,.sound-circle:hover,.travel-button:hover {
+  background: #eaf0df;
+}
+
+.play-book,.welcome-card {
+  --theme: #f7ebce;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1.5px solid #d3d9c0;
+  border-radius: 27px;
+  background: #fffdf2;
+  box-shadow: 0 4px 0 #dce0ca,0 8px 22px #54613e12;
+}
+
+.play-book {
+  width: min(100%,max(730px,calc((100svh - 318px)*1.8)));
+  margin: auto;
+}
+
+.on-street .play-book {
+  width: min(100%,max(710px,calc((100svh - 363px)*1.8)));
+}
+
+.play-book[data-theme=home] {
+  --theme: #f7e1c8;
+}
+
+.play-book[data-theme=school] {
+  --theme: #e6edca;
+}
+
+.play-book[data-theme=grand] {
+  --theme: #ecdfe6;
+}
+
+.play-book[data-theme=mall] {
+  --theme: #e5e2ef;
+}
+
+.play-book[data-theme=market] {
+  --theme: #dfebd0;
+}
+
+.story-heading {
+  padding: 9px 18px;
+  justify-content: space-between;
+  min-height: 62px;
+  background: linear-gradient(110deg,var(--theme),#fffaf0 68%);
+  gap: 10px;
+}
+
+.story-title {
+  gap: 9px;
+}
+
+.story-title h1 {
+  font-size: clamp(22px,2.1vw,31px);
+  letter-spacing: .02em;
+  line-height: 1.25;
+}
+
+.story-title>svg {
+  filter: drop-shadow(0 1px 0 #fff9e4);
+}
+
+.story-nav .kid-tool {
+  min-width: 81px;
+}
+
+.story-heading .replay {
+  background: #fffaf0c9;
+}
+
+.play-book .stage-wrap {
+  position: relative;
+  background: #efe7d1;
+}
+
+.stage-wrap .room-window {
+  aspect-ratio: 9/5;
+  min-height: 0;
+  border-block: 1px solid #d7d6be;
+}
+
+.stage-wrap .map-window {
+  aspect-ratio: 9/5;
+  min-height: 0;
+  background: #e2ebd2;
+}
+
+.stage-wrap #atlas-svg {
+  background: #dfeacb;
+}
+
+.play-book .room-window canvas {
+  touch-action: manipulation;
+}
+
+.toy-dock {
+  padding: 12px 17px 15px;
+  background: linear-gradient(180deg,#fffdf3,#fcf9ed);
+  min-height: 100px;
+}
+
+.toy-row,.travel-tools,.collection {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toy-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 72px;
+  min-width: 120px;
+  padding: 6px 18px;
+  border: 2px solid #dccdad;
+  border-radius: 22px;
+  background: #fff3d8;
+  box-shadow: 0 3px 0 #d9c9a6;
+  outline-offset: 4px;
+}
+
+.toy-button:nth-child(2n) {
+  background: #e8f0df;
+  border-color: #c9d7ba;
+  box-shadow: 0 3px 0 #c4d2b7;
+}
+
+.toy-button:nth-child(3n) {
+  background: #e8ecf4;
+  border-color: #c7d1df;
+  box-shadow: 0 3px 0 #bfcbd8;
+}
+
+.toy-row.five .toy-button:nth-child(4) {
+  background: #f0e8f5;
+  border-color: #d6c9dd;
+}
+
+.toy-row.five .toy-button:nth-child(5) {
+  background: #eef0d9;
+  border-color: #d0d7af;
+}
+
+.toy-button b {
+  font-size: clamp(17px,1.6vw,22px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.toy-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: saturate(1.1);
+}
+
+.toy-button:active:not(:disabled),.toy-button.picked {
+  transform: translateY(2px);
+  box-shadow: none;
+  border-color: #91a475;
+}
+
+.toy-button:disabled {
+  opacity: .54;
+}
+
+.toy-art {
+  filter: drop-shadow(0 2px 0 #826e5322);
+}
+
+.toy-row.five {
+  gap: 8px;
+}
+
+.five .toy-button {
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 6px 7px;
+  gap: 5px;
+}
+
+.five .toy-button b {
+  font-size: clamp(14px,1.26vw,19px);
+}
+
+.five .toy-button svg {
+  width: 45px;
+  height: 45px;
+}
+
+.travel-tools {
+  margin-top: 8px;
+  gap: 8px;
+}
+
+.travel-button {
+  font-size: 15px;
+  min-height: 48px;
+  padding: 5px 17px;
+  background: #f7f0da;
+  border-color: #d9c99e;
+}
+
+.pocket-tools {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.pocket-tools .kid-tool {
+  background: #f2f2e3;
+  font-size: 14px;
+  padding: 5px 17px;
+}
+
+.reward {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translate(-50%,-12px);
+  opacity: 0;
+  pointer-events: none;
+  border: 2px solid #dfcda6;
+  padding: 2px 16px 2px 6px;
+  background: #fffaebf3;
+  border-radius: 30px;
+  box-shadow: 0 3px 0 #a78e6638;
+  transition: opacity .18s,transform .2s;
+}
+
+.reward.show {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+.reward b {
+  font-size: clamp(15px,2vw,21px);
+  white-space: nowrap;
+}
+
+.visually-hidden {
+  position: absolute!important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.collection {
+  padding: 10px 0;
+  gap: 10px;
+  max-height: 55vh;
+  overflow: auto;
+  justify-content: flex-start;
+}
+
+.collect-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px;
+  position: relative;
+  min-width: 76px;
+  border: 1px solid #d9ddc7;
+  border-radius: 15px;
+  background: #f5f4e2;
+  font-size: 13px;
+}
+
+.collect-card span {
+  font: 700 12px system-ui;
+  color: #756548;
+}
+
+.album .collect-card {
+  background: #fcf0d5;
+  min-width: 64px;
+  border-style: dashed;
+}
+
+.kid-empty {
+  padding: 15px;
+  text-align: center;
+}
+
+.kid-empty p {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dialog-head .icon-btn {
+  width: 46px;
+  height: 46px;
+}
+
+.welcome-card {
+  margin: clamp(10px,6vh,68px) auto 0;
+  max-width: 700px;
+  min-height: 365px;
+  text-align: center;
+  padding: 42px 20px 40px;
+  background: linear-gradient(#c0dfd5 0%,#f2edce 70%);
+}
+
+.welcome-hero,.cover-toys,.welcome-card h1,.start-adventure {
+  position: relative;
+}
+
+.welcome-hero {
+  margin: auto;
+  width: 156px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,#fff8de 30%,#fff2c78a 68%,transparent 70%);
+}
+
+.welcome-card h1 {
+  font-size: clamp(30px,4vw,45px);
+  margin: 4px 0 0;
+}
+
+.cover-toys {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 8px auto 18px;
+}
+
+.start-adventure {
+  justify-content: center;
+  gap: 14px;
+  margin: auto;
+  padding: 12px 32px;
+  background: #477253;
+  border: 2px solid #365d43;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #305239;
+  color: #fff5d9;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.cover-shape {
+  position: absolute;
+  bottom: -28%;
+  left: -20%;
+  width: 140%;
+  height: 72%;
+  border-radius: 50% 60% 0 0;
+  background: #ceddb6;
+  box-shadow: 20px -18px 0 #dfe8c6;
+}
+
+.cover-sky i {
+  position: absolute;
+  width: 104px;
+  height: 22px;
+  top: 18%;
+  left: 7%;
+  background: #fff6df;
+  border-radius: 50%;
+}
+
+.cover-sky i:after {
+  content: '';
+  position: absolute;
+  width: 51px;
+  height: 30px;
+  bottom: 2px;
+  left: 23px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cover-sky i:nth-child(2) {
+  left: 73%;
+  top: 27%;
+  transform: scale(.8);
+}
+
+.cover-sky i:nth-child(3) {
+  left: 83%;
+  top: 9%;
+  width: 39px;
+  height: 39px;
+  background: #f5d588;
+}
+
+.cover-sky i:nth-child(3):after {
+  display: none;
+}
+
+@media(max-width:780px) {
+  .kid-page {
+    width: calc(100% - 22px);
+  }
+  .play-header {
+    min-height: 60px;
+  }
+  .play-brand strong {
+    font-size: 17px;
+  }
+  .toy-button {
+    padding: 5px 12px;
+    min-width: 96px;
+  }
+  .five .toy-button {
+    flex-direction: column;
+    gap: 0;
+  }
+  .five .toy-button svg {
+    width: 38px;
+    height: 38px;
+  }
+  .five .toy-button b {
+    font-size: 13px;
+  }
+  .toy-row,.toy-row.five {
+    gap: 6px;
+  }
+  .toy-dock {
+    padding: 10px 8px 12px;
+  }
+  .story-heading {
+    padding: 7px 10px;
+  }
+  .welcome-card {
+    margin-top: 10vh;
+  }
+  .setup-page .places-list {
+    grid-template-columns: repeat(auto-fit,minmax(138px,1fr));
+  }
+}
+
+dialog.arc-dialog {
+  width: min(710px, calc(100% - 16px));
+  max-height: 96dvh;
+  padding: clamp(8px, 2vw, 17px);
+  border: 2px solid #bdc9ae;
+  background: #fffaee;
+}
+.arc-dialog .dialog-head { margin: 0 0 8px; }
+.arc-dialog h2 { margin: 0; color: #385841; }
+.arc-tool, .arc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 2px solid #c6cfb5; border-radius: 17px; background: #fff8e4;
+  color: #385841; min-height: 48px; min-width: 48px; font-weight: 750;
+}
+.arc-stage { position: relative; border-radius: 18px; overflow: hidden; background: #d5dfc8; }
+#arc-board { display: block; width: 100%; max-height: 59svh; touch-action: manipulation; }
+#arc-board [data-slot], #arc-board [data-select], #arc-board [data-lane] { cursor: pointer; }
+.arc-result:not([hidden]) {
+  position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: #fff9e8; border: 2px solid #cab898; padding: 2px 14px 2px 6px;
+  border-radius: 30px; font-size: clamp(15px, 2vw, 22px); white-space: nowrap;
+}
+.arc-foot { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 10px; flex-wrap: wrap; }
+.arc-controls, .arc-count { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.arc-count:empty { display: none; }
+.arc-count span { display: flex; opacity: .32; filter: grayscale(.8); }
+.arc-count .lit { opacity: 1; filter: none; }
+.arc-btn { font-size: 18px; padding: 4px 14px; }
+.arc-btn span { display: inline-flex; }
+.arc-btn.primary { background: #426e53; color: #fff8e5; border-color: #42684e; }
+.arc-btn:disabled { opacity: .62; }
+@media (max-width: 780px) {
+  .toy-row.many { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .many .toy-button { min-width: 0; }
+}
+@media (max-width: 510px) {
+  .arc-foot { gap: 5px; }
+  .arc-controls { gap: 5px; }
+  .arc-count { width: 100%; }
+  .arc-btn { padding: 4px 9px; font-size: 16px; }
+  .arc-result svg { width: 38px; height: 38px; }
+  .many .toy-button { min-height: 60px; gap: 1px; padding: 3px; }
+  .many .toy-button>svg { width: 35px; height: 35px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #arc-board { max-height: 57svh; }
+  .toy-row.many { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+.collect-card.snack-card { background: #e4eed9; border: 2px solid #aabd99; min-width: 90px; }
+
+dialog.activity-dialog {
+  width: min(510px, calc(100% - 20px));
+  padding: 16px;
+  max-height: 94dvh;
+  border: 2px solid #c4cdb2;
+}
+.activity-dialog .dialog-head { margin: 0 0 9px; }
+.activity-dialog h2 { font-size: clamp(21px, 3vw, 28px); }
+.table-tools, .table-actions, .beads { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.table-tools { gap: 4px; }
+.table-tool, .table-cta {
+  min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 18px; border: 1px solid #c9d3bb; background: #fff9e9; color: #416245;
+}
+.table-cta { padding: 10px 20px; font-size: 20px; font-weight: 700; }
+.table-cta.finish { background: #467153; color: #fff9e9; }
+.table-picture { border-radius: 15px; overflow: hidden; }
+.table-picture svg { display: block; width: 100%; max-height: min(42svh,300px); }
+.table-actions .toy-button { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.table-actions .toy-art { width: 56px; height: 56px; }
+.table-actions .toy-button b { font-size: 17px; }
+.beads { padding: 10px 0; }
+.beads i { width: 11px; height: 11px; border: 1.5px solid #b5c4a7; border-radius: 50%; background: #eef0de; }
+.beads i.filled { background: #729d77; border-color: #5a855f; }
+.look-again .wish-fruit { animation: fruit-nod .55s ease-in-out 2; transform-box: fill-box; transform-origin: center; }
+@keyframes fruit-nod { 50% { transform: scale(1.1) rotate(-4deg); } }
+@media (max-width: 510px) and (orientation: portrait) {
+  .toy-row.four { display: grid; grid-template-columns: 1fr 1fr; }
+  .four .toy-button { flex-direction: row; min-height: 55px; gap: 7px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .activity-dialog .play-table { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 3px 8px; }
+  .table-picture { grid-row: 1 / 3; }
+  .table-actions { flex-wrap: wrap; }
+  .table-actions .toy-button { min-width: 58px; padding: 3px; }
+  .table-actions .toy-art { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .look-again .wish-fruit { animation: none; } }
+
+@media(max-width:510px) {
+  .kid-page {
+    width: calc(100% - 14px);
+  }
+  .play-book {
+    border-radius: 20px;
+  }
+  .play-brand {
+    gap: 6px;
+  }
+  .play-brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .play-tools {
+    gap: 4px;
+  }
+  .play-tools .kid-tool {
+    padding: 6px 10px;
+  }
+  .story-title>svg {
+    width: 31px;
+    height: 31px;
+  }
+  .story-title h1 {
+    font-size: 21px;
+  }
+  .story-nav {
+    gap: 4px;
+  }
+  .story-nav .kid-tool {
+    min-width: 63px;
+    font-size: 14px;
+  }
+  .toy-button {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 2px;
+    border-radius: 16px;
+  }
+  .toy-button>svg {
+    width: 44px;
+    height: 44px;
+  }
+  .toy-button b {
+    font-size: 16px;
+  }
+  .toy-dock {
+    min-height: 0;
+  }
+  .five .toy-button {
+    padding: 4px 0;
+    min-height: 66px;
+  }
+  .five .toy-button b {
+    font-size: 12px;
+  }
+  .five .toy-button svg {
+    width: 34px;
+    height: 34px;
+  }
+  .reward {
+    top: 6px;
+  }
+  .reward svg {
+    width: 29px;
+    height: 29px;
+  }
+  .setup-page .progress-meta {
+    margin: 0 0 8px;
+  }
+  .stage-wrap .map-empty {
+    gap: 6px;
+  }
+  .setup-page .btn {
+    min-height: 46px;
+  }
+}
+
+@media(orientation:landscape) and (max-height:560px) and (min-width:620px) {
+  .kid-page {
+    width: calc(100% - 14px);
+  }
+  .play-header {
+    min-height: 48px;
+  }
+  .play-brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .play-book,.on-street .play-book {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 205px;
+    grid-template-rows: auto 1fr;
+  }
+  .story-heading {
+    grid-column: 1/-1;
+    min-height: 44px;
+    padding: 2px 10px;
+  }
+  .stage-wrap {
+    align-self: center;
+  }
+  .toy-dock {
+    border-left: 1px solid #d5d7c2;
+    display: grid;
+    align-content: center;
+    padding: 6px;
+  }
+  .toy-row {
+    gap: 5px;
+  }
+  .toy-button,.five .toy-button {
+    min-width: 65px;
+    flex: 1 1 42%;
+    flex-direction: column;
+    gap: 0;
+    min-height: 53px;
+    padding: 1px 3px;
+  }
+  .toy-button svg,.five .toy-button svg {
+    width: 32px;
+    height: 32px;
+  }
+  .toy-button b {
+    font-size: 13px;
+  }
+  .pocket-tools {
+    margin-top: 4px;
+  }
+  .story-nav button,.play-header button,.pocket-tools button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .travel-tools {
+    margin-top: 4px;
+  }
+  .stage-wrap .room-window,.stage-wrap .map-window {
+    max-height: calc(100svh - 157px);
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .toy-button:hover:not(:disabled) {
+    transform: none;
+  }
+  .reward {
+    transition: none;
+  }
+}
+
+@media (max-width:510px) and (orientation:portrait) {
+  .kid-page.in-room,.kid-page.on-street {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .kid-page .play-header {
+    flex-shrink: 0;
+  }
+  .kid-page .play-book {
+    margin: auto 0 0;
+  }
+  .kid-page .pocket-tools {
+    margin: 14px 0 auto;
+  }
+}

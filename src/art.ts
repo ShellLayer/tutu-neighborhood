@@ -1,0 +1,64 @@
+import { places, type Place } from './state'
+import { edges, nodes } from './roads'
+
+const drawings: Record<string,string> = {
+  home:'<path d="m3 11 9-8 9 8M5.8 9.5v11h12.4v-11M10 20v-6h4v6"/>',
+  school:'<path d="M3 21h18M5 20V9l7-5 7 5v11M12 4V2l5 1-5 2M9 20v-5h6v5"/><circle cx="12" cy="10" r="1.5"/>',
+  grand:'<path d="m2 11 10-8 10 8M5 10v11h14V10M12 18s-5-2.5-4-5q1-2.5 4 0 3-2.5 4 0c1 2.5-4 5-4 5Z"/>',
+  mall:'<path d="M4 10v11h16V10M2.8 7l2-4h14.4l2 4v3q-2 3-4.7 0-2 3-4.5 0-2.5 3-4.5 0-2.5 3-4.7 0ZM9 21v-6h6v6"/>',
+  market:'<path d="m3 10 2.4 10h13.2L21 10ZM2 10h20M7 10l4-7m6 7-4-7m-5 10 1 4m3-4v4m4-4-1 4"/>',
+  map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/>',
+  journal:'<path d="M6 3h13v18H6a2 2 0 0 1-2-2V5q0-2 2-2ZM8 3v18m3-13h5m-5 4h4"/>',
+  guide:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.4c-1.2.7-1.5 1.2-1.5 2.5m0 3h.01"/>',
+  point:'<path d="M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>',
+  layers:'<path d="m3 8 9-5 9 5-9 5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4Z"/>',
+  arrow:'<path d="M3 12h16m-6-6 6 6-6 6"/>',back:'<path d="M21 12H5m6-6-6 6 6 6"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',minus:'<path d="M4 12h16"/>',
+  focus:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  replay:'<path d="M5 6.5A8.5 8.5 0 1 1 3.6 13M5 2.8v4.8h4.8"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/>',
+  sound:'<path d="M3 9h4l5-4v14l-5-4H3Zm12-1q4 4 0 8m3-11q7 7 0 14"/>',mute:'<path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/>',
+  star:'<path d="m12 2 2.5 6.8 7 .6-5.6 4.6 1.7 7-5.6-4-5.6 4 1.7-7-5.6-4.6 7-.6Z"/>',
+  flag:'<path d="M5 22V4m0 1q4-4 8-1t7-1v10q-3 3-7 1t-8 1"/>',
+  shoe:'<path d="M3 14q4 1 6-3l2-6 4 2q-1 5 4 7 3 1 3 4v2H3Zm0 3h18m-8-6 2-1m0 3 2-1"/>',
+  sprout:'<path d="M12 21v-9M4 5q8 0 8 8-8 0-8-8Zm16-2q-7 1-8 9 8-1 8-9Z"/>',
+  bag:'<path d="M5 8h14l2 13H3Zm3 0V7a4 4 0 0 1 8 0v1"/>',
+  edit:'<path d="m4 16 11-11 4 4L8 20l-5 1ZM13 7l4 4m2-8 2 2"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>', search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  keys:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2m4 0h.2m4 0h.2m3 0h.2M6 12h.2m4 0h.2m4 0h.2M7 16h10"/>',
+  leaf:'<path d="M20 3Q6 2 5 11c-1 8 8 10 12 4q3-5 3-12ZM4 21l10-12"/>',
+  door:'<path d="M4 21h16M6 21V3h12v18M9 20V6l6-1v15m-2-7h.1"/>',
+  car:'<path d="m3 13 3-6h10l4 6m-17 0h18v6H3Zm3 6v2m12-2v2m-13-6h2m10 0h2"/>'
+}
+export function icon(name: string, size=20) {
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.star)+'</svg>'
+}
+export function child() {
+  return '<ellipse cx="36" cy="89" rx="19" ry="5" fill="#334e43" opacity=".18"/><g stroke="#654e42" stroke-linejoin="round" stroke-width="2.4"><path fill="#725543" d="m25 77-4 9q1 5 10 1l4-9m4-1 1 10q7 4 11 0l-4-11"/><path fill="#e5af58" d="m47 56 7 4 1 13-8 3"/><path fill="#ef9a73" d="M24 55q-9 9-11 15 0 6 6 3l8-6m17-12q7 4 10 11 1 7-5 5l-8-6"/><path fill="#699680" d="M26 54h18l6 23q-13 8-29 0Z"/><path fill="#f4c265" d="M28 55h5v10h8V55h4v16H26Z"/><path fill="#fcead1" d="M17 31Q7 10 13 5t16 21l9-1Q42 4 49 3q7 1 3 14l-3 13q12 6 10 17-2 13-24 14-22 0-25-12-2-10 7-18Z"/><g stroke="#e9ad95" stroke-width="3.5" stroke-linecap="round"><path d="m16 12 5 12m26-13-4 12"/></g><path fill="#f1bd95" d="M14 43q1-12 20-13 17-1 21 12-1 14-19 14-18 0-22-13Z"/><path fill="#695044" d="M17 37q4-8 17-8 14 0 18 9-8-3-11-7-3 5-9 6l2-5q-7 5-17 5Z"/><g fill="#594334" stroke="none"><circle cx="26" cy="43" r="1.8"/><circle cx="43" cy="43" r="1.8"/></g><path d="M32 48q3 3 6-1" fill="none" stroke-width="1.7"/><g fill="#eb997e" stroke="none"><ellipse cx="21" cy="48" rx="4" ry="2"/><ellipse cx="48" cy="48" rx="4" ry="2"/></g></g>'
+}
+export const avatarIcon = (size=66) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" aria-hidden="true">'+child()+'</svg>'
+export function marker(id: Place, active: boolean, done: boolean) {
+  const {color,name}=places[id], labelWidth=name.length*15+22
+  return '<ellipse cy="1" rx="15" ry="5" fill="#526653" opacity=".22"/>'+(active?'<ellipse cy="1" rx="24" ry="9" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="3 4"/>':'')+'<path d="M-19-28a19 19 0 1 1 38 0c0 12-12 19-19 29-7-10-19-17-19-29Z" fill="'+color+'" stroke="#fffcf2" stroke-width="3"/><g color="#fffdf2" transform="translate(-10 -39)">'+icon(id,20)+'</g>'+(done?'<circle cx="15" cy="-43" r="7" fill="#3b694e" stroke="#fff" stroke-width="2"/><path d="m12-43 2 2 4-5" fill="none" stroke="white" stroke-width="1.5"/>':'')+'<rect x="'+(-labelWidth/2)+'" y="6" width="'+labelWidth+'" height="22" rx="9" fill="#fffaf0" stroke="#c6c5a4" stroke-width="1.2"/><text text-anchor="middle" y="21" font-family="Microsoft YaHei,sans-serif" fill="#374b3c" font-weight="700" font-size="13">'+name+'</text>'
+}
+function tree(sceneX:number,sceneY:number,scale=1,variant=0) {
+  const palette=['#93b787','#a0bd82','#7ca38a','#b1c585']
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cx="3" cy="5" rx="12" ry="4.2" fill="#738f73" opacity=".2"/><path d="M0 6v-24" stroke="#8f8462" stroke-width="3" stroke-linecap="round"/><path d="M-10-8q-8-5-2-13 0-8 8-8 7-8 12 0 10 2 7 11 3 10-9 11Z" fill="'+palette[variant%4]+'" stroke="#6e9373" stroke-width="1.4"/><path d="m-4-22 3-3m4 6 3-3" stroke="#cfdbac" stroke-linecap="round" stroke-width="2"/></g>'
+}
+function building(sceneX:number,sceneY:number,scale:number,roof:string,wall:string,kind=0) {
+  const awning=kind===2?'<path d="m-25-20 51 0 6 9h-62Z" fill="#fbefca" stroke="#7d816a"/><path d="m-17-20-3 9m15-9-1 9m14-9 1 9m12-9 3 9" stroke="'+roof+'" stroke-width="6"/>':''
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="35" ry="7" fill="#819573" opacity=".22"/><path d="M-27-31h53V0h-53Z" fill="'+wall+'" stroke="#948d71" stroke-width="1.4"/><path d="M26-31 34-38V-6l-8 6Z" fill="#c3b99a"/><path d="m-31-29 10-20h47l9 18-6 3Z" fill="'+roof+'" stroke="#92836c" stroke-width="1.5"/><path d="m-23-34 5-9m3 9 5-9m3 9 5-9m4 9 5-9m4 9 5-9" stroke="#fff" opacity=".28" stroke-width="2"/><path d="M-7 0v-16q5-6 11 0V0" fill="#957f68"/><g fill="#a7c5bd" stroke="#f5efdc" stroke-width="2"><path d="M-22-21h9v10h-9zm33 0h9v10h-9Z"/></g>'+awning+'</g>'
+}
+function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="36" ry="6" fill="#899d81" opacity=".22"/><path d="m-28-63 12-8 53 2-11 8Z" fill="#dae1c9" stroke="#9da98d"/><path d="M26-61l11-8v60L26 0Z" fill="#abbba9"/><path d="M-28-63h54V0h-54Z" fill="'+color+'" stroke="#97a38a"/>'+[-50,-34,-18].map(row=>[-20,-5,10].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="1" fill="#8eada9" stroke="#edf0d7" stroke-width="2"/>').join('')).join('')+'</g>'
+}
+function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
+export function mapArt() {
+  const road=(stroke:string,size:number,dash='')=>edges.map(([first,last])=>'<path d="M'+nodes[first].join(' ')+'L'+nodes[last].join(' ')+'" fill="none" stroke="'+stroke+'" stroke-width="'+size+'" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>').join('')
+  const trees=[[98,67,1],[124,77,.86],[306,126,.8],[330,128,.85],[104,241,1],[127,247,.72],[133,226,.8],[262,265,.85],[284,255,1],[310,265,.8],[410,188,.9],[426,195,.65],[582,184,1.05],[608,183,.87],[628,191,.75],[620,226,.75],[870,207,.95],[893,214,.8],[931,235,.75],[920,399,.95],[900,410,.8],[883,391,.76],[574,384,.8],[599,390,.69],[587,407,.7],[122,425,.8],[138,434,.65],[113,452,.8],[245,406,.77],[262,414,.62],[339,558,.83],[363,565,.72],[604,557,.82],[622,568,.7],[855,563,.86],[881,570,.79],[955,558,.83],[79,570,.82]]
+  const artwork=building(155,128,1.22,'#d88c68','#f3d9ab')+building(314,91,.83,'#95aaa1','#efe1ba')+building(368,97,.73,'#cca081','#f5e0b9')+building(464,93,1.34,'#dfa859','#f5dda6')+building(692,93,.8,'#b6aa91','#f7e7c4')+apartment(860,75,.75,'#d5ddd0')+apartment(912,71,.64,'#dbe2d4')+building(731,216,1.2,'#b59bae','#eee2cb')+building(805,228,.75,'#bd9f88','#f2dfb9')+building(58,288,.8,'#9ba79b','#e9dfbe')+building(388,263,.87,'#d7a586','#f4e5c1')+building(350,282,.7,'#c19474','#e9d6ae')+apartment(839,383,.82,'#dcdfc2')+apartment(791,389,.65,'#e5dfc2')+building(684,424,1.28,'#83aab1','#dfded0',2)+building(292,389,.92,'#a6b777','#f4e4bd',2)+building(354,397,1.05,'#9ab172','#ede0b5',2)+building(589,460,.71,'#ccae83','#eee2bc')+building(168,583,.82,'#c89779','#f1deb8')+building(417,580,.7,'#c5ae83','#e4d7ac')+building(784,570,.85,'#baa18c','#edddbc')
+  const stripes=[[185,312,4],[476,274,86],[750,341,15],[468,491,7],[216,172,8]].map(([sceneX,sceneY,ang])=>'<g transform="translate('+sceneX+' '+sceneY+') rotate('+ang+')">'+[-8,-3,2,7].map(offset=>'<rect x="'+offset+'" y="-8" width="2.8" height="16" rx="1" fill="#e5cfaa"/>').join('')+'</g>').join('')
+  return '<svg id="atlas-svg" role="img" aria-label="可点击选点的原创手绘街区示意图" viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paperdots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#a3ae84" opacity=".3"/></pattern><pattern id="waterlines" width="32" height="17" patternUnits="userSpaceOnUse"><path d="M3 9q5-3 11 0" fill="none" stroke="#e4f3df" stroke-width="1.5"/></pattern></defs><rect width="1000" height="610" fill="#dfebc9"/><rect width="1000" height="610" fill="url(#paperdots)"/><path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="#a5cebd" stroke="#b8d9bd" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="#a5cdbb" stroke="#c5dcad" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/><g fill="#cddfb8" stroke="#c1d7ad" stroke-width="2"><path d="M239 170 454 149 452 277 229 292Z"/><path d="m507 321 211 13-21 129-194 0Z"/><path d="M23 359q40-30 150-21l12 132-155 18Z"/><path d="m800 163 170-37v116l-179 42Z"/></g>'+Array.from({length:80},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+road('#bdc3a7',32)+road('#faf3d9',28)+road('#d8cda9',1.6,'7 9')+stripes+'<g fill="none" stroke="#e5d5aa" stroke-width="7" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22"/><path d="M542 349q36 59 72 49t81-33"/></g>'+artwork+trees.map(([sceneX,sceneY,scale],index)=>tree(sceneX,sceneY,scale,index)).join('')+'<g fill="#687e69" font-family="Microsoft YaHei,sans-serif" font-size="13" letter-spacing="3"><text x="297" y="224">四季花园</text><text x="554" y="235" fill="#658e82" font-size="12">月牙池</text><text x="805" y="462" transform="rotate(-2 805 462)">风铃街</text></g><g id="game-trail"></g><g id="map-pins"></g><g id="map-child" pointer-events="none"></g></svg>'
+}

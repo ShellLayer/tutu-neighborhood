@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-pages/
+output/
+.playwright-cli/
+.env*
+!.env.example
+*.log
+# Local configuration used by the pre-upgrade Vite process. New starts use vite.config.js.
+/vite.config.mjs

@@ -1,0 +1,51 @@
+name: Publish the game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutu-public-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:pages
+      - name: Update public game files
+        env:
+          SITE_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/tutu-site-key"
+          hosts="$RUNNER_TEMP/tutu-known-hosts"
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SITE_KEY" > "$key"
+          unset SITE_KEY
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$hosts"
+          export GIT_SSH_COMMAND="ssh -i '$key' -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$hosts'"
+          target="$RUNNER_TEMP/tutu-public"
+          git clone --depth 1 --branch main git@github.com:ShellLayer/tutu-play.git "$target"
+          touch dist-pages/.nojekyll
+          rsync -r --delete --exclude='/.git/' dist-pages/ "$target/"
+          git -C "$target" add -A
+          if ! git -C "$target" diff --cached --quiet; then
+            git -C "$target" -c user.name='Tutu Pages' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish game ${GITHUB_SHA:0:12}"
+            git -C "$target" push origin HEAD:main
+          fi

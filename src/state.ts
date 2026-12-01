@@ -1,0 +1,146 @@
+import { validBoard, validDrawing, type Drawing } from './creations'
+import { blockPieces, instruments, extras, toyNames, type Round } from './pastimes'
+export type Point = [number, number]
+export type Mode = 'demo' | 'amap'
+export const ids = ['home', 'school', 'grand', 'mall', 'market'] as const
+export type Place = typeof ids[number]
+export const places = {
+  home: { name: '兔兔的家', small: '家', color: '#c46c49', tint: '#f9e7d8', seed: [195, 180], hint: '出发和回家的地方' },
+  school: { name: '幼儿园', small: '幼儿园', color: '#b48332', tint: '#fbefd1', seed: [504, 126], hint: '画画、滑滑梯' },
+  grand: { name: '爷爷奶奶家', small: '爷爷奶奶家', color: '#9476ac', tint: '#f0e7f5', seed: [760, 234], hint: '敲敲门，一起吃面' },
+  mall: { name: '商场', small: '商场', color: '#4c8a9d', tint: '#e0eff1', seed: [708, 462], hint: '学轮滑、买点心' },
+  market: { name: '菜市场', small: '菜市场', color: '#61864b', tint: '#e9f0d9', seed: [332, 427], hint: '逛菜摊，称番茄' }
+} satisfies Record<Place, { name: string; small: string; color: string; tint: string; seed: Point; hint: string }>
+export type Pin = { point: Point | null; confirmed: boolean }
+export type Pins = Record<Place, Pin>
+export type ClawPrize = 'bunnyPlush' | 'pandaPlush' | 'lollipop'
+type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | ClawPrize
+export const itemNames: Record<Item, string> = { basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
+export type Entry = { title: string; place: Place; when: number; sticker?: string }
+export type Memories = { bag: Record<Item, number>; diary: Entry[]; fridge: boolean; meal: string; tower:string[]; board:string[]|null; drawings:Drawing[]; pinned:Drawing|null; melody:string[]; fruitPlate:boolean }
+export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean }
+export const storageKey = 'tutu-neighborhood.atlas.1'
+export const center: Point = [113.63, 34.751]
+export function newPins(mode: Mode): Pins {
+  return Object.fromEntries(ids.map(id => [id, { point: mode === 'demo' ? [...places[id].seed] : null, confirmed: false }])) as Pins
+}
+export function fresh(): Save {
+  return { version: 1, last: 'demo', maps: { demo: newPins('demo'), amap: newPins('amap') }, life: { bag: { basket: 0, bear: 0, tomato: 0, greens: 0, drawing: 0, bun: 0, sundae: 0, fruitBasket: 0, bunnyPlush:0, pandaPlush:0, lollipop:0 }, diary: [], fridge: false, meal: '', tower:[], board:null, drawings:[], pinned:null, melody:[], fruitPlate:false }, sound: true }
+}
+export function validPoint(value: unknown, mode: Mode): value is Point {
+  if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) return false
+  return mode === 'amap' ? Math.abs(value[0]) <= 180 && Math.abs(value[1]) <= 85 : value[0] >= 0 && value[0] <= 1000 && value[1] >= 0 && value[1] <= 610
+}
+export function restore(raw: string | null): Save {
+  const clean = fresh()
+  if (!raw) return clean
+  try {
+    const saved = JSON.parse(raw)
+    if (saved?.version !== 1) return clean
+    for (const mode of ['amap', 'demo'] as const) for (const id of ids) {
+      const pin = saved.maps?.[mode]?.[id]
+      if (validPoint(pin?.point, mode)) clean.maps[mode][id] = { point: pin.point, confirmed: pin.confirmed === true }
+    }
+    clean.last = saved.last === 'amap' ? 'amap' : 'demo'
+    clean.sound = saved.sound !== false
+    for (const item of Object.keys(itemNames) as Item[]) {
+      const count = saved.life?.bag?.[item]
+      if (Number.isInteger(count) && count > 0) clean.life.bag[item] = Math.min(99, count)
+    }
+    clean.life.fruitPlate = saved.life?.fruitPlate === true
+    clean.life.fridge = saved.life?.fridge === true
+    if(validBoard(saved.life?.board))clean.life.board=saved.life.board
+    if(Array.isArray(saved.life?.drawings))clean.life.drawings=saved.life.drawings.slice(0,clean.life.bag.drawing).filter(validDrawing)
+    if(clean.life.fridge && validDrawing(saved.life?.pinned))clean.life.pinned=saved.life.pinned
+    clean.life.meal = ['番茄面', '青菜面', '家常面', '青菜饺子', '玉米饺子'].includes(saved.life?.meal) ? saved.life.meal : ''
+    const validTrio = (value:unknown, allowed:string[]):value is string[] =>
+      Array.isArray(value) && value.length===3 && value.every(entry=>allowed.includes(entry))
+    if (validTrio(saved.life?.tower,blockPieces)) clean.life.tower=saved.life.tower
+    if (validTrio(saved.life?.melody,instruments)) clean.life.melody=saved.life.melody
+    if (Array.isArray(saved.life?.diary)) clean.life.diary = saved.life.diary.filter((entry: Entry) => entry && ids.includes(entry.place) && typeof entry.title === 'string' && Number.isFinite(entry.when)).slice(-60)
+  } catch { return clean }
+  return clean
+}
+export const confirmed = (pins: Pins) => ids.filter(id => pins[id].confirmed && pins[id].point).length
+export function choosePin(pins: Pins, id: Place, point: Point, mode: Mode) {
+  if (validPoint(point, mode)) pins[id] = { point: [...point], confirmed: false }
+}
+export function acceptPin(pins: Pins, id: Place) {
+  if (pins[id].point) pins[id].confirmed = true
+}
+export function note(life: Memories, place: Place, title: string, sticker?:string) {
+  life.diary.push({ place, title, when: Date.now(), ...(sticker ? {sticker} : {}) })
+  if (life.diary.length > 60) life.diary.shift()
+}
+type Activity = { label: string; run: (life: Memories) => string }
+function take(item: Item, amount = 1) {
+  return (life: Memories) => {
+    if ((item === 'bear' || item === 'basket') && life.bag[item]) return '已经带上' + itemNames[item] + '啦。'
+    life.bag[item] = Math.min(99, life.bag[item] + amount)
+    return '得到了' + itemNames[item] + '！'
+  }
+}
+function noodles(item: 'tomato' | 'greens') {
+  return (life: Memories) => {
+    if (!life.bag[item]) return '篮子里还没有' + itemNames[item] + '，也可以直接陪爷爷摆筷子。'
+    life.bag[item]--
+    life.meal = itemNames[item] + '面'
+    return '奶奶端来了热乎乎的' + life.meal + '！'
+  }
+}
+export const activities: Record<string, Activity> = {
+  iceBuy: {label:'买冰淇淋',run:take('sundae')}, lollipop:{label:'买棒棒糖',run:take('lollipop')},
+  basket: { label: '提上小菜篮', run: take('basket') }, bear: { label: '抱起小熊', run: take('bear') },
+  tomato: { label: '称一个番茄', run: take('tomato') }, greens: { label: '称一把青菜', run: take('greens') },
+  fish: { label: '看小鱼游泳', run: () => '小鱼吐出三个泡泡，躲到了水草后面。' },
+  slide: { label: '滑一次滑梯', run: () => '哧溜！兔兔从黄色滑梯上滑了下来。' },
+  redMeal: { label: '把番茄递给奶奶', run: noodles('tomato') }, greenMeal: { label: '把青菜递给奶奶', run: noodles('greens') },
+  plainMeal: { label:'一碗家常面', run:life=>{life.meal='家常面';return '奶奶端来了一碗家常面。'} },
+  table: { label: '陪爷爷摆筷子', run: life => { life.meal ||= '家常面'; return '一人一双筷子，今天一起吃' + life.meal + '。' } },
+  bun: { label: '买一个小面包', run: take('bun') }, skate: { label: '穿上轮滑鞋', run: () => '轮滑鞋穿好啦，跟着三个彩色路锥滑一圈吧！' }
+}
+export function doActivity(life: Memories, place: Place, key: string) {
+  const activity = activities[key]
+  if (!activity) return ''
+  const missing = (key === 'redMeal' && !life.bag.tomato) || (key === 'greenMeal' && !life.bag.greens)
+  const repeated = (key === 'basket' || key === 'bear') && life.bag[key] > 0
+  const message = activity.run(life)
+  if (!missing && !repeated && key !== 'skate') note(life, place, message, key)
+  return message
+}
+
+export function finishRound(life:Memories,round:Round) {
+  const {place,picks}=round
+  if(picks.length!==3) return
+  let title:string
+  switch(place){
+    case 'school':
+      life.melody=[...picks]; title='编了一首歌：'+picks.map(key=>toyNames[key]).join('、'); break
+    case 'grand':
+      life.meal=toyNames[picks[0]]+'饺子'; title='和爷爷奶奶包了'+life.meal; break
+    case 'mall':
+      life.bag.sundae=Math.min(99,life.bag.sundae+1); title='做好了'+toyNames[picks[2]]+'双球冰淇淋'; break
+    case 'market':
+      life.bag.fruitBasket=Math.min(99,life.bag.fruitBasket+1); title='挑了一篮'+picks.map(key=>toyNames[key]).join('、'); break
+  }
+  note(life,place,title,extras[place].key)
+}
+
+export function shareSnack(life:Memories,place:Place,item:string) {
+  if(place==='home' && item==='sundae' && life.bag.sundae>0){
+    life.bag.sundae--
+    note(life,place,'坐在家里尝了自己做的冰淇淋','sundae')
+    return 'eatIce' as const
+  }
+  if(place==='grand' && item==='fruitBasket' && life.bag.fruitBasket>0){
+    life.bag.fruitBasket--
+    life.fruitPlate=true
+    note(life,place,'把挑好的水果分给爷爷奶奶','fruitBasket')
+    return 'shareFruit' as const
+  }
+}
+
+export function winClawPrize(life:Memories,prize:ClawPrize){
+  life.bag[prize]=Math.min(99,life.bag[prize]+1)
+  note(life,'market','从娃娃机抓到了'+itemNames[prize],prize)
+}

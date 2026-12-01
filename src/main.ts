@@ -1,0 +1,463 @@
+import './studio.css'
+import { openStudio } from './studio'
+import { sheet } from './creations'
+import { radio } from './home-radio'
+import { openArcade } from './arcade'
+import './style.css'
+import './play.css'
+import { sticker } from './stickers'
+import { actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
+import { replay, say, stopVoice, type Cue } from './voice'
+import { child, icon, mapArt, marker } from './art'
+import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
+import { playTable } from './play-table'
+import { playSong, stopSong, tapNote } from './music'
+import { Street, configuredKey, loadSDK } from './amap'
+import { between, distance, findPath, manualStep, meters, nearest, travel } from './roads'
+import { cheer, rooms } from './indoors'
+import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, itemNames, note, places, restore, shareSnack, winClawPrize, storageKey, type Mode, type Place, type Point } from './state'
+import type { RoomHandle } from './room'
+
+const pagesEdition=import.meta.env.MODE==='pages'
+const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
+const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
+const safe=(value:unknown)=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
+let save=fresh(), canStore=true, hasHistory=false
+try {const stored=localStorage.getItem(storageKey);hasHistory=!!stored;save=restore(stored)} catch {canStore=false}
+let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
+let roomId:Place='home', station=-1,room:RoomHandle|undefined,street:Street|undefined, epoch=0, request=0
+let liveStatus='', busy=false, loadingStreet:Street|undefined
+let round:Round|null=null
+let stopActivity:(()=>void)|undefined
+let position:Point=[0,0], destination:Place|null=null, nearby:Place|null=null, arrived:Place|null=null, auto=false, route:Point[]=[], shownTrail:Point[]=[]
+let realTrack:{points:Point[];cumulative:number[];progress:number}|null=null
+let zoom=1, viewCenter:Point=[500,305], facingLeft=false, roomFeedback='', toastTimer=0
+let panelMarkup=''
+let searchResults:{name:string;detail:string;point:Point}[]=[], searchId=0, keyboardHint=false
+let soundContext:AudioContext|undefined, cover=false, autoDoor:Place|null=null, rewardTimer=0
+const voice=(cue:Cue)=>say(cue,save.sound)
+const keys=new Set<string>()
+const pins=()=>save.maps[mode]
+function toast(text:string){el('toast').textContent=text;el('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('toast').classList.remove('visible'),3600)}
+function persist(){save.last=mode;try{localStorage.setItem(storageKey,JSON.stringify(save))}catch{if(canStore)toast('浏览器无法保存，本次仍可试玩。');canStore=false}}
+function chime(up=false) {
+  if(!save.sound)return
+  try { soundContext ||= new AudioContext();void soundContext.resume().catch(()=>{}); const oscillator=soundContext.createOscillator(),gain=soundContext.createGain(),start=soundContext.currentTime;oscillator.type='sine';oscillator.frequency.setValueAtTime(up?523:440,start);oscillator.frequency.setValueAtTime(up?698:554,start+.08);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.015);gain.gain.exponentialRampToValueAtTime(.0001,start+.22);oscillator.connect(gain).connect(soundContext.destination);oscillator.start(start);oscillator.stop(start+.24) }catch{}
+}
+function pop(title:string,html:string){
+  keys.clear();dialog.innerHTML='<div class="dialog-head"><div><h2>'+title+'</h2></div>'+button('close',icon('close'),'icon-btn','aria-label="关闭弹窗"')+'</div>'+html
+  if(!dialog.open)dialog.showModal()
+}
+function dismissRound(){
+  if(stopActivity){stopActivity();stopActivity=undefined;stopVoice()}
+  if(!round)return
+  round=null;stopSong();stopVoice()
+  dialog.classList.remove('activity-dialog')
+  dialog.removeAttribute('aria-label')
+}
+function close(){if(dialog.open){dismissRound();dialog.close()}}
+dialog.addEventListener('cancel',dismissRound)
+dialog.addEventListener('close',()=>{if(!dialog.open)dismissRound()})
+dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
+function header(){
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+}
+function stageCard(childView=false){
+  if(screen==='room')return '<div class="room-window" id="room-surface"><div class="loading">'+sticker(roomId,66)+'</div></div>'
+  const real=mode==='amap'
+  return '<div class="map-window" id="map-window"><div id="map-surface">'+(real?'':mapArt())+'</div>'+
+    (!childView?'<div class="map-tools">'+button('zoom-in',icon('plus',18),'','aria-label="放大地图"')+button('zoom-out',icon('minus',18),'','aria-label="缩小地图"')+button('fit',icon('focus',18),'','aria-label="查看全图"')+'</div>':'')+'</div>'
+}
+function parentPage(){
+  const real=mode==='amap'
+  const sources=pagesEdition?'':'<div class="segmented">'+button('amap','高德地图',real?'selected':'','aria-pressed="'+real+'"')+button('demo','手绘试玩',real?'':'selected','aria-pressed="'+!real+'"')+'</div>'
+  return header()+'<div class="frame page setup-page"><section class="hero"><div><h1>大人先选地点</h1><p>点地图选入口，再逐个确认。以后打开就能玩。</p></div></section><div class="layout"><article class="map-card card"><header class="map-heading"><div class="heading-title"><span class="square">'+icon('map',22)+'</span><div><h2>生活地图</h2><small>'+(real?'高德在线地图':'手绘示意 · 非真实地点')+'</small></div></div>'+sources+'</header>'+
+    (real?'<form id="search-form" class="search-line">'+icon('search',17)+'<input id="search-word" placeholder="城市、街道或地点" aria-label="搜索地图地点" maxlength="100"><button type="submit">找地点</button>'+button('city','去城市','','aria-label="移到所填城市"')+'</form><div id="search-results" class="results" role="status"></div>':'')+
+    stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
+}
+function mount(){
+  if(screen!=='room'||roomId!=='home')radio.stop()
+  panelMarkup='';epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
+  if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);return}
+  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true))
+  renderPanel()
+  if(screen==='room'){void startRoom(epoch);return}
+  if(mode==='demo'){setupDemo();paintPins();paintActor()}
+  else void startStreet(epoch)
+}
+function placeBadge(id:Place,size=26){return '<span class="place-icon" style="--ink:'+places[id].color+';--wash:'+places[id].tint+'">'+sticker(id,size)+'</span>'}
+function setupPanel(){
+  const count=confirmed(pins()),current=pins()[active],available=mode==='demo'||!!street,all=count===ids.length
+  return '<div class="progress-meta"><h2>确认入口</h2><b>'+count+' / 5</b></div><div class="progress-track" aria-label="已确认 '+count+' 个地点">'+ids.map((unused,index)=>'<i class="'+(index<count?'lit':'')+'"></i>').join('')+'</div><div class="places-list">'+ids.map(id=>{
+    const selected=active===id,ok=pins()[id].confirmed
+    return button('place',placeBadge(id,32)+'<span class="place-text"><strong>'+places[id].name+'</strong></span><span class="state-pill '+(ok?'ok':selected?'here':'')+'">'+(ok?icon('check',13)+'已确认':selected?'选点中':'待确认')+'</span>','place-row '+(selected?'current':''),'data-place="'+id+'" aria-pressed="'+selected+'" aria-label="设置'+places[id].name+'"')
+  }).join('')+'</div><div class="panel-actions">'+(!all?button('confirm',icon('check',18)+'确认「'+places[active].small+'」的位置','btn primary',!available||!current.point?'disabled':''):'')+
+    button('start',icon('shoe',19)+'出发','btn '+(all?'primary':'start-locked'),!all||!available?'disabled':'')+'</div>'
+}
+function renderPanel(){
+  const side=document.getElementById('side');if(!side)return
+  const available=mode==='demo'||!!street,walking=auto||busy
+  const offerRide=mode==='amap'&&!!destination&&!busy&&nearby!==destination&&(!realTrack||realTrack.cumulative.at(-1)!>700)
+  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking)
+  if(panelMarkup!==markup){side.innerHTML=markup;panelMarkup=markup}
+  const caption=screen==='setup'?(mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
+  if(el('caption').textContent!==caption)el('caption').textContent=caption
+}
+function setupDemo(){
+  const svg=document.querySelector<SVGSVGElement>('#atlas-svg')!
+  svg.addEventListener('click',event=>{
+    const hit=(event.target as Element).closest<SVGGElement>('[data-pin]')
+    if(hit){clickPin(hit.dataset.pin as Place);return}
+    const matrix=svg.getScreenCTM();if(!matrix)return
+    const worldPoint=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()),point:Point=[worldPoint.x,worldPoint.y]
+    if(screen==='setup')pick(point)
+    else if(screen==='world'){autoDoor=null;destination=null;arrived=null;route=findPath(position,point);shownTrail=[...route];auto=true;drawTrail();renderPanel()}
+  })
+  updateView()
+}
+function updateView(){
+  const svg=document.getElementById('atlas-svg');if(!svg)return
+  const width=1000/zoom,height=610/zoom
+  const left=Math.max(0,Math.min(1000-width,viewCenter[0]-width/2)),top=Math.max(0,Math.min(610-height,viewCenter[1]-height/2))
+  svg.setAttribute('viewBox',[left,top,width,height].join(' '))
+}
+function paintPins(){
+  if(street){street.markers(pins(),active);return}
+  const layer=document.getElementById('map-pins');if(!layer)return
+  layer.innerHTML=[...ids.filter(id=>id!==active),active].map(id=>{const point=pins()[id].point;return point?'<g class="svg-pin" data-pin="'+id+'" transform="translate('+point.join(' ')+')">'+marker(id,id===active,pins()[id].confirmed)+'</g>':''}).join('')
+}
+function paintActor(){
+  if(screen!=='world')return
+  if(street){street.child(position);return}
+  const layer=document.getElementById('map-child')
+  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="translate(-19 -51) scale(.55)">'+child()+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
+  if(zoom>1){viewCenter=position;updateView()}
+}
+function drawTrail(){
+  if(street){street.trail(shownTrail);return}
+  const layer=document.getElementById('game-trail');if(layer)layer.innerHTML=shownTrail.length?'<polyline points="'+shownTrail.map(pos=>pos.join(',')).join(' ')+'" fill="none" stroke="#d47a58" stroke-width="5" opacity=".8" stroke-linecap="round" stroke-dasharray="3 8"/>':''
+}
+function clickPin(id:Place){if(screen==='setup')selectPlace(id);else if(screen==='world')void go(id)}
+function selectPlace(id:Place){
+  active=id
+  const point=pins()[id].point;if(point){if(street)street.focus(point);else{viewCenter=point;updateView()}}
+  paintPins();renderPanel()
+}
+function pick(point:Point){
+  if(screen!=='setup')return
+  choosePin(pins(),active,point,mode);persist();paintPins();renderPanel()
+}
+function emptyLive(text:string,allow=true){
+  liveStatus=text
+  if(screen==='world'){
+    el('map-surface').innerHTML='<div class="map-empty">'+sticker(allow?'car':'home',72)+(allow?'<h3>地图歇一歇</h3>'+button('retry-live','再试试','btn primary compact')+button('family','找大人','text-btn center'):'<h3>打开地图…</h3>')+'</div>';renderPanel();return
+  }
+  el('map-surface').innerHTML='<div class="map-empty"><span class="big-icon">'+icon('map',35)+'</span><h3>高德生活地图</h3><p>'+safe(text)+'</p>'+(allow?button('retry-live','重新连接','btn primary compact')+button('demo','先玩手绘街区','text-btn center'):'')+'</div>'
+  renderPanel()
+}
+async function startStreet(version:number){
+  try{
+    emptyLive('正在打开地图…',false)
+    const key=await configuredKey();if(version!==epoch)return
+    if(!key){emptyLive('地图暂时歇一歇，可以先玩手绘街区。');return}
+    emptyLive('正在加载高德在线底图…',false)
+    const sdk=await loadSDK(key);if(version!==epoch)return
+    const surface=el('map-surface');surface.replaceChildren()
+    const pending=new Street(sdk,surface,point=>{if(street)pick(point)},clickPin,screen==='world'?position:pins()[active].point||undefined)
+    loadingStreet=pending;liveStatus='正在等待高德地图图块…';renderPanel()
+    await pending.ready;if(version!==epoch)return
+    street=pending;loadingStreet=undefined
+    liveStatus='';paintPins();if(screen==='world')paintActor();else if(pins()[active].point)street.focus(pins()[active].point!)
+    renderPanel()
+  }catch{if(version!==epoch)return;loadingStreet?.dispose();loadingStreet=undefined;emptyLive('高德地图暂时没有连上，可以重试或先玩手绘街区。')}
+}
+function resetMotion(){autoDoor=null;request++;busy=false;auto=false;route=[];shownTrail=[];realTrack=null;destination=null;keyboardHint=false}
+function switchMode(next:Mode){
+  close();if(screen!=='setup'){screen='setup';nearby=null;arrived=null}
+  if(mode===next)return
+  mode=next;active=ids.find(id=>!pins()[id].confirmed)||'home';zoom=1;viewCenter=[500,305];resetMotion();persist();mount()
+}
+document.addEventListener('submit',async event=>{
+  if(!(event.target instanceof HTMLFormElement)||event.target.id!=='search-form')return
+  event.preventDefault();const word=el<HTMLInputElement>('search-word').value.trim()
+  if(!street){toast('请先连接高德地图');return}if(!word)return
+  const serial=++searchId, box=el('search-results');box.textContent='正在搜索…';searchResults=[]
+  try {const results=await street.search(word);if(serial!==searchId)return;searchResults=results;box.innerHTML=results.length?results.map((result,index)=>button('result',icon('point',15)+'<span>'+safe(result.name)+'</span><small>'+safe(result.detail)+'</small>','result','data-index="'+index+'"')).join(''):'没有找到，也可以直接在地图上点选入口。'}
+  catch(err){if(serial===searchId)box.textContent=err instanceof Error?err.message:'搜索失败'}
+})
+function entrance(id:Place) {const point=pins()[id].point!;return mode==='demo'?nearest(point).point:point}
+function updateNear(){
+  const candidates=[...new Set([destination,arrived,...ids].filter((id):id is Place=>!!id))]
+  const next=candidates.find(id=>mode==='demo'?distance(position,entrance(id))<17:meters(position,entrance(id))<23||(id===arrived))||null
+  if(next!==nearby){nearby=next;renderPanel()}
+}
+function startGame(){
+  if(screen!=='setup'||confirmed(pins())!==5||(!cover&&mode==='amap'&&!street))return
+  cover=false;resetMotion();active='home';arrived='home';nearby='home';position=[...entrance('home')];screen='world';zoom=1;persist();mount();voice('world')
+}
+function buildTrack(points:Point[]) {
+  const cumulative=[0];for(let index=1;index<points.length;index++)cumulative.push(cumulative[index-1]+meters(points[index-1],points[index]))
+  return {points,cumulative,progress:0}
+}
+function indexOnTrack(track:NonNullable<typeof realTrack>,progress=track.progress){
+  let low=1,high=track.points.length-1
+  while(low<high){const mid=(low+high)>>1;if(track.cumulative[mid]<progress)low=mid+1;else high=mid}
+  return low
+}
+function liveDirection(track:NonNullable<typeof realTrack>,dir:Point) {
+  const total=track.cumulative.at(-1)!;let score=.32,sign=0
+  for(const way of [-1,1]){
+    const progress=Math.max(0,Math.min(total,track.progress+way*2))
+    if(Math.abs(progress-track.progress)<.01)continue
+    const end=indexOnTrack(track,progress),start=end-1,span=track.cumulative[end]-track.cumulative[start]
+    const ahead=between(track.points[start],track.points[end],span?(progress-track.cumulative[start])/span:0)
+    const dx=(ahead[0]-position[0])*Math.cos(position[1]*Math.PI/180),dy=position[1]-ahead[1],dot=(dx*dir[0]+dy*dir[1])/(Math.hypot(dx,dy)||1)
+    if(dot>score){sign=way;score=dot}
+  }
+  return sign
+}
+function moveTrack(amount:number){
+  if(!realTrack)return
+  const track=realTrack,last=track.cumulative.at(-1)!;track.progress=Math.max(0,Math.min(last,track.progress+amount))
+  const index=indexOnTrack(track),span=track.cumulative[index]-track.cumulative[index-1]
+  position=between(track.points[index-1],track.points[index],span?(track.progress-track.cumulative[index-1])/span:0)
+  if(track.progress>=last-.01){if(auto||arrived!==destination){auto=false;arrived=destination;renderPanel()}}else arrived=null
+}
+async function go(id:Place){
+  if(screen!=='world'||(mode==='amap'&&!street))return
+  autoDoor=id
+  const serial=++request;active=id;destination=id;arrived=null;auto=false;busy=false;route=[];shownTrail=[];realTrack=null;drawTrail();paintPins();updateNear()
+  if(nearby===id){enter();return}
+  voice('walk')
+  if(mode==='demo'){
+    route=findPath(position,entrance(id));shownTrail=[...route];auto=true;drawTrail();renderPanel();return
+  }
+  if(!street){renderPanel();return}
+  busy=true;renderPanel()
+  try{
+    const points=await street.route(position,entrance(id));if(serial!==request)return
+    if(meters(points[0],position)>110||meters(points.at(-1)!,entrance(id))>110)throw Error('步行路线离入口有些远，可调整入口或和家人一起去。')
+    realTrack=buildTrack(points);position=points[0];shownTrail=points;auto=autoDoor===id;drawTrail()
+  }catch{if(serial===request){toast('坐车去吧');voice('ride')}}
+  finally{if(serial===request){busy=false;renderPanel()}}
+}
+function enter(){
+  if(screen!=='world'||!nearby)return
+  roomId=nearby;screen='room';station=-1;roomFeedback='';resetMotion();mount();voice(roomId==='home'&&save.life.bag.sundae?'homeSnack':roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':roomId)
+}
+function reward(cue:Cue,art:string=cue){
+  roomFeedback=cheer[cue]||''
+  const spot=document.getElementById('reward')
+  if(spot){
+    clearTimeout(rewardTimer);spot.classList.remove('show')
+    spot.innerHTML=sticker(art,45)+'<b>'+roomFeedback+'</b>'
+    void spot.offsetWidth;spot.classList.add('show')
+    rewardTimer=window.setTimeout(()=>spot.classList.remove('show'),2100)
+  }
+  voice(cue);renderPanel()
+}
+async function startRoom(version:number){
+  try{
+    const {openRoom}=await import('./room');if(version!==epoch)return
+    const surface=el('room-surface');surface.replaceChildren()
+    const opened=await openRoom(surface,roomId,save.life,{
+      dir:direction,paused:()=>dialog.open||document.hidden,near:index=>{if(version===epoch)station=index},
+      choose:key=>{if(version===epoch)play(key)},finished:()=>{if(version===epoch){note(save.life,'mall','滑过了三只路锥！','skated');persist();reward('skated')}}
+    })
+    if(version!==epoch)opened.destroy();else{room=opened;renderPanel()}
+  }catch{if(version===epoch)el('room-surface').innerHTML='<div class="map-empty">'+sticker('home',65)+button('retry-room','再开门','btn primary compact')+'</div>'}
+}
+function leaveRoom(){if(screen!=='room')return;screen='world';active=roomId;position=[...entrance(roomId)];nearby=roomId;arrived=roomId;resetMotion();mount();voice('world')}
+function play(choice:Cue){
+  if(!room||screen!=='room')return
+  let key=choice
+  if(key==='meal'){
+    const bag=save.life.bag
+    if(bag.tomato&&bag.greens){
+      voice('meal');pop('吃哪碗？','<div class="toy-row">'+toy('flavor','tomato','番茄面','data-key="redMeal"')+toy('flavor','greens','青菜面','data-key="greenMeal"')+'</div>');return
+    }
+    key=bag.tomato?'redMeal':bag.greens?'greenMeal':'plainMeal'
+  }
+  const index=rooms[roomId].findIndex(spot=>spot.actions.includes(key)),version=epoch
+  if(index<0)return
+  room.visit(index,()=>{if(version===epoch)act(key)})
+}
+function showRound(hint=false) {
+  if(!round)return
+  const previous=document.activeElement instanceof HTMLButtonElement?document.activeElement.dataset.toy:undefined
+  dialog.classList.add('activity-dialog')
+  dialog.setAttribute('aria-label',extras[round.place].label)
+  dialog.innerHTML=playTable(round,save.life.melody,hint)
+  if(!dialog.open)dialog.showModal()
+  const buttons=dialog.querySelectorAll<HTMLButtonElement>('[data-toy],.table-cta')
+  const focus=[...buttons].find(button=>button.dataset.toy===previous)||buttons[0]
+  focus?.focus({preventScroll:true})
+}
+function startRound(place:Round['place']) {
+  stopSong();keys.clear()
+  round=newRound(place)
+  showRound();voice(cueFor(round))
+}
+function pickToy(key:string) {
+  if(!round||!dialog.open)return
+  const before=cueFor(round),result=chooseToy(round,key)
+  if(result==='ignore')return
+  if(result==='miss'){showRound(true);voice(before);return}
+  if(round.place==='school'&&save.sound){stopSong();stopVoice();tapNote(key)}
+  if(result==='done'){
+    finishRound(save.life,round);persist()
+    if(round.place==='grand')void room?.refresh()
+  }
+  showRound()
+  const after=cueFor(round)
+  if(result==='done'&&round.place==='school'&&save.sound)playSong(save.life.melody,450)
+  else if(after!==before)voice(after)
+}
+function act(key:string) {
+  if(screen!=='room'||station<0||!rooms[roomId][station].actions.includes(key))return
+  if(key==='clawGame'||key==='skateGame'){
+    keys.clear()
+    stopActivity=openArcade(dialog,key,{
+      voice, bell:()=>chime(true),
+      prize:prize=>{winClawPrize(save.life,prize);persist()},
+      lap:()=>{note(save.life,'mall','穿着轮滑鞋摘到了四颗星！','skateGame');persist()},
+    })
+    return
+  }
+  if(key==='draw'||key==='blocks'||key==='fridge'||key==='read'||key==='listenMusic'){
+    keys.clear();stopVoice()
+    stopActivity=openStudio(dialog,key,{
+      life:save.life,voice,sound:()=>save.sound,
+      enableSound:()=>{save.sound=true;persist();syncSound()},
+      save:()=>{persist();if(key==='blocks'||key==='fridge')void room?.refresh()},
+      done:(cue,art)=>{close();reward(cue,art)}
+    })
+    return
+  }
+  if(roomId!=='home'&&key===extras[roomId].key){startRound(roomId);return}
+  const cue=key as Cue
+  doActivity(save.life,roomId,key)
+  if(key==='skate')room?.skate()
+  else{room?.animate(key);if(roomId==='grand')void room?.refresh()}
+  persist();reward(cue)
+}
+function parents(){cover=false;screen='setup';resetMotion();arrived=null;nearby=null;stopVoice();mount()}
+function family(){
+  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
+}
+function info(topic:string) {
+  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>选入口</b>选一个地点，在地图点好入口，再点确认。五处都选好后，把“出发”交给孩子。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
+  else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图，搜索词和路线起终点会发给服务商。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
+  else if(topic==='bag'){
+    voice('bag')
+    const contents=(Object.keys(itemNames) as (keyof typeof itemNames)[]).filter(id=>save.life.bag[id]>0)
+    pop('小书包',contents.length?'<div class="collection">'+contents.map(id=>{
+      if(id==='drawing'&&save.life.drawings.length){
+        const legacy=save.life.bag.drawing-save.life.drawings.length
+        const art=save.life.drawings.map((drawing,index)=>button('view-drawing',sheet(drawing)+'<b>彩色画</b>','collect-card art-card',`data-index="${index}" aria-label="看第${index+1}张画"`)).join('')
+        return art+(legacy?'<div class="collect-card">'+sticker('draw',62)+'<b>彩色画</b><span>× '+legacy+'</span></div>':'')
+      }
+      const snack=screen==='room'&&((roomId==='grand'&&id==='fruitBasket')||(roomId==='home'&&id==='sundae'))
+      const title=snack?(id==='fruitBasket'?'分水果':'吃冰淇淋'):itemNames[id]
+      const inside=sticker(id,62)+'<b>'+title+'</b><span>× '+save.life.bag[id]+'</span>'
+      return snack?button('snack',inside,'collect-card snack-card',`data-item="${id}" aria-label="${title}"`):'<div class="collect-card">'+inside+'</div>'
+    }).join('')+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p></div>')
+  }else{
+    voice('album')
+    const entries=[...save.life.diary].reverse()
+    pop('我的贴纸',entries.length?'<div class="collection album">'+entries.map(entry=>'<div class="collect-card" aria-label="'+safe(entry.title)+'" title="'+safe(entry.title)+'">'+sticker(typeof entry.sticker==='string'?entry.sticker:entry.place,58)+'</div>').join('')+'</div>':'<div class="kid-empty">'+sticker('album',94)+'<p>等兔兔来贴</p></div>')
+  }
+}
+document.addEventListener('click',event=>{
+  const hit=(event.target as Element).closest<HTMLButtonElement>('button[data-action]');if(!hit||hit.disabled)return
+  const action=hit.dataset.action!,id=hit.dataset.place as Place
+  if(action==='close')close()
+  else if(['help','privacy','diary','bag'].includes(action))info(action)
+  else if(action==='view-drawing'){
+    const drawing=save.life.drawings[Number(hit.dataset.index)]
+    if(drawing)pop('兔兔的画',sheet(drawing,'class="bag-paper"')+button('bag','回书包','btn secondary'))
+  }
+  else if(action==='demo'||action==='amap')switchMode(action)
+  else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}
+  else if(action==='family')family()
+  else if(action==='edit-pins'){close();parents()}
+  else if(action==='retry-live')mount()
+  else if(action==='hear')replay(true)
+  else if(action==='snack'&&screen==='room'&&dialog.open){
+    const item=hit.dataset.item||'',cue=shareSnack(save.life,roomId,item)
+    if(cue){persist();close();if(roomId==='grand')void room?.refresh();reward(cue,item)}
+  }
+  else if(action==='round-pick'&&round)pickToy(hit.dataset.toy||'')
+  else if(action==='round-hear'&&round)say(cueFor(round),true)
+  else if(action==='round-song'&&round?.place==='school'){stopVoice();playSong(save.life.melody)}
+  else if(action==='round-restart'&&round)startRound(round.place)
+  else if(action==='play')play(hit.dataset.key as Cue)
+  else if(action==='flavor'){close();play(hit.dataset.key as Cue)}
+  else if(action==='place'&&ids.includes(id))selectPlace(id)
+  else if(action==='result'){const row=searchResults[Number(hit.dataset.index)];if(row){street?.focus(row.point);pick(row.point);el('search-results').replaceChildren();el<HTMLInputElement>('search-word').value=''}}
+  else if(action==='confirm'&&screen==='setup'){acceptPin(pins(),active);persist();chime();const next=ids.find(id=>!pins()[id].confirmed);if(next)selectPlace(next);else{cover=true;mount();voice('welcome')}}
+  else if(action==='start')startGame()
+  else if(action==='go'&&ids.includes(id))void go(id)
+  else if(action==='enter')enter()
+  else if(action==='ride'&&screen==='world'&&destination){const next=destination;resetMotion();active=next;position=[...entrance(next)];arrived=next;nearby=next;enter()}
+  else if(action==='return')leaveRoom()
+  else if(action==='retry-room')mount()
+  else if(action==='parents'||action==='atlas'){if(screen!=='setup')parents();else window.scrollTo({top:0,behavior:'smooth'})}
+  else if(action==='fit'||action==='zoom-in'||action==='zoom-out'){
+    const amount=action==='zoom-in'?1:-1
+    if(street){if(action==='fit')street.fit();else street.zoom(amount)}
+    else if(mode==='demo'){zoom=action==='fit'?1:Math.max(1,Math.min(2.8,zoom+amount*.4));viewCenter=screen==='world'?position:pins()[active].point||[500,305];updateView()}
+  }
+  else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':roomId);else chime()}
+  else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
+  else if(action==='erase-yes'){save=fresh();mode='demo';active='home';try{localStorage.removeItem(storageKey)}catch{}zoom=1;viewCenter=[500,305];close();parents();toast('已清空本机游戏存档。')}
+})
+function syncSound(){const control=app.querySelector<HTMLButtonElement>('[data-action="sound"]');if(control){control.innerHTML=icon(save.sound?'sound':'mute',22);control.setAttribute('aria-label',save.sound?'关闭声音':'开启声音');control.setAttribute('aria-pressed',String(save.sound))}}
+function direction():Point {
+  if(dialog.open)return [0,0]
+  const east=Number(keys.has('ArrowRight')||keys.has('d'))-Number(keys.has('ArrowLeft')||keys.has('a')),south=Number(keys.has('ArrowDown')||keys.has('s'))-Number(keys.has('ArrowUp')||keys.has('w')),len=Math.hypot(east,south)||1
+  return [east/len,south/len]
+}
+window.addEventListener('keydown',event=>{
+  if(dialog.open||screen==='setup'||event.ctrlKey||event.altKey||event.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((event.target as Element)?.tagName))return
+  const key=event.key.length===1?event.key.toLowerCase():event.key
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){
+    event.preventDefault();keys.add(key)
+    if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()
+  }
+  if(key===' '&&!event.repeat){if((event.target as Element)?.closest('button'))return;event.preventDefault();if(screen==='world')enter();else if(station>=0){const key=rooms[roomId][station].actions[0];play(key==='redMeal'?'meal':key as Cue)}}
+  if(key==='Escape'&&screen==='room')leaveRoom()
+})
+window.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key))
+window.addEventListener('blur',()=>keys.clear())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()})
+let last=0
+function frame(time:number){
+  const dt=Math.min((time-last)/1000,.045);last=time
+  if(screen==='world'&&!dialog.open&&!document.hidden&&(mode==='demo'||street)){
+    const dir=direction(),manual=!!(dir[0]||dir[1])
+    if(manual||auto){
+      if(manual){autoDoor=null;if(auto){auto=false;renderPanel()}if(dir[0])facingLeft=dir[0]<0}
+      if(mode==='demo'){
+        if(manual){if(route.length){route=[];shownTrail=[];drawTrail()}arrived=null;position=manualStep(position,dir,dt*115)}
+        else {const before=position;position=travel(route,position,dt*151);if(Math.abs(before[0]-position[0])>.01)facingLeft=before[0]>position[0];if(!route.length){auto=false;arrived=destination;renderPanel()}}
+      }else if(realTrack){
+        const speed=manual?liveDirection(realTrack,dir):1
+        moveTrack(dt*65*speed)
+      }else if(manual&&!keyboardHint){keyboardHint=true;voice('world')}
+      paintActor();updateNear()
+      if(!auto&&autoDoor&&arrived===autoDoor&&nearby===autoDoor)enter()
+    }
+  }
+  requestAnimationFrame(frame)
+}
+async function boot(){
+  let configured=false
+  if(pagesEdition)mode='demo'
+  else try{configured=!!await configuredKey()}catch{}
+  if(configured&&!hasHistory)mode='amap'
+  active=ids.find(id=>!pins()[id].confirmed)||'home'
+  cover=confirmed(pins())===5&&(mode==='demo'||configured)
+  mount();requestAnimationFrame(frame)
+}
+void boot()
