@@ -23,9 +23,11 @@ export type Entry = { title: string; place: Place; when: number; sticker?: strin
 export const breadNames = {roll:'圆面包',braid:'辫子面包',toast:'小吐司'} as const
 export type Bread = keyof typeof breadNames
 export const photoLimit = 6
+export type Gift = {kind:'drawing'; art:Drawing|null} | {kind:'photo'; art:string}
+export type Paper = {id:string; marks:Drawing}
 export type Memories = {
   bag:Record<Item,number>; diary:Entry[]; fridge:boolean; meal:string; tower:string[]; board:string[]|null
-  drawings:Drawing[]; pinned:Drawing|null; melody:string[]; fruitPlate:boolean
+  drawings:Drawing[]; pinned:Drawing|null; album:Gift[]; papers:Paper[]; melody:string[]; fruitPlate:boolean
   held:'bear'|'basket'|null; breads:Bread[]; photos:string[]; fridgePhoto:string|null; skateStar:boolean
 }
 export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean; followFamily?: boolean }
@@ -39,7 +41,7 @@ export function fresh(): Save {
     version:1, last:'demo', maps:{demo:newPins('demo'),amap:newPins('amap')}, sound:true,
     life:{
       bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0},
-      diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, melody:[], fruitPlate:false,
+      diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, album:[], papers:[], melody:[], fruitPlate:false,
       held:null, breads:[], photos:[], fridgePhoto:null, skateStar:false
     }
   }
@@ -71,6 +73,15 @@ export function restore(raw: string | null): Save {
     if(validBoard(saved.life?.board))clean.life.board=saved.life.board
     if(Array.isArray(saved.life?.drawings))clean.life.drawings=saved.life.drawings.slice(0,clean.life.bag.drawing).filter(validDrawing)
     if(clean.life.fridge && validDrawing(saved.life?.pinned))clean.life.pinned=saved.life.pinned
+    if(Array.isArray(saved.life?.album)){
+      clean.life.album=saved.life.album.filter((g:Gift)=>g && (g.kind==='photo' ? isPortrait(g.art) : g.kind==='drawing' && (g.art===null || validDrawing(g.art))))
+    }else{
+      if(clean.life.fridge)clean.life.album.push({kind:'drawing',art:clean.life.pinned})
+      if(clean.life.fridgePhoto)clean.life.album.push({kind:'photo',art:clean.life.fridgePhoto})
+    }
+    if(Array.isArray(saved.life?.papers)){
+      clean.life.papers=saved.life.papers.filter((p:Paper)=>p && typeof p.id==='string' && /^[a-z0-9-]{1,64}$/i.test(p.id) && validDrawing(p.marks))
+    }
     clean.life.meal = ['番茄面', '青菜面', '家常面', '青菜饺子', '玉米饺子'].includes(saved.life?.meal) ? saved.life.meal : ''
     const validTrio = (value:unknown, allowed:string[]):value is string[] =>
       Array.isArray(value) && value.length===3 && value.every(entry=>allowed.includes(entry))
@@ -94,9 +105,11 @@ export function note(life: Memories, place: Place, title: string, sticker?:strin
   if (life.diary.length > 60) life.diary.shift()
 }
 type Activity = { label: string; run: (life: Memories) => string }
+export const fullBagMessage='书包装满啦'
 function take(item: Item, amount = 1) {
   return (life: Memories) => {
     if ((item === 'bear' || item === 'basket') && life.bag[item]) return '已经带上' + itemNames[item] + '啦。'
+    if(life.bag[item]>=99)return fullBagMessage
     life.bag[item] = Math.min(99, life.bag[item] + amount)
     return '得到了' + itemNames[item] + '！'
   }
@@ -126,6 +139,7 @@ export function doActivity(life: Memories, place: Place, key: string) {
   const missing = (key === 'redMeal' && !life.bag.tomato) || (key === 'greenMeal' && !life.bag.greens)
   const repeated = (key === 'basket' || key === 'bear') && life.bag[key] > 0
   const message = activity.run(life)
+  if(message===fullBagMessage)return message
   if (key==='bear'||key==='basket') life.held=key
   if (!missing && !repeated && key !== 'skate') note(life, place, message, key)
   return message
@@ -133,7 +147,7 @@ export function doActivity(life: Memories, place: Place, key: string) {
 
 export function finishRound(life:Memories,round:Round) {
   const {place,picks}=round
-  if(picks.length!==3) return
+  if(picks.length!==3 || (place==='mall'&&life.bag.sundae>=99) || (place==='market'&&life.bag.fruitBasket>=99))return false
   let title:string
   switch(place){
     case 'school':
@@ -145,13 +159,13 @@ export function finishRound(life:Memories,round:Round) {
     case 'market':
       life.bag.fruitBasket=Math.min(99,life.bag.fruitBasket+1); title='挑了一篮'+picks.map(key=>toyNames[key]).join('、'); break
   }
-  note(life,place,title,extras[place].key)
+  note(life,place,title,extras[place].key);return true
 }
 
 export function shareSnack(life:Memories,place:Place,item:string) {
   if(place==='home' && item==='sundae' && life.bag.sundae>0){
     life.bag.sundae--
-    note(life,place,'坐在家里尝了自己做的冰淇淋','sundae')
+    note(life,place,'坐在家里吃了冰淇淋','sundae')
     return 'eatIce' as const
   }
   if(place==='grand' && item==='fruitBasket' && life.bag.fruitBasket>0){
@@ -163,6 +177,6 @@ export function shareSnack(life:Memories,place:Place,item:string) {
 }
 
 export function winClawPrize(life:Memories,prize:ClawPrize){
-  life.bag[prize]=Math.min(99,life.bag[prize]+1)
-  note(life,'market','从娃娃机抓到了'+itemNames[prize],prize)
+  if(life.bag[prize]>=99)return false
+  life.bag[prize]++;note(life,'market','从娃娃机抓到了'+itemNames[prize],prize);return true
 }

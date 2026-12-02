@@ -4,7 +4,7 @@ import { itemNames, type ClawPrize } from './state'
 import type { Cue } from './voice'
 
 type Game = 'clawGame' | 'skateGame'
-type Hooks = { voice:(cue:Cue)=>void; bell:()=>void; prize:(prize:ClawPrize)=>void; lap:()=>void }
+type Hooks = { voice:(cue:Cue)=>void; bell:()=>void; prize:(prize:ClawPrize)=>boolean; lap:()=>void }
 const toys:ClawPrize[]=['bunnyPlush','pandaPlush','lollipop']
 const toyX=[115,265,412]
 const lanes=[152,216,280]
@@ -109,7 +109,8 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
       setPosition(held,carriage,hinge+8+Math.max(0,t-1.64)*500)
     }
     if(t>=1.94){
-      hooks.prize(toys[slot]);speak((['prizeBunny','prizePanda','prizeCandy'] as const)[slot])
+      if(!hooks.prize(toys[slot])){speak('inventoryFull');finish('bag','书包装满啦');return}
+      speak((['prizeBunny','prizePanda','prizeCandy'] as const)[slot])
       finish(toys[slot],itemNames[toys[slot]]+'到手啦')
     }
   }

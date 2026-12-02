@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { mergeProgress } from '../shared/merge-progress.mjs'
+
+const baseline={life:{bag:{drawing:0},drawings:[],diary:[],papers:[],photos:[],album:[],board:null}}
+const paint=n=>[{brush:'star',color:n,points:[5]}]
+test('two tabs can pack even identical drawings without losing either copy',()=>{
+  const edit=structuredClone(baseline)
+  edit.life.bag.drawing++;edit.life.drawings.push(paint(2))
+  const result=mergeProgress(baseline,edit,structuredClone(edit))
+  assert.equal(result.life.bag.drawing,2);assert.equal(result.life.drawings.length,2)
+})
+test('removing the same gift twice rejects the entire second transfer',()=>{
+  const initial=structuredClone(baseline);initial.life.photos=['photo']
+  const sent=structuredClone(initial);sent.life.photos=[];sent.life.album.push({kind:'photo',art:'photo'})
+  assert.throws(()=>mergeProgress(initial,sent,sent))
+  assert.deepEqual(sent.life.album,[{kind:'photo',art:'photo'}])
+})
+test('parallel draft continuations preserve both papers and independent board cells',()=>{
+  const old=structuredClone(baseline)
+  old.life.papers=[{id:'original',marks:paint(1)}]
+  const a=structuredClone(old),b=structuredClone(old)
+  a.life.papers=[{id:'child-a',marks:paint(2)}];b.life.papers=[{id:'child-b',marks:paint(3)}]
+  a.life.board=['arch',''];b.life.board=['','roof']
+  const merged=mergeProgress(old,a,b)
+  assert.deepEqual(merged.life.board,['arch','roof'])
+  assert.deepEqual(merged.life.papers.map(p=>p.id).sort(),['child-a','child-b'])
+})

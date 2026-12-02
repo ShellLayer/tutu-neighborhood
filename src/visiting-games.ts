@@ -9,44 +9,62 @@ const poems = [
   {id:'jiangnan', title:'江南', icon:'🪷'},
 ]
 
-export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', close:()=>void, dressed:(stay:boolean)=>void) {
+export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', sound:boolean, close:()=>void, dressed:(stay:boolean)=>void) {
   const dress = kind === 'wardrobe'
   const title = dress ? '家庭衣柜' : '背古诗'
   dialog.classList.add('visiting-game')
   dialog.setAttribute('aria-label', title)
   dialog.innerHTML = '<div class="visit-toolbar"><button type="button" data-back-to-room>' +
-    icon('back',20) + (dress ? '回卧室' : '回教室') + '</button><strong>' + title + '</strong></div>' +
+    icon('back',20) + (dress ? '取消试穿' : '回教室') + '</button><strong>' + title + '</strong>' +
+    (dress ? '<button type="button" class="wear-here" disabled>'+icon('check',24)+'穿这套</button>' : '')+'</div>' +
     (dress ? '' : '<div class="poem-choices" role="group" aria-label="选一首诗">' +
       poems.map(poem => '<button type="button" data-poem="' + poem.id + '"><span aria-hidden="true">' +
         poem.icon + '</span>' + poem.title + '</button>').join('') + '</div>') +
-    '<iframe referrerpolicy="origin" title="' + (dress ? '花间小公主衣橱' : '古诗小乐园') + '"></iframe>'
-  const frame = dialog.querySelector('iframe')!
+    '<div class="visit-status" role="status"><span>正在打开…</span><button type="button" hidden>'+icon('replay',22)+'再试一次</button></div>'
+  let frame:HTMLIFrameElement
+  const status=dialog.querySelector<HTMLElement>('.visit-status')!
+  const retry=status.querySelector('button')!, message=status.querySelector('span')!
+  const wear=dialog.querySelector<HTMLButtonElement>('.wear-here')
+  let url=new URL(dress ? wardrobe : poetry), timer=0
+  function load(){
+    frame?.remove();clearTimeout(timer)
+    if(wear)wear.disabled=true
+    retry.hidden=true;status.hidden=false;message.textContent='正在打开…'
+    frame=document.createElement('iframe')
+    frame.title=dress ? '花间小公主衣橱' : '古诗小乐园'
+    frame.referrerPolicy='origin'
+    if(!dress)frame.allow=sound?'microphone; autoplay':'microphone'
+    frame.onload=()=>frame.contentWindow?.postMessage({type:dress?'tutu:open-wardrobe':'tutu:open-classroom',controls:'parent'},url.origin)
+    frame.src=url.href;dialog.append(frame)
+    timer=window.setTimeout(()=>{message.textContent=dress?'衣柜还没打开':'古诗还没打开';retry.hidden=false},8500)
+  }
+  retry.onclick=load
+  if(wear)wear.onclick=()=>frame.contentWindow?.postMessage({type:'tutu:wear-here'},wardrobe.origin)
   const back = dialog.querySelector<HTMLButtonElement>('[data-back-to-room]')!
   let active = true
   back.onclick = close
   function selectPoem(id:string) {
-    const url = new URL(poetry)
-    url.searchParams.set('poem', id)
-    frame.src = url.href
+    url=new URL(poetry);url.searchParams.set('tutu','classroom');url.searchParams.set('sound',sound?'on':'off')
+    url.searchParams.set('poem',id);load()
     for (const tab of dialog.querySelectorAll<HTMLButtonElement>('[data-poem]')) {
       tab.setAttribute('aria-pressed', String(tab.dataset.poem === id))
     }
   }
   async function receive(event:MessageEvent) {
-    if (!active || !dress || event.source !== frame.contentWindow ||
-        event.origin !== wardrobe.origin || event.data?.type !== 'tutu:wear-outfit') return
+    if (!active || event.source!==frame.contentWindow || event.origin!==url.origin)return
+    if(event.data?.type==='tutu:visit-ready'){
+      clearTimeout(timer);status.hidden=true;if(wear)wear.disabled=false;return
+    }
+    if(!dress || event.data?.type!=='tutu:wear-outfit')return
     if (await wearOutfit(event.data.portrait,event.data.look,()=>active)) { close(); dressed(event.data.stay === true) }
   }
+  window.addEventListener('message',receive)
   if (dress) {
-    frame.onload = () => frame.contentWindow?.postMessage({type:'tutu:open-wardrobe'}, wardrobe.origin)
-    const url = new URL(wardrobe)
     url.searchParams.set('tutu','wardrobe')
     const look=currentLook()
     url.hash = look ? 'look=' + encodeURIComponent(JSON.stringify(look)) : 'portrait=' + encodeURIComponent(actorImage())
-    frame.src = url.href
-    window.addEventListener('message', receive)
+    load()
   } else {
-    frame.allow = 'microphone'
     for (const tab of dialog.querySelectorAll<HTMLButtonElement>('[data-poem]')) {
       tab.onclick = () => selectPoem(tab.dataset.poem!)
     }
@@ -55,7 +73,7 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', cl
   dialog.showModal()
   back.focus({preventScroll:true})
   return () => {
-    active = false
+    active = false;clearTimeout(timer)
     window.removeEventListener('message', receive)
     frame.onload = null
     frame.remove()

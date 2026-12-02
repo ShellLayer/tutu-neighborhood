@@ -29,6 +29,8 @@ jobs:
       - run: npm run build:pages
         env:
           VITE_MAP_SERVICE_URL: ${{ vars.MAP_SERVICE_URL }}
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/browser/*.test.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist-pages

@@ -16,6 +16,8 @@ function restoreOutfit():Outfit|null {
   return null
 }
 let worn = restoreOutfit()
+let outfitSaved=true
+export const outfitIsSaved=()=>outfitSaved
 export const actorImage = () => worn?.portrait || dailyPortrait
 export const currentLook = () => worn ? worn.look : dailyLook
 export const hasOutfit = () => !!worn
@@ -32,7 +34,8 @@ export async function wearOutfit(value:unknown, look?:unknown, active=()=>true) 
   try { await image.decode() } catch { return false }
   if (!active() || image.naturalWidth > 420 || image.naturalHeight > 420) return false
   worn = {portrait:value, look:readLook(look)}
-  try { localStorage.setItem(outfitKey,JSON.stringify(worn)); localStorage.removeItem(legacyKey) } catch { /* Worn for this visit. */ }
+  try { localStorage.setItem(outfitKey,JSON.stringify(worn)); outfitSaved=true } catch { outfitSaved=false }
+  if(outfitSaved)try{localStorage.removeItem(legacyKey)}catch{}
   return true
 }
 

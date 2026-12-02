@@ -1,7 +1,7 @@
 import { roomImage } from './indoors'
 import { note, photoLimit } from './state'
 import { sticker, stickerInk } from './stickers'
-import { control, type Table } from './studio-controls'
+import { control, saveCreation, type Table } from './studio-controls'
 import { actorImage } from './travel-outfit'
 
 const decorations = {flower:'小花',star:'星星',bear:'小熊',skateBadge:'轮滑奖章'} as const
@@ -60,7 +60,7 @@ export function classPhoto(t:Table) {
       t.body.querySelector<HTMLButtonElement>('[data-studio="packPhoto"]')!.focus({preventScroll:true});t.voice('photoReady')
     }else if(key==='packPhoto'&&captured&&t.life.photos.length<photoLimit){
       packed=true;t.life.photos.push(captured);note(t.life,'school','给穿着这套衣服的兔兔拍了照片','classPhoto')
-      t.save();t.done('photoPacked','classPhoto')
+      saveCreation(t,()=>t.done('photoPacked','classPhoto'))
     }
   })
 }
