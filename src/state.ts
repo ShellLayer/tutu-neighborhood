@@ -1,8 +1,10 @@
+import { placeIds, validPoint } from '../shared/entrances.mjs'
+export { validPoint }
 import { validBoard, validDrawing, type Drawing } from './creations'
 import { blockPieces, instruments, extras, toyNames, type Round } from './pastimes'
 export type Point = [number, number]
 export type Mode = 'demo' | 'amap'
-export const ids = ['home', 'school', 'grand', 'mall', 'market'] as const
+export const ids = placeIds
 export type Place = typeof ids[number]
 export const places = {
   home: { name: '兔兔的家', small: '家', color: '#c46c49', tint: '#f9e7d8', seed: [195, 180], hint: '出发和回家的地方' },
@@ -18,7 +20,7 @@ type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sunda
 export const itemNames: Record<Item, string> = { basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
 export type Entry = { title: string; place: Place; when: number; sticker?: string }
 export type Memories = { bag: Record<Item, number>; diary: Entry[]; fridge: boolean; meal: string; tower:string[]; board:string[]|null; drawings:Drawing[]; pinned:Drawing|null; melody:string[]; fruitPlate:boolean }
-export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean }
+export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean; followFamily?: boolean }
 export const storageKey = 'tutu-neighborhood.atlas.1'
 export const center: Point = [113.63, 34.751]
 export function newPins(mode: Mode): Pins {
@@ -26,10 +28,6 @@ export function newPins(mode: Mode): Pins {
 }
 export function fresh(): Save {
   return { version: 1, last: 'demo', maps: { demo: newPins('demo'), amap: newPins('amap') }, life: { bag: { basket: 0, bear: 0, tomato: 0, greens: 0, drawing: 0, bun: 0, sundae: 0, fruitBasket: 0, bunnyPlush:0, pandaPlush:0, lollipop:0 }, diary: [], fridge: false, meal: '', tower:[], board:null, drawings:[], pinned:null, melody:[], fruitPlate:false }, sound: true }
-}
-export function validPoint(value: unknown, mode: Mode): value is Point {
-  if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) return false
-  return mode === 'amap' ? Math.abs(value[0]) <= 180 && Math.abs(value[1]) <= 85 : value[0] >= 0 && value[0] <= 1000 && value[1] >= 0 && value[1] <= 610
 }
 export function restore(raw: string | null): Save {
   const clean = fresh()
@@ -43,6 +41,7 @@ export function restore(raw: string | null): Save {
     }
     clean.last = saved.last === 'amap' ? 'amap' : 'demo'
     clean.sound = saved.sound !== false
+    clean.followFamily = saved.followFamily === true
     for (const item of Object.keys(itemNames) as Item[]) {
       const count = saved.life?.bag?.[item]
       if (Number.isInteger(count) && count > 0) clean.life.bag[item] = Math.min(99, count)

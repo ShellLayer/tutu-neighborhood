@@ -1,3 +1,4 @@
+import { confirmedEntrances, gameLink, getHousehold, mapName, sharingPanel, takeInvite, updateHousehold, type Entrances, type Household } from './family-sharing'
 import './studio.css'
 import { openStudio } from './studio'
 import { sheet } from './creations'
@@ -22,6 +23,7 @@ import type { RoomHandle } from './room'
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const safe=(value:unknown)=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
+let household:Household|null=null, invite:Entrances|null=null
 let save=fresh(), canStore=true, hasHistory=false
 try {const stored=localStorage.getItem(storageKey);hasHistory=!!stored;save=restore(stored)} catch {canStore=false}
 let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
@@ -60,7 +62,7 @@ dialog.addEventListener('cancel',dismissRound)
 dialog.addEventListener('close',()=>{if(!dialog.open)dismissRound()})
 dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
 function header(){
-  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('map-settings','地图服务','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family-places','家庭入口','quiet small')+button('map-settings','地图服务','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
   if(screen==='room')return '<div class="room-window" id="room-surface"><div class="loading">'+sticker(roomId,66)+'</div></div>'
@@ -145,7 +147,7 @@ function selectPlace(id:Place){
 }
 function pick(point:Point){
   if(screen!=='setup')return
-  choosePin(pins(),active,point,mode);persist();paintPins();renderPanel()
+  save.followFamily=false;choosePin(pins(),active,point,mode);persist();paintPins();renderPanel()
 }
 function emptyLive(text:string,allow=true){
   liveStatus=text
@@ -175,7 +177,7 @@ function resetMotion(){autoDoor=null;request++;busy=false;auto=false;route=[];sh
 function switchMode(next:Mode){
   close();if(screen!=='setup'){screen='setup';nearby=null;arrived=null}
   if(mode===next)return
-  mode=next;active=ids.find(id=>!pins()[id].confirmed)||'home';zoom=1;viewCenter=[500,305];resetMotion();persist();mount()
+  save.followFamily=false;mode=next;active=ids.find(id=>!pins()[id].confirmed)||'home';zoom=1;viewCenter=[500,305];resetMotion();persist();mount()
 }
 document.addEventListener('submit',async event=>{
   if(!(event.target instanceof HTMLFormElement)||event.target.id!=='search-form')return
@@ -366,7 +368,7 @@ function mapSettings(){
       const key=await browserKey(chosen||defaultService())
       if(!dialog.open||!form.isConnected)return
       if(!key)throw Error('服务尚未配置高德 Web 端 Key 和安全密钥。请由主机管理员配置一次。')
-      storeService(chosen);mode='amap';persist();location.reload()
+      storeService(chosen);if(mode!=='amap')save.followFamily=false;mode='amap';persist();location.reload()
     }catch(error){
       if(form.isConnected){
         status.textContent=error instanceof TypeError?'无法连接。请确认网址已上线，并允许本游戏访问。':error instanceof Error?error.message:'地图服务未连接。'
@@ -375,8 +377,43 @@ function mapSettings(){
     }
   })
 }
+function installEntrances(preset:Entrances,follow:boolean){
+  mode=preset.mode
+  ids.forEach((id,i)=>{save.maps[mode][id]={point:[...preset.points[i]],confirmed:true}})
+  save.followFamily=follow;hasHistory=true;persist()
+}
+function useEntrances(preset:Entrances,follow:boolean){
+  close();resetMotion();installEntrances(preset,follow)
+  screen='setup';active='home';nearby=null;arrived=null;cover=mode==='demo';mount()
+}
+function showSharing(){pop('家庭入口',sharingPanel(household,confirmedEntrances(mode,pins()),save.followFamily===true))}
+async function manageSharing(publish:boolean,hit:HTMLButtonElement){
+  if(!household?.manager)return
+  const preset=publish?confirmedEntrances(mode,pins()):null
+  if(publish&&!preset)return
+  hit.disabled=true
+  try {
+    household=await updateHousehold(preset)
+    save.followFamily=publish;persist()
+    if(dialog.open&&hit.isConnected)showSharing()
+    toast(publish?'已共享这五个入口':'主机已停止共享')
+  }catch(error){hit.disabled=false;toast(error instanceof Error?error.message:'无法更新主机共享。')}
+}
+function showFamilyLink(){
+  const current=confirmedEntrances(mode,pins())
+  if(!current)return
+  const link=gameLink(current,!!household)
+  pop('家庭试玩链接','<p>家人打开后，点一次「使用这五个入口」即可。拿到链接的人能看到这些地点。</p>'+
+    '<input class="family-link-input" id="family-link" readonly aria-label="家庭试玩链接" value="'+safe(link)+'">'+
+    '<div class="dialog-buttons">'+button('copy-family-link','复制链接','btn primary')+button('close','好了','btn secondary')+'</div>')
+}
+async function copyFamilyLink(){
+  const input=el<HTMLInputElement>('family-link')
+  try{await navigator.clipboard.writeText(input.value);toast('家庭链接已复制')}
+  catch{input.focus();input.select();toast(document.execCommand('copy')?'家庭链接已复制':'请长按或按 Ctrl+C 复制链接')}
+}
 function family(){
-  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('map-settings','地图服务','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
+  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-settings','地图服务','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
 }
 function info(topic:string) {
   if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>选入口</b>选一个地点，在地图点好入口，再点确认。五处都选好后，把“出发”交给孩子。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
@@ -414,6 +451,12 @@ document.addEventListener('click',event=>{
   else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}
   else if(action==='family')family()
   else if(action==='map-settings')mapSettings()
+  else if(action==='family-places')showSharing()
+  else if(action==='publish-household'||action==='stop-household')void manageSharing(action==='publish-household',hit)
+  else if(action==='use-household'&&household?.preset)useEntrances(household.preset,true)
+  else if(action==='make-family-link')showFamilyLink()
+  else if(action==='copy-family-link')void copyFamilyLink()
+  else if(action==='accept-family-link'&&invite){const selected=invite;invite=null;useEntrances(selected,false)}
   else if(action==='edit-pins'){close();parents()}
   else if(action==='retry-live')mount()
   else if(action==='hear')replay(true)
@@ -485,7 +528,18 @@ function frame(time:number){
   }
   requestAnimationFrame(frame)
 }
+function offerInvite(incoming:ReturnType<typeof takeInvite>){
+  if(incoming.invalid){toast('家庭链接不完整，请重新复制。');return}
+  if(!incoming.preset || JSON.stringify(confirmedEntrances(mode,pins()))===JSON.stringify(incoming.preset))return
+  close();invite=incoming.preset
+  pop('使用家庭入口？','<p>家人分享了'+mapName(invite.mode)+'上的家、幼儿园、爷爷奶奶家、商场和菜市场。采用后，已有的游戏作品和书包会保留。</p>'+
+    '<div class="dialog-buttons">'+button('accept-family-link','使用这五个入口','btn primary')+button('close','保留当前设置','btn secondary')+'</div>')
+}
 async function boot(){
+  const incoming=takeInvite()
+  household=await getHousehold()
+  if(household?.preset && (!hasHistory||save.followFamily))installEntrances(household.preset,true)
+  else if(household && !household.preset && save.followFamily){save.followFamily=false;persist()}
   let configured=false
   if(!hasHistory || mode==='amap'){
     app.innerHTML='<p class="map-loading" role="status">正在打开生活地图…</p>'
@@ -495,5 +549,7 @@ async function boot(){
   active=ids.find(id=>!pins()[id].confirmed)||'home'
   cover=confirmed(pins())===5&&(mode==='demo'||configured)
   mount();requestAnimationFrame(frame)
+  window.addEventListener('hashchange',()=>offerInvite(takeInvite()))
+  offerInvite(location.hash.startsWith('#tutu-family=')?takeInvite():incoming)
 }
 void boot()

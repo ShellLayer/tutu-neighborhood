@@ -8,3 +8,4 @@ output/
 *.log
 # Local configuration used by the pre-upgrade Vite process. New starts use vite.config.js.
 /vite.config.mjs
+/.tutu-family.local.json*

@@ -6,6 +6,7 @@ import { networkInterfaces } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mapHandler } from './maps.mjs'
+import { familyHandler } from './family-entrances.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const envFile = resolve(root, '.env.local')
@@ -24,8 +25,15 @@ const host = reuseLocalSession ? '127.0.0.1' : process.env.HOST || (lan || proce
 let maps = mapHandler(process.env, { reuseLocalSession })
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' }
 
+const household = lan ? familyHandler(resolve(root,'.tutu-family.local.json')) : null
+
 const server = createServer(async (req, res) => {
   try {
+    if (req.url?.split('?')[0] === '/api/family-entrances') {
+      if(household)await household(req,res)
+      else res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{"lan":false}')
+      return
+    }
     if (lan && /^\/(?:api|__local)\/map-config(?:\?|$)/.test(req.url)) {
       // The host can save its key after the LAN game has already been opened.
       const local = await readFile(envFile,'utf8').catch(error => {
