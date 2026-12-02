@@ -2,7 +2,8 @@ import Phaser from 'phaser'
 import { interiors, roomImage } from './indoors'
 import { keepsakes } from './storybook'
 import { stickerInk } from './stickers'
-import { actorImage } from './travel-outfit'
+import { actorFigure, actorImage } from './travel-outfit'
+import { childHeightAt, spriteHeight } from './room-scale'
 import { between, distance } from './roads'
 import type { Memories, Place, Point } from './state'
 import type { Cue } from './voice'
@@ -14,6 +15,25 @@ const imageFrom = async (url:string) => {
   return image
 }
 const svgUrl = (svg:string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+
+function visibleSides(image:HTMLImageElement) {
+  const half = image.width/2
+  const canvas = document.createElement('canvas')
+  canvas.width=image.width; canvas.height=image.height
+  const context=canvas.getContext('2d')
+  if (!context) return {left:half,right:half}
+  context.drawImage(image,0,0)
+  const {data}=context.getImageData(0,0,image.width,image.height)
+  let first=image.width, last=-1
+  for (let y=0; y<image.height; y++) {
+    for (let x=0; x<image.width; x++) {
+      if (data[(y*image.width+x)*4+3]<16) continue
+      first=Math.min(first,x); last=Math.max(last,x)
+    }
+  }
+  if (last<first) return {left:half,right:half}
+  return {left:half-first,right:last+1-half}
+}
 export type RoomHandle = {
   visit(index:number, arrive:()=>void):void; skate():void; animate(key:string):void; refresh():void; destroy():void
 }
@@ -22,21 +42,38 @@ type Controls = {
 }
 
 export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:number, life:Memories, control:Controls):Promise<RoomHandle> {
-  const {choices, name} = interiors[id][part]
+  const {choices, name, reference} = interiors[id][part]
+  const figure = actorFigure()
   const toyKeys = [...new Set([...choices.map(c=>c.key), 'star'])]
   const [backdrop, person, ...toys] = await Promise.all([
     imageFrom(roomImage(id,part)), imageFrom(actorImage()),
     ...toyKeys.map(key => imageFrom(svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
   ])
   if (!element.isConnected) throw Error('房间已切换')
+  const sides = visibleSides(person)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const scale = Math.min(2, Math.max(1, element.clientWidth * devicePixelRatio / 900))
   const cones:Point[] = [[260,385],[453,352],[644,417]]
   let pos:Point = [startX,422], target:Point|null = null, arrive:(()=>void)|undefined, near = -1
-  let disposed = false, sliding = false, revision = 0, coneIndex = -1
+  let disposed = false, revision = 0, coneIndex = -1
+  let slidePose:{x:number; floorY:number; lift:number}|undefined
   let scene:Phaser.Scene|undefined, actor:Phaser.GameObjects.Image, shadow:Phaser.GameObjects.Ellipse
   let display:Phaser.GameObjects.Image|undefined, held:Phaser.GameObjects.Image|undefined
   let cone:Phaser.GameObjects.Container|undefined, shoes:Phaser.GameObjects.Container|undefined
+
+  function placeActor(footX:number, floorY:number, lift=0, stride=0) {
+    const h=childHeightAt(reference,floorY)
+    const zoom=spriteHeight(h,figure)/person.height
+    const facing=actor.flipX ? -1 : 1
+    const left=(actor.flipX?sides.right:sides.left)*zoom+3
+    const right=(actor.flipX?sides.left:sides.right)*zoom+3
+    const x=Phaser.Math.Clamp(footX,left,900-right)
+    const y=floorY-lift-Math.abs(stride)*h*.014
+    actor.setPosition(x,y).setScale(zoom).setAngle(stride*.9)
+    shadow.setPosition(x,floorY-1).setDisplaySize(h*.34,h*.06).setAlpha(1-Math.min(.8,lift/110))
+    held?.setPosition(x+facing*h*.15,y-h*.41).setDisplaySize(h*.24,h*.24)
+    shoes?.setPosition(x,y).setScale(facing*h/100,h/100)
+  }
 
   async function refresh() {
     if (!scene || disposed) return
@@ -86,8 +123,8 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
           this.add.circle(x,y,3,0xe7ad54)
         }
         shadow=this.add.ellipse(...pos,46,10,0x352c24,.22).setDepth(2)
-        actor=this.add.image(...pos,'actor').setOrigin(.5,1).setDepth(3)
-        actor.setDisplaySize(133*person.width/person.height,133)
+        actor=this.add.image(...pos,'actor').setOrigin(.5,figure.sole).setDepth(3)
+        placeActor(...pos)
         void refresh()
         this.game.canvas.setAttribute('aria-label',name+'，点物品或用方向键走动')
         this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
@@ -104,7 +141,11 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
         })
       },
       update(time:number,delta:number) {
-        if (!actor || disposed || sliding || control.paused()) return
+        if (!actor || disposed || control.paused()) return
+        if (slidePose) {
+          placeActor(slidePose.x,slidePose.floorY,slidePose.lift)
+          return
+        }
         const [dx,dy]=control.dir(), step=(coneIndex>=0?330:271)*Math.min(delta,48)/1000
         let moving=false, done:(()=>void)|undefined
         if (dx || dy) {
@@ -120,11 +161,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
           moving=true
         }
         const stride=moving&&!reduced?Math.sin(time/105):0
-        const h=112+(pos[1]-323)*.24
-        actor.setDisplaySize(h*person.width/person.height,h).setPosition(pos[0],pos[1]-Math.abs(stride)*2.8).setAngle(stride*.9)
-        shadow.setPosition(pos[0],pos[1]-2).setScale(h/133)
-        held?.setPosition(pos[0]+(actor.flipX?-1:1)*17,actor.y-h*.38)
-        shoes?.setPosition(pos[0],actor.y-4)
+        placeActor(...pos,0,stride)
         nearestStation()
         done?.()
         if (coneIndex>=0 && distance(pos,cones[coneIndex])<34) {
@@ -144,24 +181,35 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
     skate() {
       if (!scene) return
       if (!shoes) {
-        const pair=[-7,7].map(x=>scene!.add.image(x,0,'toy-skate').setDisplaySize(16,15))
+        const pair=figure.feet.map(([x,y])=>scene!.add.image(x*100,y*100-3,'toy-skate').setDisplaySize(15,12))
         shoes=scene.add.container(...pos,pair).setDepth(4)
+        placeActor(...pos)
       }
       coneIndex=0;markCone()
     },
     animate(key) {
       if (!scene||!actor) return
-      if (key==='slide'&&!sliding) {
-        if (reduced) {pos=[821,378];return}
-        sliding=true;target=null;arrive=undefined
-        scene.tweens.chain({targets:actor,tweens:[{x:604,y:211,duration:460},{x:679,y:197,duration:180},{x:829,y:318,duration:320,ease:'Sine.easeIn'}],
-          onComplete:()=>{pos=[829,358];sliding=false}})
+      if (key==='slide'&&!slidePose) {
+        target=null;arrive=undefined;actor.setFlipX(false)
+        const landing:Point=[846,355]
+        if (reduced) {pos=landing;placeActor(...pos);return}
+        // Elevation on the slide changes the feet's screen Y, not the child's distance from the camera.
+        slidePose={x:pos[0],floorY:pos[1],lift:0}
+        scene.tweens.chain({targets:slidePose,tweens:[
+          {x:550,floorY:337,lift:0,duration:360},
+          {x:601,floorY:324,lift:91,duration:440},
+          {x:747,floorY:324,lift:91,duration:230},
+          {x:841,floorY:336,lift:12,duration:340,ease:'Sine.easeIn'},
+          {x:landing[0],floorY:landing[1],lift:0,duration:150}
+        ],onComplete:()=>{pos=landing;slidePose=undefined}})
       } else if (key==='basket'||key==='bear'||key==='read') {
-        held?.destroy();held=scene.add.image(pos[0]+17,pos[1]-45,'toy-'+key).setDisplaySize(34,34).setDepth(4)
+        held?.destroy();held=scene.add.image(actor.x,actor.y,'toy-'+key).setDepth(4)
+        placeActor(...pos)
       } else {
         const texture=scene.textures.exists('toy-'+key)?'toy-'+key:'toy-star'
-        const item=scene.add.image(pos[0]+27,pos[1]-70,texture).setDisplaySize(32,32).setDepth(5)
-        scene.tweens.add({targets:item,y:item.y-38,alpha:0,duration:reduced?220:780,onComplete:()=>item.destroy()})
+        const h=childHeightAt(reference,pos[1])
+        const item=scene.add.image(actor.x+(actor.flipX?-1:1)*h*.22,actor.y-h*.54,texture).setDisplaySize(h*.24,h*.24).setDepth(5)
+        scene.tweens.add({targets:item,y:item.y-h*.28,alpha:0,duration:reduced?220:780,onComplete:()=>item.destroy()})
       }
     },
     refresh(){void refresh()},

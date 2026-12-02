@@ -1,3 +1,5 @@
+import { walkingFigures } from './room-scale'
+
 const outfitKey = 'tutu-neighborhood.outfit.1'
 const handoffKey = 'tutu-neighborhood.departure.1'
 const defaultActor = import.meta.env.BASE_URL + 'rooms/tutu.webp'
@@ -15,6 +17,7 @@ try {
 
 export const actorImage = () => worn || defaultActor
 export const hasOutfit = () => Boolean(worn)
+export const actorFigure = () => worn ? walkingFigures.princess : walkingFigures.tutu
 
 export function changeBack() {
   worn = ''
