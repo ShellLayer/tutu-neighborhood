@@ -22,19 +22,13 @@ type SDK = {
 }
 declare global { interface Window { AMap?: SDK; _AMapSecurityConfig?: {serviceHost:string}; tutuMapReady?: ()=>void } }
 let sdkLoading: Promise<SDK> | undefined
-const configUrl = '/__local/map-config'
-export async function configuredKey(): Promise<string | null> {
-  const response=await fetch(configUrl,{cache:'no-store'})
-  if (!response.ok) throw Error('地图暂时没有连上。')
-  return (await response.json()).key || null
-}
-export async function loadSDK(key:string): Promise<SDK> {
+export async function loadSDK(key:string,service:string): Promise<SDK> {
   if (window.AMap?.PlaceSearch && window.AMap.Walking) return window.AMap
   if (!sdkLoading) sdkLoading=new Promise<SDK>((resolve,reject)=>{
     const script=document.createElement('script')
     const fail=()=>{ clearTimeout(timer); delete window.tutuMapReady; script.remove(); sdkLoading=undefined; reject(Error('高德地图暂时没有连上。')) }
     const timer=window.setTimeout(fail,15000)
-    window._AMapSecurityConfig={serviceHost:location.origin+'/_AMapService'}
+    window._AMapSecurityConfig={serviceHost:service+'/_AMapService'}
     window.tutuMapReady=()=>{ if(!window.AMap?.Walking || !window.AMap.PlaceSearch) return fail(); clearTimeout(timer); delete window.tutuMapReady; resolve(window.AMap) }
     script.async=true
     script.onerror=fail

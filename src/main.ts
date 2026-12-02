@@ -12,13 +12,13 @@ import { child, icon, mapArt, marker } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
 import { playTable } from './play-table'
 import { playSong, stopSong, tapNote } from './music'
-import { Street, configuredKey, loadSDK } from './amap'
+import { Street, loadSDK } from './amap'
+import { browserKey, currentService, customService, defaultService, normalizedService, storeService } from './map-service'
 import { between, distance, findPath, manualStep, meters, nearest, travel } from './roads'
 import { cheer, rooms } from './indoors'
 import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, itemNames, note, places, restore, shareSnack, winClawPrize, storageKey, type Mode, type Place, type Point } from './state'
 import type { RoomHandle } from './room'
 
-const pagesEdition=import.meta.env.MODE==='pages'
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const safe=(value:unknown)=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
@@ -60,7 +60,7 @@ dialog.addEventListener('cancel',dismissRound)
 dialog.addEventListener('close',()=>{if(!dialog.open)dismissRound()})
 dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
 function header(){
-  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('map-settings','地图服务','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
   if(screen==='room')return '<div class="room-window" id="room-surface"><div class="loading">'+sticker(roomId,66)+'</div></div>'
@@ -70,7 +70,7 @@ function stageCard(childView=false){
 }
 function parentPage(){
   const real=mode==='amap'
-  const sources=pagesEdition?'':'<div class="segmented">'+button('amap','高德地图',real?'selected':'','aria-pressed="'+real+'"')+button('demo','手绘试玩',real?'':'selected','aria-pressed="'+!real+'"')+'</div>'
+  const sources='<div class="segmented">'+button('amap','高德地图',real?'selected':'','aria-pressed="'+real+'"')+button('demo','手绘试玩',real?'':'selected','aria-pressed="'+!real+'"')+'</div>'
   return header()+'<div class="frame page setup-page"><section class="hero"><div><h1>大人先选地点</h1><p>点地图选入口，再逐个确认。以后打开就能玩。</p></div></section><div class="layout"><article class="map-card card"><header class="map-heading"><div class="heading-title"><span class="square">'+icon('map',22)+'</span><div><h2>生活地图</h2><small>'+(real?'高德在线地图':'手绘示意 · 非真实地点')+'</small></div></div>'+sources+'</header>'+
     (real?'<form id="search-form" class="search-line">'+icon('search',17)+'<input id="search-word" placeholder="城市、街道或地点" aria-label="搜索地图地点" maxlength="100"><button type="submit">找地点</button>'+button('city','去城市','','aria-label="移到所填城市"')+'</form><div id="search-results" class="results" role="status"></div>':'')+
     stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
@@ -152,16 +152,16 @@ function emptyLive(text:string,allow=true){
   if(screen==='world'){
     el('map-surface').innerHTML='<div class="map-empty">'+sticker(allow?'car':'home',72)+(allow?'<h3>地图歇一歇</h3>'+button('retry-live','再试试','btn primary compact')+button('family','找大人','text-btn center'):'<h3>打开地图…</h3>')+'</div>';renderPanel();return
   }
-  el('map-surface').innerHTML='<div class="map-empty"><span class="big-icon">'+icon('map',35)+'</span><h3>高德生活地图</h3><p>'+safe(text)+'</p>'+(allow?button('retry-live','重新连接','btn primary compact')+button('demo','先玩手绘街区','text-btn center'):'')+'</div>'
+  el('map-surface').innerHTML='<div class="map-empty"><span class="big-icon">'+icon('map',35)+'</span><h3>高德生活地图</h3><p>'+safe(text)+'</p>'+(allow?button('map-settings','选择地图服务','btn primary compact')+button('retry-live','重新连接','text-btn')+button('demo','先玩手绘街区','text-btn center'):'')+'</div>'
   renderPanel()
 }
 async function startStreet(version:number){
   try{
     emptyLive('正在打开地图…',false)
-    const key=await configuredKey();if(version!==epoch)return
-    if(!key){emptyLive('地图暂时歇一歇，可以先玩手绘街区。');return}
+    const service=currentService(),key=await browserKey(service);if(version!==epoch)return
+    if(!key){emptyLive('尚未连接可用的高德服务。家长可以选择地图服务。');return}
     emptyLive('正在加载高德在线底图…',false)
-    const sdk=await loadSDK(key);if(version!==epoch)return
+    const sdk=await loadSDK(key,service);if(version!==epoch)return
     const surface=el('map-surface');surface.replaceChildren()
     const pending=new Street(sdk,surface,point=>{if(street)pick(point)},clickPin,screen==='world'?position:pins()[active].point||undefined)
     loadingStreet=pending;liveStatus='正在等待高德地图图块…';renderPanel()
@@ -342,12 +342,45 @@ function act(key:string) {
   persist();reward(cue)
 }
 function parents(){cover=false;screen='setup';resetMotion();arrived=null;nearby=null;stopVoice();mount()}
+function mapSettings(){
+  const override=customService()
+  let fallback=''
+  try{fallback=defaultService()}catch{}
+  pop('地图服务','<form id="map-service-form"><label for="map-service-url">自建服务网址（可选）</label>'+
+    '<input id="map-service-url" type="url" inputmode="url" autocomplete="url" placeholder="https://…" value="'+safe(override)+'">'+
+    '<p>留空使用本站服务。同一 Wi-Fi 打开主机的游戏网址，地图配置由主机提供。</p>'+
+    (fallback?'<p class="service-default">本站服务 '+safe(fallback)+'</p>':'')+
+    '<p id="map-service-status" role="status"></p><div class="dialog-buttons">'+
+    '<button type="submit" class="btn primary">使用此服务</button>'+button('close','返回','btn secondary')+'</div></form>')
+  const form=el<HTMLFormElement>('map-service-form'),status=el('map-service-status')
+  const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+  form.addEventListener('submit',async event=>{
+    event.preventDefault()
+    const input=el<HTMLInputElement>('map-service-url').value.trim()
+    submit.disabled=true;status.textContent='正在检查地图服务…'
+    try{
+      const chosen=input?normalizedService(input):''
+      if(!chosen&&override){
+        storeService('');location.reload();return
+      }
+      const key=await browserKey(chosen||defaultService())
+      if(!dialog.open||!form.isConnected)return
+      if(!key)throw Error('服务尚未配置高德 Web 端 Key 和安全密钥。请由主机管理员配置一次。')
+      storeService(chosen);mode='amap';persist();location.reload()
+    }catch(error){
+      if(form.isConnected){
+        status.textContent=error instanceof TypeError?'无法连接。请确认网址已上线，并允许本游戏访问。':error instanceof Error?error.message:'地图服务未连接。'
+        submit.disabled=false
+      }
+    }
+  })
+}
 function family(){
-  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
+  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('map-settings','地图服务','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
 }
 function info(topic:string) {
   if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>选入口</b>选一个地点，在地图点好入口，再点确认。五处都选好后，把“出发”交给孩子。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
-  else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图，搜索词和路线起终点会发给服务商。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
+  else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图。所选地图服务和高德会收到地点查询和路线坐标。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
   else if(topic==='bag'){
     voice('bag')
     const contents=(Object.keys(itemNames) as (keyof typeof itemNames)[]).filter(id=>save.life.bag[id]>0)
@@ -380,6 +413,7 @@ document.addEventListener('click',event=>{
   else if(action==='demo'||action==='amap')switchMode(action)
   else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}
   else if(action==='family')family()
+  else if(action==='map-settings')mapSettings()
   else if(action==='edit-pins'){close();parents()}
   else if(action==='retry-live')mount()
   else if(action==='hear')replay(true)
@@ -410,7 +444,7 @@ document.addEventListener('click',event=>{
   }
   else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':roomId);else chime()}
   else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
-  else if(action==='erase-yes'){save=fresh();mode='demo';active='home';try{localStorage.removeItem(storageKey)}catch{}zoom=1;viewCenter=[500,305];close();parents();toast('已清空本机游戏存档。')}
+  else if(action==='erase-yes'){try{storeService('')}catch{}save=fresh();mode='demo';active='home';try{localStorage.removeItem(storageKey)}catch{}zoom=1;viewCenter=[500,305];close();parents();toast('已清空本机游戏存档。')}
 })
 function syncSound(){const control=app.querySelector<HTMLButtonElement>('[data-action="sound"]');if(control){control.innerHTML=icon(save.sound?'sound':'mute',22);control.setAttribute('aria-label',save.sound?'关闭声音':'开启声音');control.setAttribute('aria-pressed',String(save.sound))}}
 function direction():Point {
@@ -453,8 +487,10 @@ function frame(time:number){
 }
 async function boot(){
   let configured=false
-  if(pagesEdition)mode='demo'
-  else try{configured=!!await configuredKey()}catch{}
+  if(!hasHistory || mode==='amap'){
+    app.innerHTML='<p class="map-loading" role="status">正在打开生活地图…</p>'
+    try{configured=!!await browserKey(currentService())}catch{}
+  }
   if(configured&&!hasHistory)mode='amap'
   active=ids.find(id=>!pins()[id].confirmed)||'home'
   cover=confirmed(pins())===5&&(mode==='demo'||configured)

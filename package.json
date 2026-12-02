@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "start": "node server/start.mjs",
+    "start:lan": "node server/start.mjs --lan",
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir dist-pages",
     "preview": "vite preview"

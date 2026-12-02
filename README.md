@@ -4,7 +4,7 @@
 
 ## 在线试玩
 
-用手机、平板或电脑打开[兔兔漫游记](https://shelllayer.github.io/tutu-neighborhood/)。首次由大人确认五个入口，再点「出发」。线上试玩使用手绘街区，五个场景、小游戏、语音和音乐都能玩。地点、画作和积木保存在当前设备的浏览器中。
+用手机、平板或电脑打开[兔兔漫游记](https://shelllayer.github.io/tutu-neighborhood/)。首次由大人确认五个入口，再点「出发」。家长可切换高德地图或手绘街区。连接已配置的高德服务后，可在真实地图上搜索城市、直接点选五个入口，并根据步行路线在场景间移动。地点、画作和积木保存在当前设备的浏览器中。
 
 源码和 GitHub Pages 同属[这个公开仓库](https://github.com/ShellLayer/tutu-neighborhood)。向 `main` 分支推送改动后，GitHub Actions 会运行 `npm run build:pages`，将构建结果直接发布到同一个试玩网址。家庭存档留在玩家浏览器，高德安全密钥由地图服务端读取。
 
@@ -21,6 +21,12 @@ npm run dev
 2. **把“出发”交给孩子。** 五处确认后会出现兔兔的封面。下次从同一浏览器打开，点“出发”就能接着玩。需要搬家或换园时，打开“家长”，点“确认或修改五个地点”。
 3. **点几幅图就能玩。** 点想去的建筑，兔兔会走到门口并进去。屋里可以直接点画中的小熊、番茄、滑梯，也可以点下方相同的图标。圆箭头重听刚才的一句，喇叭控制自动语音。电脑还可用方向键或 WASD 移动，空格进门或和身旁的物品互动，Esc 回到街上。
 4. **一起玩一顿午饭。** 在家提起篮子，到菜市场点番茄，再去爷爷奶奶家点吃面。如果带了两种菜，孩子可以点图选番茄面或青菜面。还可以把幼儿园画的画贴在爷爷家的冰箱上，或穿上轮滑鞋去碰依次亮起的三个路锥。书包里的物品和玩过的贴纸都能点开看。
+
+## 在同一 Wi-Fi 一起玩
+
+1. 在主机上双击 **开发者配置高德.cmd**，保存高德 Web 端（JS API）Key 和配套安全密钥。项目将这两项保存在未跟踪的 `.env.local`。
+2. 双击 **局域网启动兔兔.cmd**。手机、平板和其他电脑连接同一局域网，打开主机窗口给出的游戏网址，例如 `http://192.168.1.10:47323/`。主机使用自己的无线网卡地址，端口默认为 `47323`。这个窗口需要保持运行。开发者也可运行 `npm run build` 和 `npm run start:lan`。
+3. 各设备会自动使用主机的地图服务。直接打开 GitHub 试玩网址时使用的是公开站的配置。地图服务可以共用，个人作品和游戏进度按浏览器保存。主机通过脚本修改高德配置后，刷新游戏即可读取新配置。
 
 ## 五个地方的新玩法
 
@@ -50,6 +56,14 @@ npm run dev
 
 浏览器通过只读接口取得 SDK 使用的 Web Key。服务端代理按游戏所需路径转发地图初始化、城市、地点搜索和步行路线请求，并在服务端附加配套安全密钥。高德会收到搜索词和路线起终点。游戏不申请 GPS 位置。[高德安全密钥和代理配置](https://lbs.amap.com/api/javascript-api-v2/guide/abc/jscode) · [高德开发者控制台](https://console.amap.com/dev/key/app) · [高德服务协议](https://lbs.amap.com/pages/terms)
 
+## 给开源副本配置地图
+
+- **自己托管整个游戏。** 运行本项目的 Node 服务，在主机设置 `AMAP_JS_KEY` 和 `AMAP_SECURITY_CODE`。从这个服务打开游戏的所有设备都自动共用这组配置。
+- **从 GitHub Pages 发布。** 将本仓库的 `server/map-service.mjs` 作为标准 Fetch Worker 部署，或使用本项目的 Node 服务。在服务端保存两项高德配置，并把 `MAP_PAGE_ORIGIN` 设为你的游戏来源，例如 `https://your-name.github.io`。在 GitHub 仓库的 Actions Variables 中设置 `MAP_SERVICE_URL` 为代理的 HTTPS 网址，再运行 `Publish the game`。这个变量只包含网址。玩家会在同一 Pages 网址上完成选点和游戏。
+- **在现有网页使用自己的服务。** 大人可在「地图服务」中填写兼容服务的网址并验证。这项覆盖仅保存在当前浏览器。清空输入并使用本站服务即可恢复默认。使用局域网的家庭直接分享主机游戏网址即可。
+
+公开试玩站使用此仓库的地图代理。接口 `/api/map-config` 只返回浏览器可用的 JS Key，`/_AMapService/` 将受支持的地图请求转发给高德并在服务端补上安全密钥。首次打开时，服务提供了配置就默认走高德；已有玩家沿用上次选择的地图。两种地图分别保存五个入口。
+
 ## 从 GitHub 部署共享版
 
 要在线使用高德选点和步行路线，可以[在 Render 部署地图服务版](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FShellLayer%2Ftutu-neighborhood)。在 Render 中授权读取本仓库，按提示填写两项高德配置。部署生成的网址即为完整版游戏入口，把它的域名加入高德控制台的白名单。使用 Render 默认网址时程序会读取平台提供的站点地址，绑定自己的域名时设置 `PUBLIC_ORIGIN`。[Render 部署说明](https://render.com/docs/deploy-to-render)
@@ -64,4 +78,4 @@ npm start
 
 `npm start` 在同一个站点提供 `dist/` 游戏文件和地图接口。平台注入 `PORT` 时服务默认监听 `0.0.0.0`，可用 `HOST` 覆盖。在开发机直接运行则默认监听 `127.0.0.1:47321`。开发调试使用 `npm run dev`，检查构建结果也可使用 `npm run preview`。本机同时启动多个实例时需选择不同端口。
 
-GitHub Pages 提供静态文件托管。要完整使用本项目的共享高德地图，部署目标需能运行上述 Node 服务。安全密钥只作为运行环境变量提供，游戏构建和 GitHub 仓库都不需要它。[GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+GitHub Pages 提供静态网页。高德请求由配置好的 HTTPS 地图服务处理，同一套逻辑也可以在局域网主机上运行。安全密钥只作为运行环境变量提供，游戏构建和 GitHub 仓库都不需要它。[GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)

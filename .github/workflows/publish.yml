@@ -25,7 +25,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: node --test tests/map-service.test.mjs
       - run: npm run build:pages
+        env:
+          VITE_MAP_SERVICE_URL: ${{ vars.MAP_SERVICE_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist-pages

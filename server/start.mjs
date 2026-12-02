@@ -1,25 +1,39 @@
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
+import { parseEnv } from 'node:util'
+import { networkInterfaces } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mapHandler } from './maps.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-try { process.loadEnvFile(resolve(root, '.env.local')) }
+const envFile = resolve(root, '.env.local')
+const launchEnv = { ...process.env }
+try { process.loadEnvFile(envFile) }
 catch (error) { if (error.code !== 'ENOENT') throw error }
 
 const dist = resolve(root, 'dist')
 await stat(resolve(dist, 'index.html')).catch(() => { throw Error('请先运行 npm run build。') })
 const reuseLocalSession = process.argv.includes('--reuse-local-session')
-const port = Number(process.env.PORT || (reuseLocalSession ? 47322 : 47321))
+const lan = process.argv.includes('--lan')
+if (lan && reuseLocalSession) throw Error('局域网模式请使用主机保存的开发者配置。')
+const port = Number(process.env.PORT || (lan ? 47323 : reuseLocalSession ? 47322 : 47321))
 if (reuseLocalSession && port === 47321) throw Error('沿用旧会话时，请选择另一端口。')
-const host = reuseLocalSession ? '127.0.0.1' : process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1')
-const maps = mapHandler(process.env, { reuseLocalSession })
+const host = reuseLocalSession ? '127.0.0.1' : process.env.HOST || (lan || process.env.PORT ? '0.0.0.0' : '127.0.0.1')
+let maps = mapHandler(process.env, { reuseLocalSession })
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' }
 
 const server = createServer(async (req, res) => {
   try {
+    if (lan && /^\/(?:api|__local)\/map-config(?:\?|$)/.test(req.url)) {
+      // The host can save its key after the LAN game has already been opened.
+      const local = await readFile(envFile,'utf8').catch(error => {
+        if(error.code==='ENOENT') return ''
+        throw error
+      })
+      maps = mapHandler({ ...parseEnv(local), ...launchEnv })
+    }
     if (await maps(req, res)) return
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end()
@@ -67,4 +81,16 @@ const server = createServer(async (req, res) => {
   }
 })
 
-server.listen(port, host, () => console.log('兔兔漫游记正在端口 ' + server.address().port + ' 运行'))
+server.listen(port, host, () => {
+  const port = server.address().port
+  console.log('兔兔漫游记正在端口 ' + port + ' 运行')
+  if (lan) {
+    for (const list of Object.values(networkInterfaces())) {
+      for (const nic of list || []) {
+        if (nic.family === 'IPv4' && !nic.internal && (host === '0.0.0.0' || host === nic.address)) {
+          console.log('同一局域网内打开 http://' + nic.address + ':' + port + '/')
+        }
+      }
+    }
+  }
+})
