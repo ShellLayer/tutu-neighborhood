@@ -4,6 +4,7 @@ import { records, radio } from './home-radio'
 import { control, type Table } from './studio-controls'
 import { note } from './state'
 import { stopVoice, type Cue } from './voice'
+import { playSong, stopSong } from './music'
 
 function cloud(x:number,y:number,scale:number,color:string){
   return `<path transform="translate(${x} ${y}) scale(${scale})" fill="${color}" d="M1 26C-4 18 3 11 12 12c1-14 20-18 28-8 10-7 23 0 23 10 18-1 19 17 5 18H11Q3 32 1 26Z"/>`
@@ -59,7 +60,9 @@ function recordArt(index:number){
 }
 export function recordPlayer(t:Table){
   const controls=records.map((record,i)=>control('track'+i,record.name,recordArt(i)+`<span>${record.name}</span>`)).join('')
-  t.body.innerHTML=`<div class="record-deck"><div class="deck-disc"></div><div class="tonearm"></div>${control('toggle','播放','▶','class="radio-toggle"')}</div><div class="record-covers">${controls}</div><p class="studio-notice" role="status"></p>`
+  const melody=t.life.melody
+  const ownSong=melody.length===3?'<div class="life-footer">'+control('melody','听兔兔的小乐队',melody.map(key=>sticker(key,30)).join('')+'小乐队','class="life-go"')+'</div>':''
+  t.body.innerHTML=`<div class="record-deck"><div class="deck-disc"></div><div class="tonearm"></div>${control('toggle','播放','▶','class="radio-toggle"')}</div><div class="record-covers">${controls}</div>${ownSong}<p class="studio-notice" role="status"></p>`
   const toggle=t.body.querySelector<HTMLButtonElement>('.radio-toggle')!
   const disc=t.body.querySelector<HTMLElement>('.deck-disc')!,deck=t.body.querySelector<HTMLElement>('.record-deck')!
   function update(){
@@ -71,7 +74,15 @@ export function recordPlayer(t:Table){
     t.body.querySelectorAll('.record-covers button').forEach((el,index)=>el.setAttribute('aria-pressed',String(index===i)))
   }
   for(const evt of ['play','pause','ended','emptied'])radio.player.addEventListener(evt,update,{signal:t.signal})
-  t.clicks(async key=>{
+  t.signal.addEventListener('abort',stopSong,{once:true})
+  t.clicks(async (key,button)=>{
+    if(key==='melody'){
+      if(!t.sound())t.enableSound()
+      radio.pause();stopVoice();playSong(melody)
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.querySelectorAll('svg').forEach((note,i)=>note.animate([{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],{duration:330,delay:i*430}))
+      return
+    }
+    stopSong()
     if(key==='toggle'&&!radio.player.paused){radio.pause();return}
     const index=key.startsWith('track')?Number(key.slice(5)):radio.selected()
     if(!t.sound())t.enableSound()

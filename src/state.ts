@@ -2,6 +2,7 @@ import { placeIds, validPoint } from '../shared/entrances.mjs'
 export { validPoint }
 import { validBoard, validDrawing, type Drawing } from './creations'
 import { blockPieces, instruments, extras, toyNames, type Round } from './pastimes'
+import { isPortrait } from './portrait'
 export type Point = [number, number]
 export type Mode = 'demo' | 'amap'
 export const ids = placeIds
@@ -19,7 +20,14 @@ export type ClawPrize = 'bunnyPlush' | 'pandaPlush' | 'lollipop'
 type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | ClawPrize
 export const itemNames: Record<Item, string> = { basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
 export type Entry = { title: string; place: Place; when: number; sticker?: string }
-export type Memories = { bag: Record<Item, number>; diary: Entry[]; fridge: boolean; meal: string; tower:string[]; board:string[]|null; drawings:Drawing[]; pinned:Drawing|null; melody:string[]; fruitPlate:boolean }
+export const breadNames = {roll:'圆面包',braid:'辫子面包',toast:'小吐司'} as const
+export type Bread = keyof typeof breadNames
+export const photoLimit = 6
+export type Memories = {
+  bag:Record<Item,number>; diary:Entry[]; fridge:boolean; meal:string; tower:string[]; board:string[]|null
+  drawings:Drawing[]; pinned:Drawing|null; melody:string[]; fruitPlate:boolean
+  held:'bear'|'basket'|null; breads:Bread[]; photos:string[]; fridgePhoto:string|null; skateStar:boolean
+}
 export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean; followFamily?: boolean }
 export const storageKey = 'tutu-neighborhood.atlas.1'
 export const center: Point = [113.63, 34.751]
@@ -27,7 +35,14 @@ export function newPins(mode: Mode): Pins {
   return Object.fromEntries(ids.map(id => [id, { point: mode === 'demo' ? [...places[id].seed] : null, confirmed: false }])) as Pins
 }
 export function fresh(): Save {
-  return { version: 1, last: 'demo', maps: { demo: newPins('demo'), amap: newPins('amap') }, life: { bag: { basket: 0, bear: 0, tomato: 0, greens: 0, drawing: 0, bun: 0, sundae: 0, fruitBasket: 0, bunnyPlush:0, pandaPlush:0, lollipop:0 }, diary: [], fridge: false, meal: '', tower:[], board:null, drawings:[], pinned:null, melody:[], fruitPlate:false }, sound: true }
+  return {
+    version:1, last:'demo', maps:{demo:newPins('demo'),amap:newPins('amap')}, sound:true,
+    life:{
+      bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0},
+      diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, melody:[], fruitPlate:false,
+      held:null, breads:[], photos:[], fridgePhoto:null, skateStar:false
+    }
+  }
 }
 export function restore(raw: string | null): Save {
   const clean = fresh()
@@ -47,6 +62,11 @@ export function restore(raw: string | null): Save {
       if (Number.isInteger(count) && count > 0) clean.life.bag[item] = Math.min(99, count)
     }
     clean.life.fruitPlate = saved.life?.fruitPlate === true
+    const held:unknown=saved.life?.held
+    if ((held==='bear'||held==='basket') && clean.life.bag[held]) clean.life.held=held
+    if (Array.isArray(saved.life?.breads)) clean.life.breads=saved.life.breads.filter((v:unknown)=>typeof v==='string' && Object.hasOwn(breadNames,v)).slice(0,clean.life.bag.bun)
+    if (Array.isArray(saved.life?.photos)) clean.life.photos=saved.life.photos.filter(isPortrait).slice(0,photoLimit)
+    if (isPortrait(saved.life?.fridgePhoto)) clean.life.fridgePhoto=saved.life.fridgePhoto
     clean.life.fridge = saved.life?.fridge === true
     if(validBoard(saved.life?.board))clean.life.board=saved.life.board
     if(Array.isArray(saved.life?.drawings))clean.life.drawings=saved.life.drawings.slice(0,clean.life.bag.drawing).filter(validDrawing)
@@ -57,6 +77,7 @@ export function restore(raw: string | null): Save {
     if (validTrio(saved.life?.tower,blockPieces)) clean.life.tower=saved.life.tower
     if (validTrio(saved.life?.melody,instruments)) clean.life.melody=saved.life.melody
     if (Array.isArray(saved.life?.diary)) clean.life.diary = saved.life.diary.filter((entry: Entry) => entry && ids.includes(entry.place) && typeof entry.title === 'string' && Number.isFinite(entry.when)).slice(-60)
+    clean.life.skateStar = saved.life?.skateStar===true || clean.life.diary.some(entry=>entry.place==='mall' && (entry.sticker==='skated'||entry.sticker==='skateGame'))
   } catch { return clean }
   return clean
 }
@@ -68,6 +89,7 @@ export function acceptPin(pins: Pins, id: Place) {
   if (pins[id].point) pins[id].confirmed = true
 }
 export function note(life: Memories, place: Place, title: string, sticker?:string) {
+  if (place==='mall' && (sticker==='skated'||sticker==='skateGame')) life.skateStar=true
   life.diary.push({ place, title, when: Date.now(), ...(sticker ? {sticker} : {}) })
   if (life.diary.length > 60) life.diary.shift()
 }
@@ -104,6 +126,7 @@ export function doActivity(life: Memories, place: Place, key: string) {
   const missing = (key === 'redMeal' && !life.bag.tomato) || (key === 'greenMeal' && !life.bag.greens)
   const repeated = (key === 'basket' || key === 'bear') && life.bag[key] > 0
   const message = activity.run(life)
+  if (key==='bear'||key==='basket') life.held=key
   if (!missing && !repeated && key !== 'skate') note(life, place, message, key)
   return message
 }

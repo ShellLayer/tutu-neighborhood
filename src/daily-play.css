@@ -1,0 +1,31 @@
+.life-choices,.life-footer,.portion-dots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.workshop button{-webkit-tap-highlight-color:transparent}
+.picnic-friends{margin-bottom:10px}.picnic-friends button{font-size:14px;padding:3px 7px}
+.life-footer,.weigh-buttons,.photo-stamps,.picnic-menu{margin-top:12px}
+.life-choices button,.life-go,.everyday-button{min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 13px;color:#514738;background:#fff9eb;border:1.5px solid #c9b89b;border-radius:17px;box-shadow:0 3px 0 #bbaa8d55;font-size:16px;cursor:pointer}
+.life-go,.life-choices .life-go:last-child{background:#d5e6bd;border-color:#9aaf84}
+.everyday-button{display:flex;margin:9px auto 1px;font-weight:700;font-size:15px;min-height:42px;padding:2px 12px 2px 5px}
+.everyday-button img{width:31px;height:40px;object-fit:contain}
+.photo-booth{max-width:430px;margin:auto;padding:8px;background:#cdb89c;border-radius:18px;box-shadow:inset 0 1px 4px #836d4e55}
+.photo-booth canvas,.bag-photo,.photo-card img,.pinned-sheet img,.gift-tray img{display:block;width:100%;height:auto}
+.photo-booth canvas{border-radius:9px}.photo-booth.printed{transform:rotate(-1deg);background:#fffaf1;box-shadow:0 5px 12px #73594035}
+.photo-stamps button{border-radius:50%;width:52px;height:52px;padding:4px}
+.gift-tray img,.photo-card img{border-radius:3px}.bag-photo{margin:0 auto 12px;max-width:440px}
+.fridge-display:has(.pinned-sheet+.pinned-sheet){display:flex;align-items:center;justify-content:center;gap:8px}.fridge-display:has(.pinned-sheet+.pinned-sheet) .pinned-sheet{width:45%;min-width:0}
+.weigh-counter,.bread-counter{border-radius:18px;overflow:hidden;background:linear-gradient(to bottom,#ecf0df 0 65%,#d9b88d 65%,#ebd4ad);border:1px solid #cdbca0;position:relative}
+.weigh-counter{display:grid;place-items:center}.produce-scale{display:block;width:min(80%,340px);height:auto;max-height:240px}.scale-needle{transform-origin:120px 105px;transition:transform .28s cubic-bezier(.25,.9,.4,1.25)}
+.portion-dots{margin-top:11px;min-height:12px;gap:8px;color:#6d5c46}.portion-dots i{width:11px;height:11px;border-radius:50%;background:#ded4bd}.portion-dots .lit{background:#708d6e}
+.bread-counter{background:linear-gradient(#e6ccb1,#eed9bf 57%,#bb8b60 58%,#d6ab7e 64%,#eed5ad 65%);padding:14px 9px 5px;text-align:center}
+.bread-rack{gap:clamp(4px,1.8vw,13px)}.bread-rack button{flex-direction:column;flex:1;max-width:120px;padding:7px 3px;background:#fff5db}.bread-rack svg{max-width:100%}
+.bakery-bag{isolation:isolate;position:relative;width:95px;height:75px;margin:8px auto 0}.bakery-bag::after{content:"";position:absolute;inset:31% 4% 0;z-index:1;background:repeating-linear-gradient(90deg,#dbab75 0 4px,#e6bd87 5px 15px);border:2px solid #b38256;clip-path:polygon(0 0,12% 9%,23% 0,35% 9%,47% 0,59% 9%,71% 0,84% 9%,100% 0,94% 100%,6% 100%)}.bakery-bag span{position:absolute;top:-8px;left:12px}
+.picnic-mat,.family-table{display:flex;align-items:end;justify-content:space-evenly;border-radius:19px;overflow:hidden;border:1px solid #ceb79e}
+.picnic-mat{padding:16px 8px 11px;background-color:#f2ded0;background-image:repeating-linear-gradient(0deg,transparent 0 18px,#bc776c2a 18px 34px),repeating-linear-gradient(90deg,transparent 0 18px,#bc776c2a 18px 34px)}
+.picnic-guest,.family-seat{flex:1;min-width:0;max-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px;position:relative;border:0;background:transparent;border-radius:14px;font-size:15px}
+.workshop .picnic-guest:disabled,.workshop .family-seat:disabled{opacity:1}.picnic-guest:not(:disabled) .snack-plate,.family-seat:not(:disabled) .dinner-plate{border-style:dashed;border-color:#698c75}
+.snack-plate,.dinner-plate{display:grid;place-items:center;width:82%;max-width:91px;height:43px;background:radial-gradient(ellipse at 50% 50%,#fbf2d9 0 54%,#fcf8e9 56% 66%,#cbd5bc 68%);border:2px solid #b2b89d;border-radius:50%;box-shadow:0 3px 0 #896e4e33}
+.got-snack .snack-plate{background:#fff2bc}.picnic-menu button{flex-direction:column;gap:0;min-width:64px;padding:5px 9px;font-size:14px}
+.family-table{align-items:stretch;padding:15px 6px 17px;background:linear-gradient(#f0e4ca 0 52%,#cfaa80 53%,#e2c594 76%,#dfc299)}
+.family-seat{gap:5px;padding:4px 3px 8px}.seat-face{width:clamp(51px,12vw,74px);aspect-ratio:1;overflow:hidden;border-radius:50%;background:#eadbc1;border:3px solid #fff9e9;box-shadow:0 2px 4px #6c553735}.seat-face svg{display:block;width:100%;height:100%}
+.dinner-plate{margin:13px 9px 4px 0;position:relative}.is-set .dinner-plate::after{content:"";position:absolute;right:-6px;bottom:3px;width:3px;height:40px;border-radius:50%;background:#8a5837;box-shadow:5px 1px #a4714e;transform:rotate(10deg)}
+@media(max-width:450px){.life-choices,.life-footer{gap:7px}.picnic-menu button{min-width:52px}.bread-rack svg{width:56px;height:56px}.life-go{font-size:15px}.studio-body .photo-booth{padding:5px}.weigh-buttons svg{width:35px;height:35px}}
+@media(prefers-reduced-motion:reduce){.scale-needle{transition:none}}

@@ -1,5 +1,5 @@
 import { icon } from './art'
-import { wearOutfit } from './travel-outfit'
+import { actorImage, currentLook, wearOutfit } from './travel-outfit'
 
 const wardrobe = new URL('https://shelllayer.github.io/petal-princess-wardrobe/')
 const poetry = new URL('https://shelllayer.github.io/gushi-toybox/')
@@ -9,7 +9,7 @@ const poems = [
   {id:'jiangnan', title:'江南', icon:'🪷'},
 ]
 
-export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', close:()=>void, depart:()=>void) {
+export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', close:()=>void, dressed:(stay:boolean)=>void) {
   const dress = kind === 'wardrobe'
   const title = dress ? '家庭衣柜' : '背古诗'
   dialog.classList.add('visiting-game')
@@ -35,11 +35,15 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', cl
   async function receive(event:MessageEvent) {
     if (!active || !dress || event.source !== frame.contentWindow ||
         event.origin !== wardrobe.origin || event.data?.type !== 'tutu:wear-outfit') return
-    if (await wearOutfit(event.data.portrait) && active) { close(); depart() }
+    if (await wearOutfit(event.data.portrait,event.data.look,()=>active)) { close(); dressed(event.data.stay === true) }
   }
   if (dress) {
     frame.onload = () => frame.contentWindow?.postMessage({type:'tutu:open-wardrobe'}, wardrobe.origin)
-    frame.src = wardrobe.href
+    const url = new URL(wardrobe)
+    url.searchParams.set('tutu','wardrobe')
+    const look=currentLook()
+    url.hash = look ? 'look=' + encodeURIComponent(JSON.stringify(look)) : 'portrait=' + encodeURIComponent(actorImage())
+    frame.src = url.href
     window.addEventListener('message', receive)
   } else {
     frame.allow = 'microphone'

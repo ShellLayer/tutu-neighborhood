@@ -1,6 +1,7 @@
 import { confirmedEntrances, gameLink, getHousehold, mapName, sharingPanel, takeInvite, updateHousehold, type Entrances, type Household } from './family-sharing'
 import './studio.css'
-import { openStudio } from './studio'
+import { isStudio, openStudio } from './studio'
+import './daily-play.css'
 import { sheet } from './creations'
 import { radio } from './home-radio'
 import { openArcade } from './arcade'
@@ -134,9 +135,9 @@ function paintPins(){
 }
 function paintActor(){
   if(screen!=='world')return
-  if(street){street.child(position);return}
+  if(street){street.child(position,save.life.held);return}
   const layer=document.getElementById('map-child')
-  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="translate(-19 -51) scale(.55)">'+child()+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
+  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="translate(-19 -51) scale(.55)">'+child(save.life.held)+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
   if(zoom>1){viewCenter=position;updateView()}
 }
 function drawTrail(){
@@ -330,7 +331,10 @@ function act(key:string) {
   if(screen!=='room'||station<0||!spotMatches(interiors[roomId][roomPart].choices[station],key))return
   if(key==='wardrobe'||key==='poetry'){
     keys.clear();stopVoice();radio.pause();voice(key)
-    stopActivity=visitGame(dialog,key,close,leaveRoom)
+    stopActivity=visitGame(dialog,key,close,stay=>{
+      if(stay){roomStart=interiors.home[1].choices.find(spot=>spot.key==='wardrobe')!.point[0];mount();voice('dressed')}
+      else leaveRoom()
+    })
     return
   }
   if(key==='clawGame'||key==='skateGame'){
@@ -342,12 +346,12 @@ function act(key:string) {
     })
     return
   }
-  if(key==='draw'||key==='blocks'||key==='fridge'||key==='read'||key==='listenMusic'){
+  if(isStudio(key)){
     keys.clear();stopVoice()
     stopActivity=openStudio(dialog,key,{
       life:save.life,voice,sound:()=>save.sound,
       enableSound:()=>{save.sound=true;persist();syncSound()},
-      save:()=>{persist();if(key==='blocks'||key==='fridge')void room?.refresh()},
+      save:()=>{persist();if(key==='blocks'||key==='fridge'||key==='table')void room?.refresh()},
       done:(cue,art)=>{close();reward(cue,art)}
     })
     return
@@ -437,7 +441,8 @@ function info(topic:string) {
   else if(topic==='bag'){
     voice('bag')
     const contents=(Object.keys(itemNames) as (keyof typeof itemNames)[]).filter(id=>save.life.bag[id]>0)
-    pop('小书包',contents.length?'<div class="collection">'+contents.map(id=>{
+    const photos=save.life.photos.map((photo,i)=>button('view-photo','<img src="'+photo+'" alt=""><b>兔兔的照片</b>','collect-card photo-card',`data-index="${i}" aria-label="看第${i+1}张照片"`)).join('')
+    pop('小书包',contents.length||photos?'<div class="collection">'+photos+contents.map(id=>{
       if(id==='drawing'&&save.life.drawings.length){
         const legacy=save.life.bag.drawing-save.life.drawings.length
         const art=save.life.drawings.map((drawing,index)=>button('view-drawing',sheet(drawing)+'<b>彩色画</b>','collect-card art-card',`data-index="${index}" aria-label="看第${index+1}张画"`)).join('')
@@ -462,6 +467,10 @@ document.addEventListener('click',event=>{
   else if(action==='view-drawing'){
     const drawing=save.life.drawings[Number(hit.dataset.index)]
     if(drawing)pop('兔兔的画',sheet(drawing,'class="bag-paper"')+button('bag','回书包','btn secondary'))
+  }
+  else if(action==='view-photo'){
+    const photo=save.life.photos[Number(hit.dataset.index)]
+    if(photo)pop('兔兔的照片','<img class="bag-photo" src="'+photo+'" alt="幼儿园拍的照片">'+button('bag','回书包','btn secondary'))
   }
   else if(action==='demo'||action==='amap')switchMode(action)
   else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}

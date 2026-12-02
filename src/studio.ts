@@ -5,9 +5,13 @@ import { note } from './state'
 import { sticker } from './stickers'
 import { control, type StudioActions, type Table } from './studio-controls'
 import { comicBook, recordPlayer } from './story-time'
+import { bakery, picnic, setTable, weighVegetables } from './daily-play'
+import { classPhoto } from './class-photo'
 
-export type StudioKey='draw'|'blocks'|'fridge'|'read'|'listenMusic'
-const titles:Record<StudioKey,string>={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的画',read:'小熊等雨停',listenMusic:'兔兔点唱机'}
+const titles={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的礼物',read:'小熊等雨停',listenMusic:'兔兔点唱机',
+  picnic:'和小熊野餐',classPhoto:'兔兔照相馆',table:'一起摆筷子',bun:'小小面包店',tomato:'称番茄',greens:'称青菜'}
+export type StudioKey=keyof typeof titles
+export const isStudio=(key:string):key is StudioKey=>Object.hasOwn(titles,key)
 export function openStudio(dialog:HTMLDialogElement,key:StudioKey,actions:StudioActions){
   const controller=new AbortController(), signal=controller.signal
   dialog.classList.add('studio-dialog')
@@ -27,6 +31,11 @@ export function openStudio(dialog:HTMLDialogElement,key:StudioKey,actions:Studio
     case 'fridge':gifts(table);break
     case 'read':comicBook(table);break
     case 'listenMusic':recordPlayer(table);break
+    case 'classPhoto':classPhoto(table);break
+    case 'picnic':picnic(table);break
+    case 'table':setTable(table);break
+    case 'bun':bakery(table);break
+    case 'tomato':case 'greens':weighVegetables(table,key);break
   }
   return ()=>{controller.abort();dialog.classList.remove('studio-dialog');dialog.removeAttribute('aria-label')}
 }
@@ -123,7 +132,10 @@ function gifts(t:Table){
   function gallery(delivered=false){
     const drawings=life.drawings.map((drawing,i)=>control('gift'+i,'送第'+(i+1)+'张画',sheet(drawing))).reverse()
     if(life.bag.drawing>life.drawings.length)drawings.push(control('legacy','送彩色画',sheet(null)))
-    const picture=life.fridge?`<div class="pinned-sheet">${sheet(life.pinned)}</div>`:sticker('grand',104)
+    life.photos.forEach((photo,i)=>drawings.push(control('photo'+i,'送第'+(i+1)+'张照片','<img src="'+photo+'" alt="">')))
+    const pictures=(life.fridge?`<div class="pinned-sheet">${sheet(life.pinned)}</div>`:'')+
+      (life.fridgePhoto?'<div class="pinned-sheet"><img src="'+life.fridgePhoto+'" alt="冰箱上的兔兔照片"></div>':'')
+    const picture=pictures||sticker('grand',104)
     t.body.innerHTML=`<div class="fridge-display">${picture}</div>${drawings.length?`<p class="short-line">送哪张？</p><div class="gift-tray">${drawings.join('')}</div>`:''}`
     if(delivered){
       t.body.querySelector('.gift-tray')?.remove()
@@ -131,11 +143,18 @@ function gifts(t:Table){
       if(label)label.remove()
       t.body.insertAdjacentHTML('beforeend','<p class="short-line">贴好啦！</p>'+(drawings.length?'<div class="studio-actions">'+control('more','再送一张',sticker('bag',32)+'再送一张','class="studio-ok"')+'</div>':''))
     }
-    if(!drawings.length&&!life.fridge)t.body.insertAdjacentHTML('beforeend','<p class="short-line">去幼儿园画一张吧</p>')
+    if(!drawings.length&&!pictures)t.body.insertAdjacentHTML('beforeend','<p class="short-line">去幼儿园画画、拍照吧</p>')
   }
-  gallery();t.voice(life.bag.drawing?'giftPick':life.fridge?'seePic':'needPic')
+  gallery();t.voice(life.bag.drawing||life.photos.length?'giftPick':life.fridge||life.fridgePhoto?'seePic':'needPic')
   t.clicks(key=>{
     if(key==='more'){gallery();return}
+    if(key.startsWith('photo')){
+      const index=Number(key.slice(5))
+      if(!life.photos[index])return
+      life.fridgePhoto=life.photos.splice(index,1)[0]
+      note(life,'grand','把穿着这套衣服的照片送给爷爷奶奶','classPhoto')
+      t.save();gallery(true);t.voice('photoGift');return
+    }
     if(!life.bag.drawing)return
     if(key==='legacy'&&life.bag.drawing>life.drawings.length)life.pinned=null
     else if(key.startsWith('gift')){

@@ -1,7 +1,8 @@
 import { places, type Place } from './state'
 import { edges, nodes } from './roads'
-import { actorFigure, actorImage } from './travel-outfit'
-import { spriteHeight } from './room-scale'
+import { actorImage } from './travel-outfit'
+import { spriteHeight, walkingFigure } from './room-scale'
+import { stickerAt } from './stickers'
 
 const drawings: Record<string,string> = {
   home:'<path d="m3 11 9-8 9 8M5.8 9.5v11h12.4v-11M10 20v-6h4v6"/>',
@@ -37,12 +38,13 @@ const drawings: Record<string,string> = {
 export function icon(name: string, size=20) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.star)+'</svg>'
 }
-export function child() {
-  const figure = actorFigure(), height = spriteHeight(90,figure)
+export function child(held?:'bear'|'basket'|null) {
+  const height = spriteHeight(90,walkingFigure)
   return '<ellipse cx="35" cy="91" rx="18" ry="3" fill="#393122" opacity=".19"/>'+
-    '<image href="'+actorImage()+'" x="'+(35-height/2)+'" y="'+(91-height*figure.sole)+'" width="'+height+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"/>'
+    '<image href="'+actorImage()+'" x="'+(35-height/2)+'" y="'+(91-height*walkingFigure.sole)+'" width="'+height+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"/>'+
+    (held?stickerAt(held,39,44,23):'')
 }
-export const avatarIcon = (size=66) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" overflow="visible" aria-hidden="true">'+child()+'</svg>'
+export const avatarIcon = (size=66,held?:'bear'|'basket'|null) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" overflow="visible" aria-hidden="true">'+child(held)+'</svg>'
 export function marker(id: Place, active: boolean, done: boolean) {
   const {color,name}=places[id], labelWidth=name.length*15+22
   return '<ellipse cy="1" rx="15" ry="5" fill="#526653" opacity=".22"/>'+(active?'<ellipse cy="1" rx="24" ry="9" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="3 4"/>':'')+'<path d="M-19-28a19 19 0 1 1 38 0c0 12-12 19-19 29-7-10-19-17-19-29Z" fill="'+color+'" stroke="#fffcf2" stroke-width="3"/><g color="#fffdf2" transform="translate(-10 -39)">'+icon(id,20)+'</g>'+(done?'<circle cx="15" cy="-43" r="7" fill="#3b694e" stroke="#fff" stroke-width="2"/><path d="m12-43 2 2 4-5" fill="none" stroke="white" stroke-width="1.5"/>':'')+'<rect x="'+(-labelWidth/2)+'" y="6" width="'+labelWidth+'" height="22" rx="9" fill="#fffaf0" stroke="#c6c5a4" stroke-width="1.2"/><text text-anchor="middle" y="21" font-family="Microsoft YaHei,sans-serif" fill="#374b3c" font-weight="700" font-size="13">'+name+'</text>'

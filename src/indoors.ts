@@ -16,7 +16,7 @@ export const interiors: Record<Place, [Interior, Interior]> = {
     {
       name:'客厅',
       reference:{floorY:325, topY:177, heightCm:82}, // 沙发靠背
-      choices:[spot('blocks','搭积木',66,326), spot('read','看漫画',776,249), spot('listenMusic','听音乐',761,145,411)]
+      choices:[spot('blocks','搭积木',66,326), spot('read','看漫画',776,249), spot('listenMusic','听音乐',761,145,411), spot('picnic','和小熊野餐',415,315,425)]
     },
     {
       name:'卧室',
@@ -28,7 +28,7 @@ export const interiors: Record<Place, [Interior, Interior]> = {
     {
       name:'教室',
       reference:{floorY:328, topY:198, heightCm:72}, // 绘本架
-      choices:[spot('draw','画画',54,267), spot('poetry','背古诗',582,238)]
+      choices:[spot('draw','画画',54,267), spot('poetry','背古诗',582,238), spot('classPhoto','拍照片',744,284)]
     },
     {
       name:'活动室',
@@ -45,7 +45,7 @@ export const interiors: Record<Place, [Interior, Interior]> = {
     {
       name:'餐厅',
       reference:{floorY:384, topY:209, heightCm:75}, // 餐桌前腿与桌面
-      choices:[spot('fridge','送画贴冰箱',447,218), spot('table','摆筷子',734,227)]
+      choices:[spot('fridge','贴画和照片',447,218), spot('table','摆筷子',734,227)]
     }
   ],
   mall: [
@@ -78,6 +78,7 @@ export const spotMatches = (spot:ActivitySpot, key:string) =>
   spot.key === key || (spot.key === 'meal' && ['redMeal','greenMeal','plainMeal'].includes(key))
 
 export const cheer:Partial<Record<Cue,string>>={
+  picnicDone:'开动啦',photoPacked:'照片装好啦',dressed:'穿好啦',
   bagArt:'画装好啦',lollipop:'棒棒糖买好啦',iceBuy:'冰淇淋买好啦',eatIce:'冰冰甜甜',shareFruit:'一起吃水果',towerDone:'搭好啦',songDone:'兔兔的歌',dumplingDone:'饺子出锅啦',coneDone:'做好啦',fruitDone:'装满啦',
   basket:'提好啦',bear:'抱抱小熊',read:'翻开啦',tomato:'番茄装好啦',greens:'青菜装好啦',fish:'咕噜咕噜',draw:'画好啦',slide:'哧溜！',
   plainMeal:'热乎乎的面',redMeal:'番茄面！',greenMeal:'青菜面！',table:'开饭啦',fridge:'贴好啦',seePic:'画还在呢',needPic:'先去画画',skate:'碰路锥',skated:'会绕桩啦',bun:'面包好香'

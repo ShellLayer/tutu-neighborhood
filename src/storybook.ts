@@ -13,6 +13,7 @@ export function keepsakes(id:Place, part:number, life:Memories) {
   if (id === 'grand' && part === 1) {
     if (life.pinned) art += sheet(life.pinned, 'x="414" y="106" width="56" height="34" transform="rotate(-3 442 123)"')
     else if (life.fridge) art += stickerAt('draw',420,106,37)
+    if (life.fridgePhoto) art += '<image href="'+life.fridgePhoto+'" x="408" y="153" width="69" height="46" transform="rotate(3 443 176)"/>'
     if (life.fruitPlate) art += stickerAt('fruitBasket',645,177,46)
     if (life.meal) art += stickerAt('meal',722,184,42)
   }

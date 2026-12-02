@@ -2,8 +2,8 @@ import Phaser from 'phaser'
 import { interiors, roomImage } from './indoors'
 import { keepsakes } from './storybook'
 import { stickerInk } from './stickers'
-import { actorFigure, actorImage } from './travel-outfit'
-import { childHeightAt, spriteHeight } from './room-scale'
+import { actorImage } from './travel-outfit'
+import { childHeightAt, spriteHeight, walkingFigure as figure } from './room-scale'
 import { between, distance } from './roads'
 import type { Memories, Place, Point } from './state'
 import type { Cue } from './voice'
@@ -43,8 +43,7 @@ type Controls = {
 
 export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:number, life:Memories, control:Controls):Promise<RoomHandle> {
   const {choices, name, reference} = interiors[id][part]
-  const figure = actorFigure()
-  const toyKeys = [...new Set([...choices.map(c=>c.key), 'star'])]
+  const toyKeys = [...new Set([...choices.map(c=>c.key), 'basket', 'bear', 'star'])]
   const [backdrop, person, ...toys] = await Promise.all([
     imageFrom(roomImage(id,part)), imageFrom(actorImage()),
     ...toyKeys.map(key => imageFrom(svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
@@ -124,6 +123,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
         }
         shadow=this.add.ellipse(...pos,46,10,0x352c24,.22).setDepth(2)
         actor=this.add.image(...pos,'actor').setOrigin(.5,figure.sole).setDepth(3)
+        if (life.held) held=this.add.image(...pos,'toy-'+life.held).setDepth(4)
         placeActor(...pos)
         void refresh()
         this.game.canvas.setAttribute('aria-label',name+'，点物品或用方向键走动')

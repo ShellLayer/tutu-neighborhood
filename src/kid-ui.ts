@@ -1,6 +1,7 @@
 import { avatarIcon, icon } from './art'
 import { interiors, roomImage } from './indoors'
 import { hasOutfit } from './travel-outfit'
+import { dailyPortrait } from './portrait'
 import { sticker } from './stickers'
 import { ids, places, type Place } from './state'
 
@@ -35,6 +36,6 @@ export function destinationDock(active:Place|null,ride:boolean,door:Place|null,r
 }
 export function actionDock(id:Place,part:0|1,ready:boolean){
   const choices=interiors[id][part].choices
-  const restore=id==='home'&&part===1&&hasOutfit()?button('restore-outfit','换回兔兔的衣服','text-btn center'):''
+  const restore=id==='home'&&part===1&&hasOutfit()?button('restore-outfit','<img alt="" src="'+dailyPortrait+'">穿回日常装','everyday-button','aria-label="穿回日常装"'):''
   return '<div class="toy-row '+(choices.length===4?'four':'')+'">'+choices.map(choice=>toy('play',choice.key,choice.label,'data-key="'+choice.key+'" '+(!ready?'disabled':'')+' aria-label="'+choice.label+'"')).join('')+'</div>'+restore
 }

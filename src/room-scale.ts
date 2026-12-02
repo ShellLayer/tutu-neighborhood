@@ -14,10 +14,7 @@ export function childHeightAt(reference:HeightReference, floorY:number) {
 // Use the body landmarks even when a hat or parasol extends beyond the head.
 // The wardrobe's 724-unit standing portrait has its sole at 683. Both old and
 // new saved outfits use this same frame, including its transparent margins.
-export const walkingFigures = {
-  tutu: {crown:2/420, sole:1, feet:[[-.13,-.035],[.10,0]]},
-  princess: {crown:42/724, sole:683/724, feet:[[-.036,0],[.036,0]]}
-} as const
+export const walkingFigure = {crown:42/724, sole:683/724, feet:[[-.036,0],[.036,0]]} as const
 
 export function spriteHeight(bodyHeight:number, figure:{crown:number;sole:number}) {
   return bodyHeight / (figure.sole - figure.crown)

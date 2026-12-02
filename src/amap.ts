@@ -75,9 +75,9 @@ export class Street {
   city(name:string) { this.map.setCity(name) }
   fit() { if(this.pins.length) this.map.setFitView(this.pins,true,[70,65,65,65],16); else this.map.setZoomAndCenter(15,center) }
   zoom(amount:number) { if(amount>0)this.map.zoomIn(); else this.map.zoomOut() }
-  child(pos:Point|null) {
+  child(pos:Point|null,held?:'bear'|'basket'|null) {
     if (!pos) { this.actor?.setMap(null); this.actor=undefined; return }
-    if (!this.actor) this.actor=new this.sdk.Marker({map:this.map,position:pos,offset:new this.sdk.Pixel(-22,-56),content:avatarIcon(58),zIndex:210,bubble:true,clickable:false})
+    if (!this.actor) this.actor=new this.sdk.Marker({map:this.map,position:pos,offset:new this.sdk.Pixel(-22,-56),content:avatarIcon(58,held),zIndex:210,bubble:true,clickable:false})
     else this.actor.setPosition(pos)
     if (!this.map.getBounds().contains(pos)) this.map.setCenter(pos)
   }

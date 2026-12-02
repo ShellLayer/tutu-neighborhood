@@ -3,6 +3,12 @@ const shapes: Record<string, string> = {
   wardrobe: '<rect x="8" y="6" width="48" height="49" rx="5" fill="#ecc698"/><path d="M32 8v45m-19 4v3m38-3v3" fill="none"/><path d="M25 28v7m13-7v7" stroke="#815d45" stroke-width="4"/>',
   poetry: '<path d="M5 15q14-7 27 1 13-8 27-1v36q-15-6-27 1-13-7-27-1z" fill="#f6dfaf"/><path d="M32 17v33m-20-27 12 1m-12 7 12 1m17 1q1-8 6-9t6 4q-1 6-12 8" fill="none"/>',
   ...playInk,
+  skateBadge:'<path d="m18 34-4 24 12-6 6 8 4-24m4-2 9 23-11-3-5 6-5-22" fill="#a9bdab"/><circle cx="31" cy="26" r="21" fill="#e6b961"/><circle cx="31" cy="26" r="16" fill="#f9dfa0"/><path d="m31 12 4 8 9 2-6 6 1 9-8-4-8 4 1-9-6-6 9-2Z" fill="#e89a52"/>',
+  classPhoto:'<rect x="5" y="18" width="54" height="37" rx="8" fill="#88b4aa"/><path d="m16 18 4-8h17l5 8" fill="#70958a"/><circle cx="33" cy="36" r="13" fill="#fdf4d9"/><circle cx="33" cy="36" r="8" fill="#6e9da4"/><circle cx="51" cy="25" r="3" fill="#ffe1a2"/>',
+  fridge:'<rect x="12" y="4" width="40" height="55" rx="6" fill="#a8c4b6"/><path d="M13 27h38m-33-14v8m0 13v10" fill="none" stroke="#688b7c"/><g transform="rotate(7 37 19)"><rect x="26" y="12" width="20" height="15" fill="#fff5dd"/><circle cx="36" cy="16" r="3" fill="#e9b58e"/><path d="m29 24 6-6 7 6" fill="#c78875"/></g><circle cx="36" cy="12" r="3" fill="#d58e6e"/>',
+  flower:'<g fill="#e59c91"><ellipse cx="32" cy="19" rx="10" ry="14"/><ellipse cx="32" cy="19" rx="10" ry="14" transform="rotate(72 32 32)"/><ellipse cx="32" cy="19" rx="10" ry="14" transform="rotate(144 32 32)"/><ellipse cx="32" cy="19" rx="10" ry="14" transform="rotate(216 32 32)"/><ellipse cx="32" cy="19" rx="10" ry="14" transform="rotate(288 32 32)"/></g><circle cx="32" cy="32" r="9" fill="#efc76c"/>',
+  braid:'<path d="M8 45q-6-10 8-18 0-11 15-12 8-11 19-6 11 7 5 17 4 11-9 16-2 13-19 12-12 6-19-2Z" fill="#d79d62"/><path d="M17 29q13-2 19 9m-3-21q15 0 18 10M11 43q8-3 14 5" fill="none" stroke="#f6ce88" stroke-width="5"/>',
+  toast:'<path d="M12 31C0 21 10 9 24 9h16c18 0 25 14 12 22v21q0 4-4 4H16q-4 0-4-4Z" fill="#d49458"/><path d="M17 28C7 21 15 14 25 15h14c11-2 20 7 8 14v20H17Z" fill="#fae1a2" stroke="#e8b979"/><g fill="#c99a65" stroke="none"><circle cx="24" cy="31" r="2"/><circle cx="36" cy="24" r="2"/><circle cx="40" cy="40" r="2"/></g>',
   listenMusic:'<path d="m16 20 33-15" fill="none" stroke-width="3"/><rect x="5" y="19" width="54" height="36" rx="7" fill="#8dbdaf"/><rect x="9" y="24" width="46" height="8" rx="3" fill="#ffdda0"/><circle cx="22" cy="42" r="9" fill="#56796d"/><circle cx="22" cy="42" r="4" fill="#bcd3b8"/><path d="M39 39h11m-11 6h11" stroke="#55786b"/><circle cx="46" cy="27.8" r="2.3" fill="#dc8265"/>',
   umbrella:'<path d="M33 12v35q0 13-10 8" stroke="#98754d" stroke-width="4" fill="none"/><path d="M4 35q4-23 27-25 25 1 29 25-8-6-14 0-7-6-14 0-8-6-14 0-8-6-14 0Z" fill="#e99285"/><path d="M18 33q3-15 13-23 10 8 15 23" fill="none" stroke="#f7bea3"/>',
   raincoat:'<path fill="#f4c657" d="M22 22q-4-15 10-19 14 4 11 19l6 3 11 17-9 6-7-10 3 19-31-1 4-18-9 10-8-7 12-16Z"/><path d="M24 18q7-13 15 0l-7 8Z" fill="#f9e8b0"/><path d="M32 27v25m-11-8h6m10 0h6" fill="none"/>',
@@ -28,7 +34,7 @@ const shapes: Record<string, string> = {
   car: `<path d="M6 32q0-6 8-7l7-13h18l10 14q10 2 10 9v10H6Z" fill="#e9b46c"/><path d="m18 26 7-10h11l7 10Z" fill="#b1d3ce"/><g fill="#777c72"><circle cx="18" cy="46" r="7"/><circle cx="47" cy="46" r="7"/></g><path d="M10 33h5m38 0h4" stroke="#fff3c9" stroke-width="3"/>`,
   star: `<path d="m32 5 8 16 17 4-13 12 2 19-15-9-17 7 3-18L5 22l19-2Z" fill="#f3cc76"/><path d="m24 30 1 1m14-1 1 1m-12 6q4 4 8-1" fill="none" stroke-width="3"/>`
 }
-const aliases: Record<string,string> = {iceBuy:'sundae',drawing:'draw',fridge:'draw',redMeal:'meal',greenMeal:'meal',plainMeal:'meal',skated:'skate',seePic:'draw',needPic:'draw',walk:'car'}
+const aliases: Record<string,string> = {picnic:'basket',roll:'bun',iceBuy:'sundae',drawing:'draw',redMeal:'meal',greenMeal:'meal',plainMeal:'meal',skated:'skate',seePic:'draw',needPic:'draw',walk:'car'}
 export function stickerInk(key:string) {
   const name=Object.hasOwn(shapes,key)?key:Object.hasOwn(aliases,key)?aliases[key]:'star'
   return '<g stroke="#796448" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</g>'
