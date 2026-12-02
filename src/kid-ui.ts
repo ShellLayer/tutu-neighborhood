@@ -1,5 +1,6 @@
 import { avatarIcon, icon } from './art'
-import { playChoices } from './indoors'
+import { interiors, roomImage } from './indoors'
+import { hasOutfit } from './travel-outfit'
 import { sticker } from './stickers'
 import { ids, places, type Place } from './state'
 
@@ -18,17 +19,22 @@ export function toy(action:string,key:string,label:string,extra='',cls=''){
 export function welcome(sound:boolean){
   return '<div class="kid-page">'+playHeader(sound)+'<div class="welcome-card"><div class="cover-sky" aria-hidden="true"><i></i><i></i><i></i></div><div class="cover-shape"></div><div class="welcome-hero">'+avatarIcon(138)+'</div><h1>兔兔，出发啦！</h1><div class="cover-toys" aria-hidden="true">'+ids.map(id=>sticker(id,42)).join('')+'</div>'+button('start',icon('shoe',28)+'出发'+icon('arrow',24),'start-adventure','aria-label="出发"')+'</div></div>'
 }
-export function playShell(sound:boolean,room:Place|null,stage:string){
+export function playShell(sound:boolean,room:Place|null,stage:string,part:0|1=0){
   const name=room?places[room].name:'想去哪儿？'
+  const roomMenu=room?'<nav class="room-menu" aria-label="选择房间">'+interiors[room].map((item,index)=>
+    button('switch-room','<img alt="" src="'+roomImage(room,index)+'"><span>'+item.name+'</span>',
+      'room-tab','data-part="'+index+'" aria-label="去'+item.name+'" aria-pressed="'+(part===index)+'"')).join('')+'</nav>':''
   return '<div class="kid-page '+(room?'in-room':'on-street')+'">'+playHeader(sound)+'<article class="play-book" data-theme="'+(room||'world')+'"><header class="story-heading">'+
     '<div class="story-title">'+(room?sticker(room,42):icon('compass',32))+'<h1>'+name+'</h1></div><div class="story-nav">'+
-    (room?tool('return','back','上街'):'')+button('hear',icon('replay',23),'replay','aria-label="再听一遍" title="再听一遍"')+'</div></header><div class="stage-wrap">'+stage+
+    (room?tool('return','back','上街'):'')+button('hear',icon('replay',23),'replay','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
     '<div id="reward" class="reward" role="status" aria-live="polite"></div></div><div id="side" class="toy-dock" aria-label="'+(room?'可以玩的活动':'想去的地点')+'"></div></article><div class="pocket-tools">'+tool('bag','bag','书包')+tool('diary','journal','贴纸')+'</div><span id="caption" class="visually-hidden" role="status"></span></div>'
 }
 export function destinationDock(active:Place|null,ride:boolean,door:Place|null,ready:boolean,walking:boolean){
   return '<div class="toy-row five">'+ids.map(id=>toy('go',id,nick[id],'data-place="'+id+'" '+(!ready?'disabled':'')+' aria-label="去'+places[id].name+'"',active===id?'picked':'')).join('')+'</div>'+
     ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进入'+nick[door]+'"'):'')+'</div>':'')
 }
-export function actionDock(id:Place,ready:boolean){
-  return '<div class="toy-row '+(playChoices[id].length>4?'many':playChoices[id].length===4?'four':'')+'">'+playChoices[id].map(choice=>toy('play',choice.key,choice.label,'data-key="'+choice.key+'" '+(!ready?'disabled':'')+' aria-label="'+choice.label+'"')).join('')+'</div>'
+export function actionDock(id:Place,part:0|1,ready:boolean){
+  const choices=interiors[id][part].choices
+  const restore=id==='home'&&part===1&&hasOutfit()?button('restore-outfit','换回兔兔的衣服','text-btn center'):''
+  return '<div class="toy-row '+(choices.length===4?'four':'')+'">'+choices.map(choice=>toy('play',choice.key,choice.label,'data-key="'+choice.key+'" '+(!ready?'disabled':'')+' aria-label="'+choice.label+'"')).join('')+'</div>'+restore
 }

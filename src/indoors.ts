@@ -1,45 +1,45 @@
-import { extras } from './pastimes'
 import type { Place, Point } from './state'
 import type { Cue } from './voice'
 
-export type Station = { point:Point; actions:string[] }
-export const rooms: Record<Place,Station[]> = {
-  home:[{point:[177,326],actions:['basket']},{point:[313,326],actions:['bear']},{point:[661,339],actions:['read']}],
-  school:[{point:[225,331],actions:['draw']},{point:[683,347],actions:['slide']}],
-  grand:[{point:[235,335],actions:['redMeal','greenMeal','plainMeal']},{point:[470,321],actions:['fridge']},{point:[701,340],actions:['table']}],
-  mall:[{point:[231,357],actions:['skate']},{point:[697,330],actions:['bun']}],
-  market:[{point:[215,329],actions:['tomato']},{point:[335,328],actions:['greens']},{point:[661,334],actions:['fish']}]
+export type ActivitySpot = {
+  key:Cue; label:string; object:Point; point:Point
 }
-export type PlayChoice = { key:Cue; label:string; bounds:[number,number,number,number] }
-export const playChoices:Record<Place,PlayChoice[]>={
-  home:[{key:'basket',label:'提篮子',bounds:[50,160,192,138]},{key:'bear',label:'抱小熊',bounds:[250,180,111,121]},{key:'read',label:'看漫画',bounds:[541,142,254,158]}],
-  school:[{key:'draw',label:'画画',bounds:[118,92,205,206]},{key:'slide',label:'滑滑梯',bounds:[531,88,287,210]}],
-  grand:[{key:'meal',label:'吃面',bounds:[36,142,314,159]},{key:'fridge',label:'贴画',bounds:[393,104,153,188]},{key:'table',label:'摆筷子',bounds:[574,178,232,124]}],
-  mall:[{key:'skate',label:'穿轮滑鞋',bounds:[57,181,220,127]},{key:'bun',label:'买面包',bounds:[555,74,265,229]}],
-  market:[{key:'tomato',label:'称番茄',bounds:[62,143,196,150]},{key:'greens',label:'称青菜',bounds:[258,144,183,148]},{key:'fish',label:'看小鱼',bounds:[526,126,268,171]}]
+export type Interior = { name:string; choices:ActivitySpot[] }
+
+function spot(key:Cue, label:string, x:number, y:number, floorY=375):ActivitySpot {
+  return {key, label, object:[x,y], point:[Math.max(60, Math.min(840,x)), floorY]}
 }
-for (const id of Object.keys(extras) as Place[]) {
-  const {key,label,point,bounds}=extras[id]
-  rooms[id].push({point,actions:[key]})
-  playChoices[id].unshift({key,label,bounds})
-}
-type Attraction = PlayChoice & {point:Point; picture:string}
-export const attractions:Partial<Record<Place,Attraction[]>>={
-  home:[{key:'listenMusic',label:'听音乐',picture:'listenMusic',bounds:[736,309,118,94],point:[791,425]}],
-  market:[
-    {key:'clawGame',label:'抓娃娃',picture:'clawGame',bounds:[722,312,126,127],point:[781,453]},
-    {key:'lollipop',label:'买棒棒糖',picture:'lollipop',bounds:[71,330,120,87],point:[137,437]},
+
+export const interiors:Record<Place,[Interior,Interior]> = {
+  home:[
+    {name:'客厅',choices:[
+      spot('blocks','搭积木',66,326), spot('read','看漫画',776,249), spot('listenMusic','听音乐',761,145,411)
+    ]},
+    {name:'卧室',choices:[
+      spot('basket','提篮子',83,221), spot('bear','抱小熊',338,211), spot('wardrobe','家庭衣柜',733,171)
+    ]}
+  ],
+  school:[
+    {name:'教室',choices:[spot('draw','画画',54,267),spot('poetry','背古诗',582,238)]},
+    {name:'活动室',choices:[spot('band','小乐队',98,282),spot('slide','滑滑梯',759,242)]}
+  ],
+  grand:[
+    {name:'厨房',choices:[spot('dumplings','包饺子',240,224),spot('meal','吃面',749,205)]},
+    {name:'餐厅',choices:[spot('fridge','送画贴冰箱',447,218),spot('table','摆筷子',734,227)]}
   ],
   mall:[
-    {key:'skateGame',label:'轮滑摘星',picture:'skateGame',bounds:[64,339,116,82],point:[128,434]},
-    {key:'iceBuy',label:'买冰淇淋',picture:'sundae',bounds:[621,326,137,95],point:[685,440]},
+    {name:'轮滑馆',choices:[spot('skate','穿轮滑鞋',63,207),spot('skateGame','轮滑摘星',753,246)]},
+    {name:'甜品店',choices:[spot('bun','买面包',144,202),spot('sundae','做冰淇淋',684,155),spot('iceBuy','买冰淇淋',824,217,425)]}
   ],
+  market:[
+    {name:'生鲜大厅',choices:[spot('tomato','称番茄',85,223),spot('greens','称青菜',284,219),spot('fruitBasket','挑水果',511,218),spot('fish','看小鱼',806,191)]},
+    {name:'糖果玩具屋',choices:[spot('lollipop','买棒棒糖',98,180),spot('clawGame','抓娃娃',806,199)]}
+  ]
 }
-for(const id of ['home','market','mall'] as const){
-  const additions=attractions[id]!
-  rooms[id].push(...additions.map(({point,key})=>({point,actions:[key]})))
-  playChoices[id].unshift(...additions)
-}
+export const roomImage = (id:Place, part:number) => import.meta.env.BASE_URL + 'rooms/' + id + '-' + part + '.webp'
+export const spotMatches = (spot:ActivitySpot, key:string) =>
+  spot.key === key || (spot.key === 'meal' && ['redMeal','greenMeal','plainMeal'].includes(key))
+
 export const cheer:Partial<Record<Cue,string>>={
   bagArt:'画装好啦',lollipop:'棒棒糖买好啦',iceBuy:'冰淇淋买好啦',eatIce:'冰冰甜甜',shareFruit:'一起吃水果',towerDone:'搭好啦',songDone:'兔兔的歌',dumplingDone:'饺子出锅啦',coneDone:'做好啦',fruitDone:'装满啦',
   basket:'提好啦',bear:'抱抱小熊',read:'翻开啦',tomato:'番茄装好啦',greens:'青菜装好啦',fish:'咕噜咕噜',draw:'画好啦',slide:'哧溜！',

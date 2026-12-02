@@ -1,5 +1,6 @@
 import { places, type Place } from './state'
 import { edges, nodes } from './roads'
+import { actorImage } from './travel-outfit'
 
 const drawings: Record<string,string> = {
   home:'<path d="m3 11 9-8 9 8M5.8 9.5v11h12.4v-11M10 20v-6h4v6"/>',
@@ -36,7 +37,7 @@ export function icon(name: string, size=20) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.star)+'</svg>'
 }
 export function child() {
-  return '<ellipse cx="36" cy="89" rx="19" ry="5" fill="#334e43" opacity=".18"/><g stroke="#654e42" stroke-linejoin="round" stroke-width="2.4"><path fill="#725543" d="m25 77-4 9q1 5 10 1l4-9m4-1 1 10q7 4 11 0l-4-11"/><path fill="#e5af58" d="m47 56 7 4 1 13-8 3"/><path fill="#ef9a73" d="M24 55q-9 9-11 15 0 6 6 3l8-6m17-12q7 4 10 11 1 7-5 5l-8-6"/><path fill="#699680" d="M26 54h18l6 23q-13 8-29 0Z"/><path fill="#f4c265" d="M28 55h5v10h8V55h4v16H26Z"/><path fill="#fcead1" d="M17 31Q7 10 13 5t16 21l9-1Q42 4 49 3q7 1 3 14l-3 13q12 6 10 17-2 13-24 14-22 0-25-12-2-10 7-18Z"/><g stroke="#e9ad95" stroke-width="3.5" stroke-linecap="round"><path d="m16 12 5 12m26-13-4 12"/></g><path fill="#f1bd95" d="M14 43q1-12 20-13 17-1 21 12-1 14-19 14-18 0-22-13Z"/><path fill="#695044" d="M17 37q4-8 17-8 14 0 18 9-8-3-11-7-3 5-9 6l2-5q-7 5-17 5Z"/><g fill="#594334" stroke="none"><circle cx="26" cy="43" r="1.8"/><circle cx="43" cy="43" r="1.8"/></g><path d="M32 48q3 3 6-1" fill="none" stroke-width="1.7"/><g fill="#eb997e" stroke="none"><ellipse cx="21" cy="48" rx="4" ry="2"/><ellipse cx="48" cy="48" rx="4" ry="2"/></g></g>'
+  return '<ellipse cx="35" cy="91" rx="18" ry="3" fill="#393122" opacity=".19"/><image href="'+actorImage()+'" x="0" y="1" width="70" height="91" preserveAspectRatio="xMidYMax meet"/>'
 }
 export const avatarIcon = (size=66) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" aria-hidden="true">'+child()+'</svg>'
 export function marker(id: Place, active: boolean, done: boolean) {

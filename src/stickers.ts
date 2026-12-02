@@ -1,5 +1,7 @@
 import { playInk } from './toy-ink'
 const shapes: Record<string, string> = {
+  wardrobe: '<rect x="8" y="6" width="48" height="49" rx="5" fill="#ecc698"/><path d="M32 8v45m-19 4v3m38-3v3" fill="none"/><path d="M25 28v7m13-7v7" stroke="#815d45" stroke-width="4"/>',
+  poetry: '<path d="M5 15q14-7 27 1 13-8 27-1v36q-15-6-27 1-13-7-27-1z" fill="#f6dfaf"/><path d="M32 17v33m-20-27 12 1m-12 7 12 1m17 1q1-8 6-9t6 4q-1 6-12 8" fill="none"/>',
   ...playInk,
   listenMusic:'<path d="m16 20 33-15" fill="none" stroke-width="3"/><rect x="5" y="19" width="54" height="36" rx="7" fill="#8dbdaf"/><rect x="9" y="24" width="46" height="8" rx="3" fill="#ffdda0"/><circle cx="22" cy="42" r="9" fill="#56796d"/><circle cx="22" cy="42" r="4" fill="#bcd3b8"/><path d="M39 39h11m-11 6h11" stroke="#55786b"/><circle cx="46" cy="27.8" r="2.3" fill="#dc8265"/>',
   umbrella:'<path d="M33 12v35q0 13-10 8" stroke="#98754d" stroke-width="4" fill="none"/><path d="M4 35q4-23 27-25 25 1 29 25-8-6-14 0-7-6-14 0-8-6-14 0-8-6-14 0Z" fill="#e99285"/><path d="M18 33q3-15 13-23 10 8 15 23" fill="none" stroke="#f7bea3"/>',

@@ -6,6 +6,7 @@ import { radio } from './home-radio'
 import { openArcade } from './arcade'
 import './style.css'
 import './play.css'
+import './interiors.css'
 import { sticker } from './stickers'
 import { actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
 import { replay, say, stopVoice, type Cue } from './voice'
@@ -16,7 +17,9 @@ import { playSong, stopSong, tapNote } from './music'
 import { Street, loadSDK } from './amap'
 import { browserKey, currentService, customService, defaultService, normalizedService, storeService } from './map-service'
 import { between, distance, findPath, manualStep, meters, nearest, travel } from './roads'
-import { cheer, rooms } from './indoors'
+import { cheer, interiors, spotMatches } from './indoors'
+import { changeBack, takeDeparture } from './travel-outfit'
+import { visitGame } from './visiting-games'
 import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, itemNames, note, places, restore, shareSnack, winClawPrize, storageKey, type Mode, type Place, type Point } from './state'
 import type { RoomHandle } from './room'
 
@@ -28,6 +31,7 @@ let save=fresh(), canStore=true, hasHistory=false
 try {const stored=localStorage.getItem(storageKey);hasHistory=!!stored;save=restore(stored)} catch {canStore=false}
 let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
 let roomId:Place='home', station=-1,room:RoomHandle|undefined,street:Street|undefined, epoch=0, request=0
+let roomPart:0|1=0, roomStart=446
 let liveStatus='', busy=false, loadingStreet:Street|undefined
 let round:Round|null=null
 let stopActivity:(()=>void)|undefined
@@ -65,7 +69,7 @@ function header(){
   return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family-places','家庭入口','quiet small')+button('map-settings','地图服务','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
-  if(screen==='room')return '<div class="room-window" id="room-surface"><div class="loading">'+sticker(roomId,66)+'</div></div>'
+  if(screen==='room')return '<div class="room-window" id="room-surface" data-part="'+roomPart+'"><div class="loading">'+sticker(roomId,66)+'</div></div>'
   const real=mode==='amap'
   return '<div class="map-window" id="map-window"><div id="map-surface">'+(real?'':mapArt())+'</div>'+
     (!childView?'<div class="map-tools">'+button('zoom-in',icon('plus',18),'','aria-label="放大地图"')+button('zoom-out',icon('minus',18),'','aria-label="缩小地图"')+button('fit',icon('focus',18),'','aria-label="查看全图"')+'</div>':'')+'</div>'
@@ -81,7 +85,7 @@ function mount(){
   if(screen!=='room'||roomId!=='home')radio.stop()
   panelMarkup='';epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
   if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);return}
-  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true))
+  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart)
   renderPanel()
   if(screen==='room'){void startRoom(epoch);return}
   if(mode==='demo'){setupDemo();paintPins();paintActor()}
@@ -100,7 +104,7 @@ function renderPanel(){
   const side=document.getElementById('side');if(!side)return
   const available=mode==='demo'||!!street,walking=auto||busy
   const offerRide=mode==='amap'&&!!destination&&!busy&&nearby!==destination&&(!realTrack||realTrack.cumulative.at(-1)!>700)
-  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking)
+  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking)
   if(panelMarkup!==markup){side.innerHTML=markup;panelMarkup=markup}
   const caption=screen==='setup'?(mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
   if(el('caption').textContent!==caption)el('caption').textContent=caption
@@ -245,7 +249,13 @@ async function go(id:Place){
 }
 function enter(){
   if(screen!=='world'||!nearby)return
-  roomId=nearby;screen='room';station=-1;roomFeedback='';resetMotion();mount();voice(roomId==='home'&&save.life.bag.sundae?'homeSnack':roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':roomId)
+  roomId=nearby;roomPart=0;roomStart=446;screen='room';station=-1;roomFeedback='';resetMotion();mount();voice(roomId==='home'&&save.life.bag.sundae?'homeSnack':roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':interiorCue())
+}
+function interiorCue():Cue {return `${roomId}${roomPart}`}
+function switchRoom(next:0|1) {
+  if (screen!=='room'||roomPart===next||dialog.open) return
+  roomPart=next;roomStart=next===1?135:765;station=-1;roomFeedback=''
+  mount();voice(interiorCue())
 }
 function reward(cue:Cue,art:string=cue){
   roomFeedback=cheer[cue]||''
@@ -262,8 +272,9 @@ async function startRoom(version:number){
   try{
     const {openRoom}=await import('./room');if(version!==epoch)return
     const surface=el('room-surface');surface.replaceChildren()
-    const opened=await openRoom(surface,roomId,save.life,{
+    const opened=await openRoom(surface,roomId,roomPart,roomStart,save.life,{
       dir:direction,paused:()=>dialog.open||document.hidden,near:index=>{if(version===epoch)station=index},
+      cross:()=>{if(version===epoch)switchRoom(roomPart===0?1:0)},
       choose:key=>{if(version===epoch)play(key)},finished:()=>{if(version===epoch){note(save.life,'mall','滑过了三只路锥！','skated');persist();reward('skated')}}
     })
     if(version!==epoch)opened.destroy();else{room=opened;renderPanel()}
@@ -280,7 +291,7 @@ function play(choice:Cue){
     }
     key=bag.tomato?'redMeal':bag.greens?'greenMeal':'plainMeal'
   }
-  const index=rooms[roomId].findIndex(spot=>spot.actions.includes(key)),version=epoch
+  const index=interiors[roomId][roomPart].choices.findIndex(spot=>spotMatches(spot,key)),version=epoch
   if(index<0)return
   room.visit(index,()=>{if(version===epoch)act(key)})
 }
@@ -316,7 +327,12 @@ function pickToy(key:string) {
   else if(after!==before)voice(after)
 }
 function act(key:string) {
-  if(screen!=='room'||station<0||!rooms[roomId][station].actions.includes(key))return
+  if(screen!=='room'||station<0||!spotMatches(interiors[roomId][roomPart].choices[station],key))return
+  if(key==='wardrobe'||key==='poetry'){
+    keys.clear();stopVoice();radio.pause();voice(key)
+    stopActivity=visitGame(dialog,key,close,leaveRoom)
+    return
+  }
   if(key==='clawGame'||key==='skateGame'){
     keys.clear()
     stopActivity=openArcade(dialog,key,{
@@ -468,6 +484,8 @@ document.addEventListener('click',event=>{
   else if(action==='round-hear'&&round)say(cueFor(round),true)
   else if(action==='round-song'&&round?.place==='school'){stopVoice();playSong(save.life.melody)}
   else if(action==='round-restart'&&round)startRound(round.place)
+  else if(action==='switch-room'&&(hit.dataset.part==='0'||hit.dataset.part==='1'))switchRoom(hit.dataset.part==='0'?0:1)
+  else if(action==='restore-outfit'&&screen==='room'&&roomId==='home'&&roomPart===1){changeBack();mount()}
   else if(action==='play')play(hit.dataset.key as Cue)
   else if(action==='flavor'){close();play(hit.dataset.key as Cue)}
   else if(action==='place'&&ids.includes(id))selectPlace(id)
@@ -487,7 +505,7 @@ document.addEventListener('click',event=>{
   }
   else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':roomId);else chime()}
   else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
-  else if(action==='erase-yes'){try{storeService('')}catch{}save=fresh();mode='demo';active='home';try{localStorage.removeItem(storageKey)}catch{}zoom=1;viewCenter=[500,305];close();parents();toast('已清空本机游戏存档。')}
+  else if(action==='erase-yes'){try{storeService('')}catch{}changeBack();save=fresh();mode='demo';active='home';try{localStorage.removeItem(storageKey)}catch{}zoom=1;viewCenter=[500,305];close();parents();toast('已清空本机游戏存档。')}
 })
 function syncSound(){const control=app.querySelector<HTMLButtonElement>('[data-action="sound"]');if(control){control.innerHTML=icon(save.sound?'sound':'mute',22);control.setAttribute('aria-label',save.sound?'关闭声音':'开启声音');control.setAttribute('aria-pressed',String(save.sound))}}
 function direction():Point {
@@ -502,7 +520,7 @@ window.addEventListener('keydown',event=>{
     event.preventDefault();keys.add(key)
     if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()
   }
-  if(key===' '&&!event.repeat){if((event.target as Element)?.closest('button'))return;event.preventDefault();if(screen==='world')enter();else if(station>=0){const key=rooms[roomId][station].actions[0];play(key==='redMeal'?'meal':key as Cue)}}
+  if(key===' '&&!event.repeat){if((event.target as Element)?.closest('button'))return;event.preventDefault();if(screen==='world')enter();else if(station>=0)play(interiors[roomId][roomPart].choices[station].key)}
   if(key==='Escape'&&screen==='room')leaveRoom()
 })
 window.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key))
@@ -536,6 +554,7 @@ function offerInvite(incoming:ReturnType<typeof takeInvite>){
     '<div class="dialog-buttons">'+button('accept-family-link','使用这五个入口','btn primary')+button('close','保留当前设置','btn secondary')+'</div>')
 }
 async function boot(){
+  const dressed=await takeDeparture()
   const incoming=takeInvite()
   household=await getHousehold()
   if(household?.preset && (!hasHistory||save.followFamily))installEntrances(household.preset,true)
@@ -548,7 +567,9 @@ async function boot(){
   if(configured&&!hasHistory)mode='amap'
   active=ids.find(id=>!pins()[id].confirmed)||'home'
   cover=confirmed(pins())===5&&(mode==='demo'||configured)
-  mount();requestAnimationFrame(frame)
+  if(dressed&&cover)startGame()
+  else {mount();if(dressed)toast('衣服穿好啦，请大人先确认五个入口。')}
+  requestAnimationFrame(frame)
   window.addEventListener('hashchange',()=>offerInvite(takeInvite()))
   offerInvite(location.hash.startsWith('#tutu-family=')?takeInvite():incoming)
 }
