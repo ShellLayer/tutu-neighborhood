@@ -1,0 +1,91 @@
+.town-board:has(.find-field,.route-field,.echo-garden,.picnic-spots) {background-blend-mode:multiply}
+.town-stage {position:relative}
+.craft-desk {position:relative;width:min(80%,460px);height:87%;max-height:310px}
+.craft-desk .crafted {box-sizing:border-box;width:100%;height:100%;border-width:5px;pointer-events:none}
+.craft-desk .crafted i {font-size:clamp(31px,6.8vmin,64px)}
+.crafted:is([data-craft=arrangeFlowers],[data-craft=pickBouquet]) {background:radial-gradient(ellipse at 50% 87%,#89a8af 0 16%,transparent 17%),linear-gradient(#f5ebd0,#eff2d1)}
+.crafted[data-craft=sandCastle] {background:linear-gradient(#c4e0d7 0 48%,#ebcc89 49% 78%,#d6b06b)}
+.crafted[data-craft=orderFood] {border-radius:44%;background:radial-gradient(ellipse,#e5bc74 0 59%,#fdf3cc 60% 67%,#8aac9d 68% 72%,#f7ead6 73%)}
+.crafted[data-craft=brickPattern] {background:repeating-linear-gradient(0deg,#c99d80 0 22px,#e5c8a5 23px 26px)}
+.art-slot,.find-object,.route-stop,.work-object,.echo-source {border:0;touch-action:manipulation;color:#4f573f}
+.art-slot {position:absolute;z-index:1;translate:-50% -50%;width:25%;height:33%;border:2px dashed #966f448c;border-radius:45%;font-size:27px;background:#fffae333}
+.art-slot:empty {border-color:transparent;background:none}
+.art-slot:hover,.art-slot:focus-visible {border:3px solid #a76d29;background:#fff3b245}
+.find-field,.route-field {position:relative;width:100%;height:100%;min-height:100px;overflow:hidden}
+.find-object,.route-stop,.route-actor {position:absolute;transform:translate(-50%,-50%);font:clamp(32px,6.8vmin,66px)/1 "Segoe UI Emoji",sans-serif}
+.find-object,.route-stop {translate:-50% -50%;transform:none}
+.find-object,.route-stop {min-width:48px;min-height:48px;padding:5px;background:#fff7dc45;border-radius:45%;filter:drop-shadow(0 2px 2px #42382a88)}
+.find-object:enabled:hover,.route-stop:enabled:hover,.echo-source:enabled:hover {background-color:#fff1bdc9;outline:3px solid #ac762c}
+.find-object:disabled {visibility:hidden}
+.find-sample,.found-items,.specimen-tray {display:flex;gap:.15em;align-items:center;border:3px solid #fcf0cf;border-radius:14px;background:#fff7dfed}
+.find-sample,.found-items {position:absolute;left:3%;top:2%;padding:2px 8px;font-size:clamp(25px,5.5vmin,48px)}
+.found-items {left:auto;top:auto;bottom:3%;right:3%}.found-items:empty {display:none}
+.specimen-tray {padding:10%;background:repeating-linear-gradient(90deg,#f2ddb1 0 32%,#bb9766 32% 33.3%)}
+.specimen-tray i {font-size:clamp(37px,7vmin,72px);font-style:normal}
+.route-field>svg {width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.route-stop {border:2px dashed #b38a4a;background:#fff6dfd9;line-height:1}
+.route-stop.reached {background:#cbe4b6;border-style:solid;opacity:.88}
+.route-actor {z-index:2;pointer-events:none;filter:drop-shadow(0 3px 2px #51422e70);animation:move-on-route .7s ease-out}
+.route-bubbles .route-stop {border-color:#b1dfec;background:radial-gradient(at 31% 25%,#fff,#c7edfa77 28%,#c0d7f27d 68%,#fff);border-radius:50%}
+.route-bubbles .reached {opacity:.18;scale:.6}
+.route-gearTrail .reached {animation:turn-gear 2s linear infinite}
+@keyframes move-on-route {from{left:var(--from-x);top:var(--from-y)}}
+@keyframes turn-gear {to{rotate:360deg}}
+.process-scene {position:relative;display:grid;align-content:end;justify-items:center;width:min(80%,480px);height:92%;max-height:340px}
+.process-history {display:flex;gap:6px;min-height:1em;font-size:clamp(24px,4vmin,40px);filter:drop-shadow(0 2px 2px #fff)}
+.process-history i {font-style:normal}
+.work-object {position:relative;display:grid;place-items:center;width:min(94%,350px);aspect-ratio:1.8;max-height:87%;background:linear-gradient(165deg,#fff0ce,#d8bd88);border:4px solid #fbead1;border-radius:46% 37% 20% 24%;box-shadow:0 5px 11px #54412c44}
+.work-object:enabled {outline:4px solid #d99d47}
+.work-object:disabled {opacity:1}
+.changing-object {font-size:clamp(54px,12vmin,112px);line-height:1}
+.tool-effect {position:absolute;bottom:9%;right:8%;font:clamp(25px,6vmin,56px)/1 "Segoe UI Emoji",sans-serif;animation:put-food .35s ease-out}
+.process-growGreens .work-object,.process-waterFlowers .work-object {background:linear-gradient(#d1dfb6 50%,#af8863 51%)}
+.process-washHands .work-object,.process-brushTeeth .work-object {background:linear-gradient(#fff8de,#a6d8da)}
+.echo-garden {display:flex;justify-content:space-evenly;align-items:flex-end;width:92%;height:76%}
+.echo-source {display:grid;align-content:end;justify-items:center;width:29%;height:85%;background:transparent;border-radius:50% 50% 15% 15%;position:relative}
+.echo-source i {font:clamp(42px,9vmin,85px)/1 "Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 2px #fff)}
+.echo-source span {width:85%;height:8px;background:#829778;border-radius:100%}
+.echo-source.ringing {background:#fff4a1c7;outline:4px solid #cf9a40;transform:translateY(-10px)}
+.echo-fountain .echo-source span {height:16%;background:radial-gradient(ellipse,#b0e2e5,#78b2c1)}
+.echo-fountain .ringing {background:linear-gradient(transparent,#84d8e8)}
+.echo-caption {position:absolute;top:3%;right:4%;border-radius:20px;background:#fff9df;padding:3px 8px}
+@media(prefers-reduced-motion:reduce){.route-actor,.route-gearTrail .reached,.tool-effect {animation:none}}
+.toy-item {background-image:url("/items/toys.webp")}
+.craft-item {background-image:url("/items/materials.webp");filter:url(#craft-cutout)}
+.home-item {background-image:url("/items/home.webp")}
+.crafted .picnic-item {position:static;transform:none}
+.crafted[data-craft=sandCastle]>.craft-base {width:78%;height:50%;top:73%}
+.crafted[data-craft=sandCastle]>.craft-base>.picnic-item,.crafted[data-craft=pinchBuns]>.craft-base>.picnic-item {width:100%;height:100%}
+.crafted[data-craft=pinchBuns]>.craft-base {width:95%;height:90%;top:53%}
+.sweet-counter,.bedroom-toy,.skate-pair,.noodle-bowl {display:grid;place-items:center;position:relative;width:min(82%,440px);height:89%;max-height:320px;border-radius:35px;background:linear-gradient(#fff7e47d 64%,#d7b489d9 65%,#c99f77);box-shadow:0 5px 10px #61432b30}
+.sweet-order {position:relative;height:100%;width:75%}
+.sweet-base,.sweet-top {position:absolute}
+.sweet-base {inset:8% 8% 6%}.ice-order .sweet-base {inset:35% 20% 1%}
+.sweet-base>.toy-item,.sweet-top>.toy-item,.swimmer>.toy-item,.bedroom-toy>.picnic-item,.slide-rider>.toy-item {width:100%;height:100%}
+.ice-order .sweet-top {top:4%;left:17%;width:66%;height:55%;animation:put-food .4s ease-out}
+.pop-order .sweet-top,.order-napkin {font-size:clamp(30px,6vmin,62px);left:50%;top:49%;position:absolute}
+.order-napkin {top:67%;left:18%}
+.bedroom-toy>.picnic-item {width:75%;height:83%}
+.packed-extra,.bedroom-toy>b {position:absolute;left:37%;top:56%;font-size:clamp(31px,6vmin,60px);line-height:1;font-style:normal}
+.packed-extra.extra-1 {left:52%;top:48%}.packed-extra.extra-2 {left:61%;top:63%}
+.bedroom-toy>b {left:73%;top:18%}.peekaboo>.toy-item {animation:peek-bear 1s ease-in-out 2}
+@keyframes peek-bear {50%{transform:translate(-8%,-6%) rotate(-9deg)}}
+.fish-tank {width:93%;height:91%;position:relative;overflow:hidden;border:5px solid #6caaad;border-radius:18px 18px 29px 29px;background:radial-gradient(ellipse at 17% 99%,#678e66 1% 6%,transparent 7%),radial-gradient(ellipse at 90% 99%,#638a70 1% 7%,transparent 8%),linear-gradient(170deg,#bde8e2,#70bfbd 80%,#decba0 82%)}
+.feed-spot,.swimmer {position:absolute;transform:translate(-50%,-50%)}
+.feed-spot {translate:-50% -50%;transform:none}
+.feed-spot {border:2px dashed #fff2bd;background:#fff5d16b;border-radius:50%;width:17%;height:29%;min-height:38px;font-size:clamp(21px,4vmin,34px)}
+.swimmer {display:block;width:22%;height:38%;pointer-events:none;animation:move-on-route 1.05s ease-in-out}
+.little-slide {position:relative;width:min(88%,490px);height:88%;background:#e2f2ccb0;border-radius:35px;overflow:hidden}
+.little-slide>svg {position:absolute;inset:0;width:100%;height:100%}
+.slide-rider {position:absolute;left:4%;bottom:10%;width:18%;height:43%}
+.slide-rider>svg {width:100%;height:100%}
+.little-slide[data-step="2"] .slide-rider {left:23%;bottom:70%;height:30%;animation:climb-slide .55s ease-out}
+.little-slide[data-step="3"] .slide-rider {left:75%;bottom:10%;animation:go-slide .9s ease-in-out}
+@keyframes climb-slide {from{left:4%;bottom:10%}}
+@keyframes go-slide {from{left:23%;bottom:70%}28%{left:39%;bottom:68%}}
+.skate-pair {display:flex;align-items:center;justify-content:center;gap:4%}
+.skate-pair button {width:43%;height:75%;position:relative;border:2px solid #abbca3;background:#fff6e8bb;border-radius:28px}
+.skate-pair .toy-item {width:100%;height:100%;filter:var(--boot-filter)}
+.skate-pair button:disabled {opacity:1}.skate-pair b {position:absolute;right:12%;bottom:10%;font-size:32px;color:#32683a}
+.noodle-bowl i {font-size:clamp(27px,6vmin,55px)}
+@media(prefers-reduced-motion:reduce){.swimmer,.slide-rider,.peekaboo>.toy-item,.ice-order .sweet-top {animation:none!important}}

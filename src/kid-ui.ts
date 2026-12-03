@@ -36,23 +36,20 @@ function roomTab(room:Place,index:number,selected:number){
 export function roomChoices(room:Place,part:number){
   return '<div class="room-choices">'+interiors[room].map((_,i)=>roomTab(room,i,part)).join('')+'</div>'
 }
-export function groupButton(outings:boolean){
-  return button('place-group',sticker(outings?'home':'plaza',28)+'<span>'+(outings?'回生活区':'更多地点')+'</span>'+icon(outings?'back':'arrow',18),'group-button','data-guide="'+(outings?'guideNeighborhood':'guideOutings')+'"')
-}
 export function roomTabs(room:Place,part:number){
   if(desktopBoard.matches)return interiors[room].map((_,index)=>roomTab(room,index,part)).join('')
   const more=interiors[room].length>2?button('rooms','<b aria-hidden="true">▦</b><span>选房间</span>','room-tab room-picker','aria-label="选房间" data-guide="guideRooms"'):''
   return roomTab(room,0,part)+roomTab(room,Math.max(1,part),part)+more
 }
-export function playShell(sound:boolean,room:Place|null,stage:string,part=0,groupSwitch=''){
+export function playShell(sound:boolean,room:Place|null,stage:string,part=0){
   const name=room?places[room].name:'想去哪儿？'
   const roomMenu=room?'<nav class="room-menu" aria-label="选择房间">'+roomTabs(room,part)+'</nav>':''
   return '<div class="kid-page '+(room?'in-room':'on-street')+'">'+playHeader(sound)+'<article class="play-book" data-theme="'+(room||'world')+'"><header class="story-heading">'+
     '<div class="story-title">'+(room?sticker(room,42):icon('compass',32))+'<h1>'+name+'</h1></div><div class="story-nav">'+
-    (room?tool('return','back','上街'):'<span class="group-slot">'+groupSwitch+'</span>')+button('hear','<span aria-hidden="true">👂</span>','replay listen-again','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
+    (room?tool('return','back','上街'):'')+button('hear','<span aria-hidden="true">👂</span>','replay listen-again','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
     '<div id="reward" class="reward" role="status" aria-live="polite"></div></div><div id="side" class="toy-dock" aria-label="'+(room?'可以玩的活动':'想去的地点')+'"></div></article><div class="pocket-tools">'+tool('bag','bag','书包')+tool('diary','journal','贴纸')+'</div><span id="caption" class="visually-hidden" role="status"></span></div>'
 }
-export function destinationDock(active:Place|null,ride:boolean,door:Place|null,ready:boolean,walking:boolean,list:readonly Place[],outingsCard:boolean){
+export function destinationDock(active:Place|null,ride:boolean,door:Place|null,ready:boolean,walking:boolean,list:readonly Place[]){
   const cards=list.map(id=>{
     const attrs='data-place="'+id+'" data-guide="'+visitCue(id)+'" data-pair="place-'+id+'" '+(!ready?'disabled':'')+' aria-label="去'+places[id].name+'"'
     if(!desktopBoard.matches)return toy('go',id,places[id].small,attrs,active===id?'picked':'')
@@ -60,10 +57,7 @@ export function destinationDock(active:Place|null,ride:boolean,door:Place|null,r
     const activities=preview.activities.map(key=>'<i data-example="'+key+'">'+sticker(key,37)+'</i>').join('')
     return button('go',sceneThumbnail(id,preview.room,id,'postcard-picture')+'<span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
   })
-  if(outingsCard){
-    cards.push(button('place-group',sceneThumbnail('plaza',0,'flyKite','postcard-picture')+'<span class="postcard-name">'+icon('arrow',26)+'<b>更多地点</b></span><span class="postcard-toys" aria-hidden="true"><i>'+sticker('hospital',37)+'</i><i>'+sticker('flyKite',37)+'</i></span>','toy-button place-postcard explore-postcard','aria-label="更多地点" data-guide="guideOutings"'))
-  }
-  return '<div class="toy-row five'+(list.length>5?' outings-row':'')+'">'+cards.join('')+'</div>'+
+  return '<div class="toy-row five'+(list.length>5?' all-places':'')+'">'+cards.join('')+'</div>'+
     ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进入'+places[door].small+'"'):'')+'</div>':'')
 }
 export function actionDock(id:Place,part:number,ready:boolean){

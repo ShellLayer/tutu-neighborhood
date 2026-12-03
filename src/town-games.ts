@@ -55,10 +55,13 @@ export type TownKey=keyof typeof pictureGames | keyof typeof foodGames
 export const townGames={...pictureGames,...foodGames}
 export const isTownGame=(key:string):key is TownKey=>Object.hasOwn(townGames,key)
 export const placeEmoji:Record<string,string>={hospital:'🏥',restaurant:'🍜',plaza:'🪁',bisha:'🌸',ersha:'🏭',kidspark:'🏰',lunchbox:'🍱'}
-export type Craft = {id:string;game:keyof typeof pictureGames;picks:number[]}
+export type Craft = {id:string;game:keyof typeof pictureGames;picks:number[];slots?:number[]}
 export function validCraft(value:unknown):value is Craft {
   const v=value as Craft|undefined
   if(!v||typeof v.id!=='string'||!/^[a-z0-9-]{1,64}$/i.test(v.id)||!Object.hasOwn(pictureGames,v.game))return false
   const game=pictureGames[v.game]
-  return game.kind==='make'&&Array.isArray(v.picks)&&v.picks.length===3&&v.picks.every(i=>Number.isInteger(i)&&i>=0&&i<game.pieces.length)
+  if(game.kind!=='make'||!Array.isArray(v.picks)||!v.picks.every(i=>Number.isInteger(i)&&i>=0&&i<game.pieces.length))return false
+  if(v.slots===undefined)return v.picks.length===3
+  return Array.isArray(v.slots)&&v.slots.length===v.picks.length&&v.slots.length>0&&v.slots.length<=6&&
+    new Set(v.slots).size===v.slots.length&&v.slots.every(i=>Number.isInteger(i)&&i>=0&&i<6)
 }

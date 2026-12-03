@@ -2,10 +2,12 @@ import { child, icon } from './art'
 import { sticker, stickerAt } from './stickers'
 import { itemNames, type ClawPrize } from './state'
 import type { Cue } from './voice'
+import { spriteAt, type ToyItem } from './picnic-art'
 
 type Game = 'clawGame' | 'skateGame'
 type Hooks = { voice:(cue:Cue)=>void; bell:()=>void; prize:(prize:ClawPrize)=>boolean; lap:()=>void }
 const toys:ClawPrize[]=['bunnyPlush','pandaPlush','lollipop']
+const prizeArt:Record<ClawPrize,ToyItem>={bunnyPlush:'bunny',pandaPlush:'panda',lollipop:'pinkPop'}
 const toyX=[115,265,412]
 const lanes=[152,216,280]
 const courses=[[0,2,1,0],[2,0,2,1]]
@@ -14,7 +16,7 @@ const control=(action:string,label:string,art:string)=>`<button type="button" da
 const arrow=(rotation:number)=>`<span style="transform:rotate(${rotation}deg)">${icon('arrow',22)}</span>`
 
 function cabinet() {
-  const shelf=toys.map((key,i)=>`<g data-slot="${i}"><ellipse cx="${toyX[i]}" cy="263" rx="46" ry="10" fill="#759e9255"/>${stickerAt(key,toyX[i]-42,187,84)}</g>`).join('')
+  const shelf=toys.map((key,i)=>`<g data-slot="${i}"><ellipse cx="${toyX[i]}" cy="263" rx="46" ry="10" fill="#759e9255"/>${spriteAt(prizeArt[key],toyX[i]-42,187,84)}</g>`).join('')
   return `<rect width="600" height="330" rx="25" fill="#d99293"/>
     <rect x="17" y="13" width="566" height="300" rx="21" fill="#f6c8a7" stroke="#a87470" stroke-width="4"/>
     <rect x="29" y="39" width="542" height="233" rx="14" fill="#b7dcd0" stroke="#8f9d87" stroke-width="4"/>
@@ -105,7 +107,7 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
     if(t>=.45){
       node(`[data-slot="${slot}"]`).setAttribute('visibility','hidden')
       const held=node('#arc-held')
-      if(!held.childElementCount)held.innerHTML=stickerAt(toys[slot],-40,0,80)
+      if(!held.childElementCount)held.innerHTML=spriteAt(prizeArt[toys[slot]],-40,0,80)
       setPosition(held,carriage,hinge+8+Math.max(0,t-1.64)*500)
     }
     if(t>=1.94){

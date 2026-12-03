@@ -40,22 +40,20 @@ async function start(t,{withoutPreviews=false}={}){
 }
 test('each desktop destination shows the actual scene and two activities; map, cards and narration agree',async t=>{
   const p=await start(t)
-  for(const expected of [5,6]){
-    const cards=action(p,'go')
-    assert.equal(await cards.count(),expected)
-    assert.equal(await p.locator('#map-pins .landmark-example').count(),expected)
-    for(const card of await cards.all()){
-      const id=await card.getAttribute('data-place')
-      assert.equal(await card.locator('[data-example]').count(),2)
-      assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth===400}))
-      await card.hover();await clip(p,'visit-'+id)
-      assert.equal(await p.locator('#map-pins [data-pin="'+id+'"].guide-linked').count(),1)
-      await p.locator('#map-pins [data-pin="'+id+'"] .landmark-sign text').hover()
-      await p.waitForFunction(id=>document.querySelector('[data-action=go][data-place="'+id+'"]').classList.contains('guide-linked'),id)
-    }
-    assert.equal(await action(p,'place-group').count(),1);await action(p,'place-group').click()
+  const cards=action(p,'go')
+  assert.equal(await cards.count(),11)
+  assert.equal(await p.locator('#map-pins .landmark-example').count(),11)
+  for(const card of await cards.all()){
+    const id=await card.getAttribute('data-place')
+    assert.equal(await card.locator('[data-example]').count(),2)
+    assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth===400}))
+    await card.hover();await clip(p,'visit-'+id)
+    assert.equal(await p.locator('#map-pins [data-pin="'+id+'"].guide-linked').count(),1)
+    await p.locator('#map-pins [data-pin="'+id+'"] .landmark-sign text').hover()
+    await p.waitForFunction(id=>document.querySelector('[data-action=go][data-place="'+id+'"]').classList.contains('guide-linked'),id)
   }
-  await dest(p,'market').click();await inside(p,'market')
+  assert.equal(await action(p,'place-group').count(),0)
+  await p.locator('#map-pins [data-pin=market] .landmark-sign text').click();await inside(p,'market')
   assert.equal(await p.locator('.room-menu [data-part]').count(),3)
   const toys=p.locator('.room-menu [data-part="1"]')
   await toys.hover();await clip(p,'room-market1');await toys.click();await inside(p,'market',1)
@@ -114,6 +112,6 @@ test('with labels hidden and sound muted the hand points to a valid next action 
   await p.locator('dialog [data-town=prep].guide-target').waitFor({timeout:11000})
   assert.equal(await p.locator('dialog .guide-finger').count(),1)
   assert.equal(await p.locator('[data-town=pot]').count(),0)
-  await p.locator('[data-town=prep]').click();await p.locator('[data-town=pot]').click()
+  await p.locator('[data-town=prep]').click();await p.locator('[data-town=pot]').click();await p.locator('[data-town=stir]').click()
   await p.locator('[data-town=next]').click();await inside(p,'home',4)
 })

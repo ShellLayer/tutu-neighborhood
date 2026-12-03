@@ -62,23 +62,48 @@ function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
   return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="36" ry="6" fill="#899d81" opacity=".22"/><path d="m-28-63 12-8 53 2-11 8Z" fill="#dae1c9" stroke="#9da98d"/><path d="M26-61l11-8v60L26 0Z" fill="#abbba9"/><path d="M-28-63h54V0h-54Z" fill="'+color+'" stroke="#97a38a"/>'+[-50,-34,-18].map(row=>[-20,-5,10].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="1" fill="#8eada9" stroke="#edf0d7" stroke-width="2"/>').join('')).join('')+'</g>'
 }
 function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
-export function landmark(id:Place,point:Point,active:boolean,screenScale:number,example?:string) {
+// Only the drawing moves when two entrances are close. Routes and family saves use the actual door.
+export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale:number){
+  const occupied:{x:number;y:number;width:number}[]=[],drawings=new Map<Place,Point>()
+  const step=(scale<.52?14:24)/scale,height=scale<.52?31/scale:Math.max(62/scale,78),margin=(scale<.52?2:4)/scale
+  for(const {id,point} of entries){
+    const width=Math.max(scale<.52?42:83,places[id].small.length*16+18)/scale
+    let best:Point=point,bestCost=Infinity
+    for(let row=-8;row<=8;row++)for(let col=-8;col<=8;col++){
+      const x=Math.max(width/2+margin,Math.min(1000-width/2-margin,point[0]+col*step))
+      const y=Math.max(height+margin,Math.min(610-25/scale-margin,point[1]+row*step))
+      const overlap=occupied.reduce((sum,other)=>sum+Math.max(0,(width+other.width)/2+margin-Math.abs(x-other.x))*
+        Math.max(0,height+20/scale-Math.abs(y-other.y)),0)
+      const cost=overlap*1200+(x-point[0])**2+(y-point[1])**2
+      if(cost<bestCost){bestCost=cost;best=[x,y]}
+    }
+    occupied.push({x:best[0],y:best[1],width});drawings.set(id,best)
+  }
+  return drawings
+}
+export function landmark(id:Place,point:Point,active:boolean,screenScale:number,example?:string,drawing:Point=point) {
   const {color,small:name}=places[id]
   const buildings:Partial<Record<Place,()=>string>>={
     home:()=>building(0,0,1.13,'#d88c68','#f3d9ab'),
     school:()=>building(0,0,1.26,'#dfa859','#f5dda6')+'<path d="M1-60v-16l17 4-17 5" fill="#e58267" stroke="#9c7556" stroke-width="2"/>',
     grand:()=>building(0,0,1.09,'#b59bae','#eee2cb'),
     mall:()=>building(0,0,1.2,'#83aab1','#dfded0',2),
-    market:()=>building(-22,-3,.78,'#a6b777','#f4e4bd',2)+building(12,1,.92,'#9ab172','#ede0b5',2)
+    market:()=>building(-22,-3,.78,'#a6b777','#f4e4bd',2)+building(12,1,.92,'#9ab172','#ede0b5',2),
+    hospital:()=>building(0,0,1.08,'#88b8ae','#f4e5c9')+'<path d="M-8-39h5v-5h6v5h5v6H3v5h-6v-5h-5z" fill="#be6654"/>',
+    restaurant:()=>building(0,0,1.04,'#bc8164','#f3d1a5',2)+'<path d="M-32-29h62l5 12h-72z" fill="#bb6557"/><path d="m-19-28-4 10m20-10-1 10m19-10 3 10" stroke="#f5deb4" stroke-width="6"/>',
+    plaza:()=>'<ellipse cy="-6" rx="38" ry="11" fill="#abc9ad"/><ellipse cy="-12" rx="28" ry="8" fill="#81b7bd"/><path d="M-20-15q8-30 17 0M0-15v-33m3 33q9-29 18-4" fill="none" stroke="#71aebb" stroke-width="4"/><path d="m14-52 11-10 8 15-13 7z" fill="#eca863"/><path d="M20-40q-11 6-6 13" fill="none" stroke="#937652" stroke-width="2"/>',
+    bisha:()=>'<ellipse cy="-4" rx="37" ry="8" fill="#b5c78e"/><path d="M-4-4 0-49m-1 28-13-11m15 8 15-12" fill="none" stroke="#937156" stroke-width="6"/><g fill="#dea1ad" stroke="#c58b99" stroke-width="2"><circle cx="-16" cy="-37" r="14"/><circle cx="0" cy="-49" r="17"/><circle cx="18" cy="-38" r="14"/></g><g fill="#f9d5cc"><circle cx="-19" cy="-41" r="5"/><circle cx="4" cy="-51" r="6"/><circle cx="18" cy="-35" r="4"/></g>',
+    ersha:()=>'<g stroke="#966850" stroke-width="2"><path d="M-30-5v-25l16-12v10l17-11v12l18-12v38z" fill="#c58369"/><path d="m22-7 3-53h9l2 53z" fill="#b37661"/></g><path d="M-23-23h8v9h-8zm17 0h8v9h-8zm17 0h7v9h-7z" fill="#adcccb"/>',
+    kidspark:()=>'<ellipse cy="-5" rx="39" ry="9" fill="#d9c995"/><path d="M-21-9v-29h22v30" fill="#e7bd75" stroke="#a78455" stroke-width="2"/><path d="m-27-38 17-18 17 18z" fill="#cc8267"/><path d="M1-29q13 0 16 12t18 10" fill="none" stroke="#77a9a4" stroke-width="8"/><path d="M-27-6v-24m-6 24v-24m0 6h7m-7 8h7" fill="none" stroke="#99825c" stroke-width="3"/>'
   }
   // Keep the building and its sign on the paper even at a map edge.
-  const houseScale=Math.max(1,Math.min(2.3,.68/screenScale))
+  const houseScale=screenScale<.52?.41/screenScale:Math.max(1,Math.min(2.3,.68/screenScale))
   const signScale=Math.max(1,1/screenScale)
   const signWidth=name.length*16+16
   const half=Math.max(48*houseScale,signWidth*signScale/2+4)
-  const dx=Math.max(half,Math.min(1000-half,point[0]))-point[0]
+  const dx=Math.max(half,Math.min(1000-half,drawing[0]))-point[0]
   const roof=(id==='school'?77:58)*houseScale
-  const dy=point[1]<roof+8?roof+8-point[1]:-8
+  const dy=Math.max(roof+8,drawing[1]-8)-point[1]
   const labelY=point[1]+dy+30*signScale>610?-28*signScale:3
   const badgeY=Math.max(-roof+7*signScale,22*signScale-point[1]-dy)
   const badgeX=point[0]+dx+65*signScale>1000?-35:35

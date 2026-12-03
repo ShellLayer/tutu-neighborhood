@@ -14,11 +14,11 @@ import './neighborhood.css'
 import {junctions} from '../shared/neighborhood.mjs'
 import {LayoutDraft, bindLayout, type Target} from './neighborhood-editor'
 import { sticker } from './stickers'
-import { desktopBoard, groupButton, roomChoices, roomTabs, actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
+import { desktopBoard, roomChoices, roomTabs, actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
 import { installChildGuide } from './child-guide'
 import { postcards } from './discovery'
 import { replay, say, stopVoice, type Cue } from './voice'
-import { child, icon, mapArt, landmark, streetArtwork } from './art'
+import { child, icon, mapArt, landmark, arrangeLandmarks, streetArtwork } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
 import { playTable } from './play-table'
 import { playSong, stopSong, tapNote } from './music'
@@ -29,12 +29,16 @@ import { between, distance, findPath, manualStep, meters, nearest, neighborhood,
 import { cheer, interiors, spotMatches, type RoomAction } from './indoors'
 import { changeBack, outfitIsSaved, takeDeparture } from './travel-outfit'
 import { visitGame } from './visiting-games'
-import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, allPlaces, outingIds, itemNames, note, places, shareSnack, winClawPrize, type Mode, type Place, type Point } from './state'
+import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, allPlaces, outingIds, itemNames, note, places, winClawPrize, type Mode, type Place, type Point } from './state'
 import { craftPicture } from './town-table'
-import { pictureGames, isTownGame } from './town-games'
+import { pictureGames, isTownGame, type TownKey } from './town-games'
 import { openTownPlay } from './town-play'
+import { isHandsOn, type HandKey } from './hands-on'
 import './town-play.css'
 import './discovery.css'
+import { carriedArt } from './picnic-art'
+import './picnic.css'
+import './town-scenes.css'
 import type { RoomHandle } from './room'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
@@ -47,9 +51,9 @@ let streets=neighborhood(save.maps.demo)
 let progress:Awaited<ReturnType<typeof openProgress>>
 let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
 let roomId:Place='home', station=-1,room:RoomHandle|undefined,street:Street|undefined, epoch=0, request=0
-let roomPart=0, roomStart=446, outings=false
+let roomPart=0, roomStart=446
 let arrivalRoom:{place:Place;part:number}|null=null, fieldTripFrom:Place|null=null
-const displayedPlaces=():readonly Place[]=>mode==='demo'&&outings?outingIds:ids
+const displayedPlaces=():readonly Place[]=>mode==='demo'?allPlaces:ids
 let liveStatus='', busy=false, loadingStreet:Street|undefined, officialMap=false
 let round:Round|null=null
 let stopActivity:(()=>void)|undefined
@@ -64,8 +68,6 @@ const mouse=matchMedia('(hover:hover) and (pointer:fine)')
 const voice=(cue:Cue)=>say(mouse.matches&&cue==='world'?'mouseMap':mouse.matches&&cue==='paintStart'?'guideDesktopPaint':cue,save.sound)
 const keys=new Set<string>()
 const pins=()=>save.maps[mode]
-const outingsCard=()=>mode==='demo'&&!outings&&desktopBoard.matches
-const headerGroup=()=>mode==='demo'&&!outingsCard()?groupButton(outings):''
 const guide=installChildGuide(app,dialog,{
   sound:()=>save.sound,
   available:()=>!document.hidden&&(dialog.open||cover||screen==='world'&&!auto&&!busy||screen==='room'&&!!room&&!room.moving()),
@@ -79,8 +81,6 @@ desktopBoard.addEventListener('change',()=>{
   if(screen==='setup')return
   const tabs=app.querySelector('.room-menu')
   if(tabs)tabs.innerHTML=roomTabs(roomId,roomPart)
-  const group=app.querySelector('.group-slot')
-  if(group)group.innerHTML=headerGroup()
   if(screen==='world'&&mode==='demo')paintPins()
   renderPanel();guide.reset()
 })
@@ -108,7 +108,7 @@ function suggestPicture(scope:Element):Element|null{
   if(cover)return find('[data-action=start]')
   if(screen==='world'){
     const {bag,photos}=save.life
-    const id=outings?'plaza':bag.drawing||photos.length?'grand':bag.tomato||bag.greens||bag.bun?'home':'market'
+    const id=bag.lunchbox&&mode==='demo'?'plaza':bag.drawing||photos.length?'grand':bag.tomato||bag.greens||bag.bun?'home':'market'
     return find('[data-action=go][data-place="'+id+'"]:enabled')
   }
   if(next&&next.part!==roomPart)return find('.room-menu [data-part="'+next.part+'"]')||find('[data-action=rooms]')
@@ -161,7 +161,7 @@ function mount(){
   panelMarkup='';officialMap=false;epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
   if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);guide.point();return}
   if(screen==='setup' && mode==='demo')draft??=new LayoutDraft(save.maps.demo,save.demoRoads)
-  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart,headerGroup())
+  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart)
   renderPanel()
   if(screen==='room'){void startRoom(epoch);return}
   if(mode==='demo'){setupDemo();paintNeighborhood();paintActor();drawTrail()}
@@ -173,8 +173,8 @@ function setupPanel(){
     const roads=draft.tool==='road', known=confirmed(save.maps.demo)===5
     const choices=roads?'<div class="corner-list">'+junctions.map((id,i)=>button('corner',''+(i+1),'corner-choice','data-corner="'+id+'" aria-label="选择路口'+(i+1)+'" aria-pressed="'+(draft!.corner===id)+'"')).join('')+'</div>':
       '<div class="places-list">'+displayedPlaces().map(id=>button('place',placeBadge(id,32)+'<b>'+places[id].name+'</b>','place-row '+(active===id?'current':''),'data-place="'+id+'" aria-label="设置'+places[id].name+'" aria-pressed="'+(active===id)+'"')).join('')+'</div>'
-    return '<div class="progress-meta"><h2>'+(roads?'选一个路口':outings?'出游地点':'五个家庭地点')+'</h2>'+(!roads?groupButton(outings):'')+'</div>'+choices+'<div class="panel-actions">'+
-      button('save-layout',icon('check',18)+(known?'保存地图':'确认五个地点'),'btn primary',savingLayout?'disabled':'')+
+    return '<div class="progress-meta"><h2>'+(roads?'选一个路口':'街区地点')+'</h2>'+'</div>'+choices+'<div class="panel-actions">'+
+      button('save-layout',icon('check',18)+(known?'保存地图':'用这张地图'),'btn primary',savingLayout?'disabled':'')+
       (known?button('cancel-layout','取消调整','btn secondary'):'')+'</div>'
   }
   const count=confirmed(pins()),current=pins()[active],available=mode==='demo'||!!street||officialMap,all=count===ids.length
@@ -188,7 +188,7 @@ function renderPanel(){
   const side=document.getElementById('side');if(!side)return
   const available=mode==='demo'||!!street||officialMap,walking=auto||busy
   const offerRide=mode==='amap'&&!!destination&&!busy&&nearby!==destination&&(!realTrack||realTrack.cumulative.at(-1)!>700)
-  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking,displayedPlaces(),outingsCard())
+  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking,displayedPlaces())
   if(panelMarkup!==markup){side.innerHTML=markup;panelMarkup=markup}
   const caption=screen==='setup'&&mode==='demo'&&draft?(draft.tool==='road'?'拖动圆点，或选路口后轻点附近的新位置。':'拖动房子，或选好地点后轻点地图。'):screen==='setup'?(officialMap?'正在设置'+places[active].name+'，从高德复制坐标后可预览、确认。':mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
   if(el('caption').textContent!==caption)el('caption').textContent=caption
@@ -255,10 +255,11 @@ function paintPins(){
   if(street){street.markers(pins(),active);return}
   const layer=document.getElementById('map-pins');if(!layer)return
   const visible=screen==='setup' && draft?draft.pins:pins()
+  const drawings=arrangeLandmarks(displayedPlaces().flatMap(id=>visible[id].point?[{id,point:visible[id].point!}]:[]),atlasScale)
   layer.innerHTML=[...displayedPlaces().filter(id=>id!==active),...displayedPlaces().filter(id=>id===active)].map(id=>{
     const point=visible[id].point
     const example=screen==='world'&&desktopBoard.matches?postcards[id].activities[0]:undefined
-    return point?landmark(id,point,id===active,atlasScale,example):''
+    return point?landmark(id,point,id===active,atlasScale,example,drawings.get(id)):''
   }).join('')
 }
 function paintActor(){
@@ -275,6 +276,7 @@ function drawTrail(){
 function clickPin(id:Place){if(screen==='setup')selectPlace(id);else if(screen==='world')void go(id)}
 function selectPlace(id:Place){
   active=id
+  if(draft&&screen==='setup'&&mode==='demo')draft.placing=true
   const point=(mode==='demo' && draft?draft.pins:pins())[id].point
   if(officialMap){showOfficialMap(el('map-surface'),point);el<HTMLInputElement>('pin-coordinate').value=point?.join(',')||'';el('coordinate-note').textContent=''}
   else if(point){if(street)street.focus(point);else{viewCenter=point;updateView()}}
@@ -318,7 +320,6 @@ async function startStreet(version:number){
 }
 function resetMotion(){autoDoor=null;request++;busy=false;auto=false;route=[];shownTrail=[];realTrack=null;destination=null;keyboardHint=false}
 function switchMode(next:Mode){
-  outings=false
   close();if(screen!=='setup'){screen='setup';nearby=null;arrived=null}
   cover=false;draft=null
   if(mode===next){parents();return}
@@ -347,7 +348,7 @@ function updateNear(){
 }
 function startGame(){
   if(screen!=='setup'||confirmed(pins())!==5||(!cover&&mode==='amap'&&!street&&!officialMap))return
-  cover=false;outings=false;resetMotion();active='home';arrived='home';nearby='home';position=[...entrance('home')];screen='world';zoom=1;mount();voice('world')
+  cover=false;resetMotion();active='home';arrived='home';nearby='home';position=[...entrance('home')];screen='world';zoom=1;mount();voice('world')
 }
 function buildTrack(points:Point[]) {
   const cumulative=[0];for(let index=1;index<points.length;index++)cumulative.push(cumulative[index-1]+meters(points[index-1],points[index]))
@@ -445,8 +446,6 @@ function travelTo(target:Place,part:number){
     fieldTripFrom??=roomId;roomId=target;roomPart=part;roomStart=446;station=-1;mount();voice(interiorCue());return
   }
   leaveRoom()
-  const group=outingIds.some(id=>id===target)
-  if(group!==outings){outings=group;mount()}
   arrivalRoom={place:target,part};void go(target)
 }
 function play(choice:RoomAction){
@@ -495,15 +494,19 @@ function pickToy(key:string) {
   if(result==='done'&&round.place==='school'&&save.sound)playSong(save.life.melody,450)
   else if(after!==before)voice(after)
 }
+function openTableGame(key:TownKey|HandKey){
+  if((key==='iceBuy'&&save.life.bag.sundae>=99)||(key==='lollipop'&&save.life.bag.lollipop>=99)){reward('inventoryFull','bag');return}
+  keys.clear();stopVoice()
+  stopActivity=openTownPlay(dialog,key,roomId,roomPart,{
+    life:save.life,save:persist,voice,sound:()=>save.sound,enableSound:()=>{save.sound=true;persist();syncSound()},
+    done:(cue,art)=>{close();if(key==='skate')room?.skate();else if(isHandsOn(key))room?.animate(key);if(key==='serve'||isHandsOn(key))void room?.refresh();reward(cue,art)},
+    travel:travelTo
+  })
+}
 function act(key:string) {
   if(screen!=='room'||station<0||!spotMatches(interiors[roomId][roomPart].choices[station],key))return
-  if(isTownGame(key)){
-    keys.clear();stopVoice()
-    stopActivity=openTownPlay(dialog,key,roomId,roomPart,{
-      life:save.life,save:persist,voice,sound:()=>save.sound,enableSound:()=>{save.sound=true;persist();syncSound()},
-      done:(cue,art)=>{close();if(key==='serve')void room?.refresh();reward(cue,art)},
-      travel:travelTo
-    })
+  if(isTownGame(key)||isHandsOn(key)){
+    openTableGame(key)
     return
   }
   if(key==='wardrobe'||key==='poetry'){
@@ -561,7 +564,7 @@ async function saveLayout(){
   }
   draft=null;cover=true;zoom=1;viewCenter=[500,305];chime();mount();voice('welcome')
 }
-function parents(){outings=false;active='home';cover=false;screen='setup';resetMotion();arrived=null;nearby=null;stopVoice();mount()}
+function parents(){active='home';cover=false;screen='setup';resetMotion();arrived=null;nearby=null;stopVoice();mount()}
 function mapOptions(){
   pop('地图选项','<div class="family-menu">'+button('demo','布置手绘街区','btn primary')+
     button('amap','使用高德地图','btn secondary')+button('map-settings','高德服务设置','text-btn')+'</div>')
@@ -643,7 +646,7 @@ function family(){
   pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'调整手绘地图','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-options','地图选项','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
 }
 function info(topic:string) {
-  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认五个地点后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>电脑上先把鼠标停在一张地点图片上，听听那里能玩什么，再点一下出发。进屋后可以点房间照片、画面里的物件或旁边的大图。孩子停下来时，小手会指一个可以点的地方。点耳朵可以重听当前玩法。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
+  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认布局后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>电脑上先把鼠标停在一张地点图片上，听听那里能玩什么，再点一下出发。进屋后可以点房间照片、画面里的物件或旁边的大图。孩子停下来时，小手会指一个可以点的地方。点耳朵可以重听当前玩法。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
   else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图。所选地图服务和高德会收到地点查询和路线坐标。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
   else if(topic==='bag'){
     voice('bag')
@@ -657,7 +660,8 @@ function info(topic:string) {
       }
       const snack=screen==='room'&&((roomId==='grand'&&id==='fruitBasket')||(roomId==='home'&&id==='sundae'))
       const title=snack?(id==='fruitBasket'?'分水果':'吃冰淇淋'):itemNames[id]
-      const inside=sticker(id,62)+'<b>'+title+'</b><span>× '+save.life.bag[id]+'</span>'
+      const picture=carriedArt(id,save.life,62)
+      const inside=picture+'<b>'+title+'</b><span>× '+save.life.bag[id]+'</span>'
       return snack?button('snack',inside,'collect-card snack-card',`data-item="${id}" aria-label="${title}"`):'<div class="collect-card">'+inside+'</div>'
     }).join('')+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p></div>')
   }else{
@@ -669,7 +673,7 @@ function info(topic:string) {
 function showCrafts(requested:number){
   const designs=[...save.life.crafts].reverse(),last=Math.max(0,Math.ceil(designs.length/4)-1)
   const page=Math.max(0,Math.min(Math.floor(requested),last))
-  const cards=designs.slice(page*4,page*4+4).map(c=>button('view-craft',craftPicture(c.game,c.picks)+'<b>'+pictureGames[c.game].label+'</b>','craft-card','data-id="'+c.id+'" data-page="'+page+'"')).join('')
+  const cards=designs.slice(page*4,page*4+4).map(c=>button('view-craft',craftPicture(c.game,c.picks,c.slots)+'<b>'+pictureGames[c.game].label+'</b>','craft-card','data-id="'+c.id+'" data-page="'+page+'"')).join('')
   const pages=last?'<div class="craft-pages">'+button('crafts','← 上一页','btn secondary','data-page="'+(page-1)+'"'+(page===0?' disabled':''))+button('crafts','下一页 →','btn secondary','data-page="'+(page+1)+'"'+(page===last?' disabled':''))+'</div>':''
   pop('兔兔的作品盒','<div class="craft-collection">'+cards+'</div>'+pages)
 }
@@ -681,7 +685,7 @@ document.addEventListener('click',event=>{
   else if(action==='crafts')showCrafts(Number(hit.dataset.page)||0)
   else if(action==='view-craft'){
     const craft=save.life.crafts.find(c=>c.id===hit.dataset.id)
-    if(craft)pop(pictureGames[craft.game].label,craftPicture(craft.game,craft.picks)+button('crafts','回作品盒','btn secondary','data-page="'+(Number(hit.dataset.page)||0)+'"'))
+    if(craft)pop(pictureGames[craft.game].label,craftPicture(craft.game,craft.picks,craft.slots)+button('crafts','回作品盒','btn secondary','data-page="'+(Number(hit.dataset.page)||0)+'"'))
   }
   else if(action==='view-drawing'){
     const drawing=save.life.drawings[Number(hit.dataset.index)]
@@ -713,17 +717,14 @@ document.addEventListener('click',event=>{
   else if(action==='retry-live')mount()
   else if(action==='hear'||action==='guide-hear'){guide.point();replay(true)}
   else if(action==='snack'&&screen==='room'&&dialog.open){
-    const item=hit.dataset.item||'',cue=shareSnack(save.life,roomId,item)
-    if(cue){persist();close();if(roomId==='grand')void room?.refresh();reward(cue,item)}
+    const item=hit.dataset.item
+    if(item==='sundae'&&roomId==='home'&&save.life.bag.sundae)openTableGame('eatIce')
+    if(item==='fruitBasket'&&roomId==='grand'&&save.life.bag.fruitBasket)openTableGame('shareFruit')
   }
   else if(action==='round-pick'&&round)pickToy(hit.dataset.toy||'')
   else if(action==='round-hear'&&round)say(cueFor(round),true)
   else if(action==='round-song'&&round?.place==='school'){stopVoice();playSong(save.life.melody)}
   else if(action==='round-restart'&&round)startRound(round.place)
-  else if(action==='place-group'&&mode==='demo'&&(screen==='world'||screen==='setup')){
-    outings=!outings;arrivalRoom=null;resetMotion();active=displayedPlaces()[0];nearby=null;arrived=null
-    if(screen==='world'){mount();updateNear()}else{paintNeighborhood();renderPanel()}
-  }
   else if(action==='rooms'&&screen==='room')pop('去哪个房间？',roomChoices(roomId,roomPart))
   else if(action==='switch-room'&&hit.dataset.part!==undefined){if(dialog.contains(hit))close();switchRoom(Number(hit.dataset.part))}
   else if(action==='restore-outfit'&&screen==='room'&&roomId==='home'&&roomPart===1){changeBack();mount()}

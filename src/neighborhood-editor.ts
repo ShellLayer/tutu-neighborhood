@@ -8,6 +8,7 @@ export class LayoutDraft {
   pins:Pins
   roads:RoadEdits
   tool:'place'|'road'='place'
+  placing=false
   corner=junctions[4]
   constructor(private basePins:Pins,private baseRoads:RoadEdits={}) {
     this.pins=structuredClone(basePins)
@@ -72,7 +73,9 @@ export function bindLayout(svg:SVGSVGElement,draft:LayoutDraft,selected:()=>Targ
     if(!ev.isPrimary || ev.button!==0 || drag)return
     const start=world(ev)
     if(!start)return
-    const target=targetAt(ev)
+    const hit=targetAt(ev),current=selected()
+    const target=draft.placing&&draft.tool==='place'&&hit?.id!==current.id?null:hit
+    draft.placing=false
     const selection=target??selected()
     const origin=target?draft.position(target):start
     if(!origin)return

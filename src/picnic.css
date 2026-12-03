@@ -1,0 +1,63 @@
+.picnic-item {display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;background:url("/items/picnic.webp") var(--item-x) var(--item-y)/400% 400% no-repeat}
+.bread-rack .picnic-item {width:clamp(45px,9vmin,77px);height:clamp(45px,9vmin,77px)}
+.bakery-bag>span>.picnic-item {position:static;width:64px;height:64px}
+.collect-card>.picnic-item {width:64px;height:64px}
+.carried-art {position:relative;display:inline-block;flex:none;width:var(--size);height:var(--size);max-width:100%;vertical-align:middle}
+.carried-art .picnic-item {width:100%;height:100%}
+.carried-art .carry-base,.carried-art .carry-top,.carried-art .carry-ribbon {position:absolute;display:block;line-height:1}
+.carry-base {inset:33% 12% 0}.carry-top {inset:0 12% 43%}.carry-top.mint {filter:sepia(.5) hue-rotate(65deg)}
+.carry-ribbon {left:52%;top:56%;font-size:calc(var(--size)*.28)}
+.cook-surface,.family-supper {display:flex;align-items:center;justify-content:space-evenly;position:relative;width:min(92%,520px);height:85%;border-radius:25px;background:linear-gradient(175deg,#efdfbaaf 0 65%,#c5a17c 67%,#a77c58);box-shadow:0 5px 16px #533f252b}
+.cook-vessel {border:0;background:transparent;width:80%;height:97%;position:relative;cursor:pointer}
+.cook-vessel:disabled,.family-seat:disabled {opacity:1}
+.cook-vessel b {position:absolute;inset:0;display:grid;place-items:center;font:clamp(75px,17vmin,150px)/1 "Segoe UI Emoji",sans-serif}
+.cook-vessel i {position:absolute;left:30%;top:33%;font-size:clamp(33px,7vmin,68px);line-height:1}
+.cook-vessel span:not(.picnic-item) {position:absolute;left:59%;top:19%;font-size:clamp(35px,8vmin,80px)}
+.cook-stir .cook-vessel span:not(.picnic-item) {animation:stir-pot 1.4s ease-in-out 3}
+@keyframes stir-pot {50%{transform:translate(-18%,13%) rotate(-22deg)}}
+.family-seat {height:86%;width:30%;display:grid;place-items:center;grid-template-rows:1fr 1fr;background:#fff4d7cd;border:2px solid #b59060;border-radius:30px}
+.family-seat b,.family-seat i {font:clamp(32px,8.5vmin,77px)/1.1 "Segoe UI Emoji",sans-serif}
+.family-seat i svg {width:1em;height:1em}
+.taste-cup {width:min(85%,310px);height:91%;position:relative}
+.taste-cup>.picnic-item {position:absolute;width:68%;height:68%;left:16%;bottom:0}
+.ice-bite {position:absolute;width:34%;height:36%;border:0;background:transparent}
+.ice-bite>.picnic-item {width:100%;height:100%}
+.ice-bite.bite-0 {left:15%;top:27%}.ice-bite.bite-1 {right:13%;top:28%}.ice-bite.bite-2 {left:34%;top:0}
+.ice-bite.mint {filter:sepia(.5) hue-rotate(65deg)}.ice-bite:disabled {visibility:hidden}
+.ice-fruit {position:absolute;left:48%;top:2%;pointer-events:none;font-size:clamp(24px,5vmin,49px)}
+.open-bento {position:relative;width:min(54vw,330px);max-height:100%;aspect-ratio:1.55;margin:auto}
+.open-bento>.picnic-item {width:82%;height:100%;position:absolute;left:3%;top:4%}
+.open-bento .in-box,.open-bento .by-box {display:block;position:absolute}
+.open-bento .in-box {width:28%;height:39%;top:39%}
+.open-bento .loaf {left:11%;rotate:-7deg}.open-bento .fruit {left:43%;rotate:7deg}
+.open-bento .by-box {width:32%;height:75%;right:0;bottom:7%;rotate:7deg}
+.in-box .picnic-item,.by-box .picnic-item,.plate-food>.picnic-item,.plated .picnic-item {width:100%;height:100%}
+.picnic-spots,.packed-boxes,.picnic-memory {display:flex;width:94%;height:85%;align-items:center;justify-content:space-evenly;gap:10px}
+.picnic-spots button,.choose-bento {border:2px solid #fff3cd;background:#fff7dfd9;border-radius:36% 42% 25% 28%;position:relative}
+.picnic-spots button {width:min(29%,170px);height:52%;max-height:150px}
+.picnic-spots b {position:absolute;left:7%;top:0;font-size:clamp(24px,5vmin,42px)}
+.picnic-spots .picnic-item {width:85%;height:88%}
+.choose-bento {flex:1;max-width:320px;max-height:92%;padding:0}
+.choose-bento .open-bento {width:100%}
+.picnic-cloth {display:flex;align-items:center;justify-content:space-evenly;position:relative;width:min(90%,560px);height:83%;max-height:325px;border:5px solid #fff0d2;border-radius:16% 12% 9% 11%;box-shadow:0 7px 12px #44362d60;background-color:#fff4ca;background-image:repeating-linear-gradient(0deg,transparent 0 17px,#c86d6269 17px 33px),repeating-linear-gradient(90deg,transparent 0 17px,#c86d6269 17px 33px)}
+.picnic-cloth.in-shade {background-color:#e9eac5;box-shadow:inset 35px 16px 45px #58725355,0 7px 12px #44362d60}
+.guest-choice>svg {height:75%;width:auto}
+.guest-plate {display:grid;place-items:center;grid-template-rows:32% minmax(0,1fr);width:45%;height:94%;padding:1%;border:0;border-radius:22px;background:#fff9e83d;position:relative}
+.guest-plate:enabled:hover,.guest-plate:focus-visible,.picnic-spots button:hover,.choose-bento:hover {outline:4px solid #e59b40}
+.guest-plate:disabled {opacity:1;cursor:default}
+.guest-face {height:100%;display:grid;place-items:center;font-size:clamp(24px,7vmin,56px);line-height:1}
+.guest-face svg {width:100%;height:100%;max-width:70px}
+.plate-food {display:block;position:relative;width:99%;height:100%}
+.plate-food>.picnic-item {position:absolute;inset:0}
+.plated {position:absolute;display:block;animation:put-food .35s ease-out}
+.plated.bread {width:42%;height:48%;left:12%;top:31%}
+.plated.fruit {width:33%;height:42%;right:20%;top:33%}
+.plated.drink {width:34%;height:58%;right:-3%;top:0}
+.plated.empty {opacity:.35}
+.happy-heart {position:absolute;top:6%;right:10%;font-size:34px;color:#b54f50}
+.picnic-memory {font-size:clamp(40px,9vmin,74px);height:62%;border-radius:36px;background:#fff6d9dc}
+.picnic-memory>.picnic-item {width:25%;height:96%}
+.town-card.in-hand {border-color:#ba7626;background:#ffedba;box-shadow:inset 0 0 0 2px #e4a549}
+@keyframes put-food {from{transform:translateY(-15px) scale(1.18)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.plated {animation:none}}
+@media(prefers-reduced-motion:reduce){.cook-stir .cook-vessel span:not(.picnic-item) {animation:none}}

@@ -26,13 +26,12 @@ async function open(t,viewport={width:390,height:844}){
   t.after(()=>ctx.close())
   const p=await ctx.newPage();p.setDefaultTimeout(20000)
   await p.goto(site,{waitUntil:'domcontentloaded'})
-  await button(p,'确认五个地点').tap();await button(p,'出发').tap()
+  await button(p,'用这张地图').tap();await button(p,'出发').tap()
   return p
 }
 async function visit(p,id){
   if(await action(p,'return').count())await action(p,'return').tap()
   const door=p.locator('[data-action=go][data-place="'+id+'"]')
-  if(!await door.count())await action(p,'place-group').tap()
   await door.tap();await room(p,id,0)
 }
 async function select(p,id,part){
@@ -55,7 +54,7 @@ function slot(p){
 }
 async function done(p){await town(p,'done');await p.locator('dialog[open]').waitFor({state:'hidden'})}
 async function putOnTable(p,house,ingredient){
-  await game(p,'cook');await town(p,ingredient);await town(p,'prep');await town(p,'pot');await town(p,'next')
+  await game(p,'cook');await town(p,ingredient);await town(p,'prep');await town(p,'pot');await town(p,'stir');await town(p,'next')
   await room(p,house,house==='home'?4:1)
   const cooked=(await slot(p)).save.life
   assert.equal(cooked.kitchens[house][ingredient],1)
@@ -73,7 +72,7 @@ test('market and school vegetables reach the right kitchen and dinner table; unf
   assert.equal((await slot(p)).save.life.bag.tomato,1)
   await putOnTable(p,'home','tomato')
   await visit(p,'school');await select(p,'school',3);await game(p,'growGreens')
-  for(const tile of [0,1,2])await town(p,tile)
+  for(const tile of [0,1,2]){await town(p,tile);await town(p,'apply')}
   await done(p)
   await visit(p,'grand');await putOnTable(p,'grand','greens')
   const {life}=(await slot(p)).save
@@ -89,17 +88,26 @@ test('a bakery purchase can be served for breakfast, shared with grandpa or pack
     await game(p,'bun');await studio(p,bread);await studio(p,'pack')
   }
   await visit(p,'home');await select(p,'home',4);await game(p,'breakfast')
-  await town(p,'toast');await town(p,'with1');await done(p)
+  await town(p,'toast');await town(p,'with1');await town(p,'serve');await done(p)
   await visit(p,'grand');await select(p,'grand',2);await game(p,'shareBread')
-  await town(p,'braid');await town(p,'with1');await done(p)
+  await town(p,'braid');await town(p,'with1');await town(p,'serve');await done(p)
   await visit(p,'home');await select(p,'home',3);await game(p,'packLunch')
-  await town(p,'roll');await town(p,'with0');await town(p,'next');await room(p,'plaza',0)
+  await town(p,'roll');await town(p,'with0');await town(p,'grapes');await town(p,'lid');await town(p,'next');await room(p,'plaza',0)
   const {life}=(await slot(p)).save
   assert.deepEqual([life.bag.bun,life.breads.length,life.bag.lunchbox],[0,0,1])
-  assert.deepEqual(life.lunches,[{bread:'roll',drink:'water'}])
-  await game(p,'parkLunch');await town(p,'mat');await town(p,'box')
+  assert.deepEqual(life.lunches,[{bread:'roll',drink:'water',fruit:'grapes'}])
+  await game(p,'parkLunch');await town(p,'shade');await town(p,'mom');await town(p,'box0')
+  await town(p,'fruit');await town(p,'plate1')
+  assert.equal(await p.locator('[data-town=plate1] [data-item-art=grapes]').count(),1)
+  await button(p,'收起来').tap()
+  assert.equal((await slot(p)).save.life.bag.lunchbox,1)
+  await game(p,'parkLunch');await town(p,'sun');await town(p,'bear');await town(p,'box0')
+  for(const part of ['drink','fruit','bread']){
+    await town(p,part);await town(p,'plate1');await town(p,'plate0')
+  }
+  for(const item of ['glassWater','grapes','roll'])assert.equal(await p.locator('.guest-plate [data-item-art='+item+']').count(),2)
+  for(const who of ['plate0','plate1','plate1','plate0'])await town(p,who)
   await button(p,'好了').waitFor()
-  assert.match(await p.locator('.town-object').innerText(),/🥯[\s\S]*💧/)
   await done(p)
   await p.reload();await button(p,'出发').tap()
   assert.equal((await slot(p)).save.life.bag.lunchbox,0)
@@ -129,7 +137,8 @@ test('all 31 rooms have backgrounds and two or more playable choices; park artwo
     }
   }
   await visit(p,'ersha');await select(p,'ersha',1);await game(p,'stampPrint')
-  for(const tile of [2,0,1])await town(p,tile)
+  for(const [tile,slot] of [[2,4],[0,0],[1,3]]){await town(p,tile);await town(p,'slot'+slot)}
+  await town(p,'keep')
   await done(p);await p.reload();await button(p,'出发').tap()
   await action(p,'diary').tap();await action(p,'crafts').tap();await action(p,'view-craft').tap()
   assert.match(await p.locator('dialog .crafted').getAttribute('aria-label'),/花朵纹、齿轮纹、叶脉纹/)
@@ -161,15 +170,66 @@ test('a previous IndexedDB slot keeps its family map, artwork, bread and generat
   assert.ok(migrated.save.maps.demo.plaza.point)
   assert.deepEqual(migrated.save.life.drawings,[oldArt]);assert.deepEqual(migrated.save.life.album,[{kind:'drawing',art:oldArt}])
   await visit(p,'home');await select(p,'home',4);await game(p,'breakfast')
-  await town(p,'roll');await town(p,'with0');await done(p)
+  await town(p,'roll');await town(p,'with0');await town(p,'serve');await done(p)
   assert.equal((await slot(p)).save.life.bag.bun,0)
+})
+
+test('fish move to selected food, wrapped sweets keep their appearance, and a park craft keeps its chosen positions',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await visit(p,'market');await game(p,'fish')
+  const before=await p.locator('.swimmer').first().getAttribute('style')
+  await town(p,'feed2')
+  assert.notEqual(await p.locator('.swimmer').first().getAttribute('style'),before)
+  await town(p,'feed0');await town(p,'keep');await done(p)
+  await select(p,'market',1);await game(p,'lollipop')
+  await town(p,'base2');await town(p,'top1');await town(p,'wrap');await done(p)
+  await action(p,'bag').tap()
+  assert.ok(await p.locator('.collect-card [data-item-art=greenPop]').isVisible())
+  await action(p,'close').tap()
+  await visit(p,'kidspark');await game(p,'sandCastle')
+  for(const [piece,position] of [[0,5],[1,0],[2,1]]){await town(p,piece);await town(p,'slot'+position)}
+  await town(p,'undo');await town(p,2);await town(p,'slot3');await town(p,'keep');await done(p)
+  const {life}=(await slot(p)).save
+  assert.deepEqual(life.crafts.at(-1).slots,[5,0,3])
+  assert.deepEqual(life.candies,[{flavor:'greenPop',ribbon:1}])
+  await p.reload();await button(p,'出发').tap();await action(p,'diary').tap();await action(p,'crafts').tap()
+  assert.equal(await p.locator('.craft-card .crafted [data-item-art=sandGate]').count(),1)
+})
+
+test('existing Pages saves can picnic with an older lunch and a second undetailed box',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const request=indexedDB.open('tutu-neighborhood.progress')
+    request.onsuccess=()=>{
+      const db=request.result,tx=db.transaction('game','readwrite'),store=tx.objectStore('game'),read=store.get('slot')
+      read.onsuccess=()=>{
+        const save=read.result,life=save.save.life
+        delete life.iceCreams;delete life.candies
+        life.bag.lunchbox=2;life.lunches=[{bread:'braid',drink:'milk'}];store.put(save,'slot')
+      }
+      tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)
+    }
+  }))
+  await p.reload();await button(p,'出发').tap();await visit(p,'bisha');await game(p,'parkLunch')
+  await town(p,'shade');await town(p,'grandma')
+  assert.equal(await p.locator('.choose-bento').count(),2)
+  await town(p,'box0')
+  assert.equal(await p.locator('[data-town=fruit]').count(),0)
+  for(const part of ['bread','drink']){await town(p,part);await town(p,'plate0');await town(p,'plate1')}
+  assert.equal(await p.locator('.plate-food [data-item-art=braid]').count(),2)
+  assert.equal(await p.locator('.plate-food [data-item-art=glassMilk]').count(),2)
+  for(const target of ['plate1','plate0','plate0','plate1'])await town(p,target)
+  await done(p)
+  const {life}=(await slot(p)).save
+  assert.deepEqual(life.lunches,[]);assert.equal(life.bag.lunchbox,1)
+  assert.deepEqual(life.iceCreams,[]);assert.deepEqual(life.candies,[])
 })
 
 test('a moved park is reachable from the updated map; a child can follow the visible notes with sound off',async t=>{
   const p=await open(t,{width:844,height:390})
   await button(p,'关闭声音').tap()
   await action(p,'family').tap();await action(p,'edit-pins').tap()
-  await action(p,'place-group').tap();await button(p,'设置绿城广场').tap()
+  await button(p,'设置绿城广场').tap()
   const svg=p.locator('#atlas-svg')
   await svg.scrollIntoViewIfNeeded()
   const point=await svg.evaluate(n=>{const pos=new DOMPoint(548,315).matrixTransform(n.getScreenCTM());return {x:pos.x,y:pos.y}})
@@ -214,7 +274,7 @@ test('a child can pick an outing, a room and a kitchen activity on a small phone
       assert.deepEqual(missing,[],JSON.stringify(viewport))
     }
   }
-  await action(p,'place-group').tap()
+  assert.equal(await p.locator('#map-pins [data-pin]').count(),11)
   await visibleControls('.story-nav button,.toy-dock button,.pocket-tools button')
   await visit(p,'home');await button(p,'选房间').tap()
   await visibleControls('dialog[open] button')

@@ -37,12 +37,17 @@ export type Dish = keyof typeof dishNames
 export type Kitchen = 'home'|'grand'
 const emptyKitchen=():Record<Dish,number>=>({tomato:0,greens:0,plain:0})
 export type Bread = keyof typeof breadNames
-export type Lunch = {bread:Bread; drink:'water'|'milk'}
+export const fruitNames={berry:'草莓',orange:'橘子',grapes:'葡萄'} as const
+export type PicnicFruit=keyof typeof fruitNames
+export type Lunch = {bread:Bread; drink:'water'|'milk';fruit?:PicnicFruit}
+export type Scoop='pinkScoop'|'vanillaScoop'|'chocoScoop'|'mintScoop'
+export type IceCream={base:'cup'|'cone';scoops:Scoop[];fruit?:'berry'|'cherry'}
+export type Candy={flavor:'pinkPop'|'orangePop'|'greenPop';ribbon:number}
 export const photoLimit = 6
 export type Gift = {kind:'drawing'; art:Drawing|null} | {kind:'photo'; art:string}
 export type Paper = {id:string; marks:Drawing}
 export type Memories = {
-  crafts:Craft[]; lunches:Lunch[]
+  crafts:Craft[]; lunches:Lunch[]; iceCreams:IceCream[]; candies:Candy[]
   kitchens:Record<Kitchen,Record<Dish,number>>
   bag:Record<Item,number>; diary:Entry[]; fridge:boolean; meal:string; tower:string[]; board:string[]|null
   drawings:Drawing[]; pinned:Drawing|null; album:Gift[]; papers:Paper[]; melody:string[]; fruitPlate:boolean
@@ -59,7 +64,7 @@ export function fresh(): Save {
     version:1, last:'demo', maps:{demo:newPins('demo'),amap:newPins('amap')}, sound:true,
     life:{
       bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0,lunchbox:0},
-      kitchens:{home:emptyKitchen(),grand:emptyKitchen()},crafts:[],lunches:[],
+      kitchens:{home:emptyKitchen(),grand:emptyKitchen()},crafts:[],lunches:[],iceCreams:[],candies:[],
       diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, album:[], papers:[], melody:[], fruitPlate:false,
       held:null, breads:[], photos:[], fridgePhoto:null, skateStar:false
     }
@@ -88,11 +93,17 @@ export function restore(raw: string | null): Save {
       const count = saved.life?.bag?.[item]
       if (Number.isInteger(count) && count > 0) clean.life.bag[item] = Math.min(99, count)
     }
+    if(Array.isArray(saved.life?.iceCreams))clean.life.iceCreams=saved.life.iceCreams.filter((v:IceCream)=>v&&['cup','cone'].includes(v.base)&&
+      Array.isArray(v.scoops)&&v.scoops.length>=1&&v.scoops.length<=2&&v.scoops.every(s=>['pinkScoop','vanillaScoop','chocoScoop','mintScoop'].includes(s))&&
+      (!v.fruit||['berry','cherry'].includes(v.fruit))).slice(0,clean.life.bag.sundae)
+    if(Array.isArray(saved.life?.candies))clean.life.candies=saved.life.candies.filter((v:Candy)=>v&&['pinkPop','orangePop','greenPop'].includes(v.flavor)&&
+      Number.isInteger(v.ribbon)&&v.ribbon>=0&&v.ribbon<3).slice(0,clean.life.bag.lollipop)
     clean.life.fruitPlate = saved.life?.fruitPlate === true
     const held:unknown=saved.life?.held
     if ((held==='bear'||held==='basket') && clean.life.bag[held]) clean.life.held=held
     if (Array.isArray(saved.life?.breads)) clean.life.breads=saved.life.breads.filter((v:unknown)=>typeof v==='string' && Object.hasOwn(breadNames,v)).slice(0,clean.life.bag.bun)
-    if(Array.isArray(saved.life?.lunches))clean.life.lunches=saved.life.lunches.filter((l:Lunch)=>l&&Object.hasOwn(breadNames,l.bread)&&(l.drink==='water'||l.drink==='milk')).slice(0,clean.life.bag.lunchbox)
+    if(Array.isArray(saved.life?.lunches))clean.life.lunches=saved.life.lunches.filter((l:Lunch)=>l&&Object.hasOwn(breadNames,l.bread)&&(l.drink==='water'||l.drink==='milk')).slice(0,clean.life.bag.lunchbox).map((l:Lunch)=>
+      l.fruit&&Object.hasOwn(fruitNames,l.fruit)?{bread:l.bread,drink:l.drink,fruit:l.fruit}:{bread:l.bread,drink:l.drink})
     if (Array.isArray(saved.life?.photos)) clean.life.photos=saved.life.photos.filter(isPortrait).slice(0,photoLimit)
     if (isPortrait(saved.life?.fridgePhoto)) clean.life.fridgePhoto=saved.life.fridgePhoto
     clean.life.fridge = saved.life?.fridge === true
@@ -181,7 +192,9 @@ export function finishRound(life:Memories,round:Round) {
     case 'grand':
       life.meal=toyNames[picks[0]]+'饺子'; title='和爷爷奶奶包了'+life.meal; break
     case 'mall':
-      life.bag.sundae=Math.min(99,life.bag.sundae+1); title='做好了'+toyNames[picks[2]]+'双球冰淇淋'; break
+      life.bag.sundae++
+      life.iceCreams.push({base:'cone',scoops:picks.slice(0,2).map(s=>s==='berryScoop'?'pinkScoop':s==='mintScoop'?'mintScoop':'vanillaScoop'),fruit:picks[2]==='cherry'?'cherry':'berry'})
+      title='做好了'+toyNames[picks[2]]+'双球冰淇淋'; break
     case 'market':
       life.bag.fruitBasket=Math.min(99,life.bag.fruitBasket+1); title='挑了一篮'+picks.map(key=>toyNames[key]).join('、'); break
   }
@@ -191,6 +204,7 @@ export function finishRound(life:Memories,round:Round) {
 export function shareSnack(life:Memories,place:Place,item:string) {
   if(place==='home' && item==='sundae' && life.bag.sundae>0){
     life.bag.sundae--
+    life.iceCreams.shift()
     note(life,place,'坐在家里吃了冰淇淋','sundae')
     return 'eatIce' as const
   }

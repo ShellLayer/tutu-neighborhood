@@ -58,7 +58,7 @@ function merge(before, after, current, path) {
     return after.map((piece, i) => piece === (before?.[i] ?? '') ? current[i] : piece)
   }
   if (Array.isArray(after)) {
-    if (['life.album','life.diary','life.breads','life.lunches','life.drawings','life.photos','life.crafts'].includes(path)) {
+    if (['life.album','life.diary','life.breads','life.lunches','life.iceCreams','life.candies','life.drawings','life.photos','life.crafts'].includes(path)) {
       return mergeList(before, after, current, path)
     }
     return after

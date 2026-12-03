@@ -47,3 +47,19 @@ test('two cooks cannot spend the last vegetable twice or serve the same pot twic
   art.life.crafts.push({id:'a',game:'stampPrint',picks:[2,1,0]})
   assert.deepEqual(mergeProgress(home,served,art).life,{...served.life,crafts:art.life.crafts})
 })
+
+test('parallel picnic boxes and dessert choices stay paired with inventory and can only be eaten once',()=>{
+  const life={bag:{lunchbox:0,sundae:0,lollipop:0},lunches:[],iceCreams:[],candies:[]}
+  const plain={life},a=structuredClone(plain),b=structuredClone(plain)
+  for(const edit of [a,b])edit.life.bag={lunchbox:1,sundae:1,lollipop:1}
+  a.life.lunches.push({bread:'roll',drink:'water',fruit:'orange'})
+  b.life.lunches.push({bread:'braid',drink:'milk',fruit:'berry'})
+  a.life.iceCreams.push({base:'cup',scoops:['chocoScoop']});b.life.iceCreams.push({base:'cone',scoops:['pinkScoop']})
+  a.life.candies.push({flavor:'orangePop',ribbon:0});b.life.candies.push({flavor:'greenPop',ribbon:2})
+  const merged=mergeProgress(plain,b,a)
+  assert.deepEqual(merged.life.bag,{lunchbox:2,sundae:2,lollipop:2})
+  for(const list of ['lunches','iceCreams','candies'])assert.deepEqual(merged.life[list],[...a.life[list],...b.life[list]])
+  const ate=structuredClone(merged);ate.life.bag.lunchbox--;ate.life.lunches.splice(1,1)
+  assert.throws(()=>mergeProgress(merged,ate,ate))
+  assert.deepEqual(ate.life.lunches,a.life.lunches)
+})

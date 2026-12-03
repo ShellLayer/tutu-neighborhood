@@ -1,14 +1,15 @@
 import { avatarIcon, icon } from './art'
 import { roomImage } from './indoors'
 import { breadNames, doActivity, itemNames, note, type Bread, type Memories } from './state'
-import { sticker, stickerAt } from './stickers'
+import { sticker } from './stickers'
 import { control, type Table } from './studio-controls'
 import { actorImage } from './travel-outfit'
+import { carriedArt, itemArt, spriteAt } from './picnic-art'
 
 const action=(key:string,label:string,art:string,disabled=false)=>control(key,label,art+'<span>'+label+'</span>','class="life-go"'+(disabled?' disabled':''))
 const label=(key:string,name:string,art:string,selected:boolean)=>control(key,name,art+'<span>'+name+'</span>','aria-pressed="'+selected+'"')
 const portrait=(source:string,box:string,width:number,height:number)=>'<svg viewBox="'+box+'" aria-hidden="true"><image href="'+source+'" width="'+width+'" height="'+height+'"/></svg>'
-const pieces=(kind:string,count:number)=>Array.from({length:count},(_,i)=>stickerAt(kind,76+i*20,9-i%2*5,44,i*13-8)).join('')
+const pieces=(kind:'tomato'|'greens',count:number)=>Array.from({length:count},(_,i)=>spriteAt(kind,76+i*20,6-i%2*5,44)).join('')
 
 export function weighVegetables(t:Table,kind:'tomato'|'greens') {
   const name=itemNames[kind],roomLeft=99-t.life.bag[kind],max=Math.min(3,roomLeft)
@@ -47,7 +48,7 @@ export function weighVegetables(t:Table,kind:'tomato'|'greens') {
 export function bakery(t:Table) {
   const breads=Object.keys(breadNames) as Bread[]
   let chosen:Bread|null=null, packed=false
-  t.body.innerHTML=`<div class="bread-counter"><div class="bread-rack life-choices">${breads.map(key=>label(key,breadNames[key],sticker(key,72),false)).join('')}</div>
+  t.body.innerHTML=`<div class="bread-counter"><div class="bread-rack life-choices">${breads.map(key=>label(key,breadNames[key],itemArt(key),false)).join('')}</div>
     <div class="bakery-bag" aria-hidden="true"><span></span></div></div>
     <div class="life-footer">${action('pack','装进纸袋',sticker('bag',35),true)}</div><p class="studio-notice" role="status"></p>`
   const pack=t.body.querySelector<HTMLButtonElement>('[data-studio="pack"]')!
@@ -58,7 +59,7 @@ export function bakery(t:Table) {
     if(Object.hasOwn(breadNames,key)){
       chosen=key as Bread
       t.body.querySelectorAll('.bread-rack button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
-      t.body.querySelector('.bakery-bag span')!.innerHTML=sticker(chosen,64)
+      t.body.querySelector('.bakery-bag span')!.innerHTML=itemArt(chosen)
       pack.disabled=t.life.bag.bun>=99
     }else if(key==='pack'&&chosen&&t.life.bag.bun<99){
       packed=true;t.life.bag.bun++;t.life.breads.push(chosen)
@@ -77,20 +78,24 @@ function picnicMenu(life:Memories) {
 }
 export function picnic(t:Table) {
   let snack='', served=false
-  const menu=picnicMenu(t.life)
+  let menu=picnicMenu(t.life)
   const buddies:Record<string,string>={bear:'小熊'}
   if(t.life.bag.bunnyPlush)buddies.bunnyPlush=itemNames.bunnyPlush
   if(t.life.bag.pandaPlush)buddies.pandaPlush=itemNames.pandaPlush
   let buddy='bear'
   function render() {
     const guest=(key:string,name:string,art:string)=>control(key,'分给'+name,art+'<i class="snack-plate"></i><span>'+name+'</span>','class="picnic-guest"'+(!snack?' disabled':''))
-    const guests=Object.keys(buddies).length>1?'<div class="life-choices picnic-friends">'+Object.entries(buddies).map(([id,name])=>label('friend-'+id,'邀请'+name,sticker(id,30),id===buddy)).join('')+'</div>':''
-    t.body.innerHTML=`${guests}<div class="picnic-mat">${guest('tutu','兔兔',avatarIcon(104))}${guest('buddy',buddies[buddy],sticker(buddy,89))}</div>
-      <div class="life-choices picnic-menu">${Object.entries(menu).map(([key,name])=>label(key,name,sticker(key,40),key===snack)).join('')}</div>`
+    const guests=Object.keys(buddies).length>1?'<div class="life-choices picnic-friends">'+Object.entries(buddies).map(([id,name])=>label('friend-'+id,'邀请'+name,carriedArt(id,t.life,30),id===buddy)).join('')+'</div>':''
+    t.body.innerHTML=`${guests}<div class="picnic-mat">${guest('tutu','兔兔',avatarIcon(104))}${guest('buddy',buddies[buddy],carriedArt(buddy,t.life,89))}</div>
+      <div class="life-choices picnic-menu">${Object.entries(menu).map(([key,name])=>label(key,name,carriedArt(key,t.life,40),key===snack)).join('')}</div>`
   }
   render();t.voice('picnic')
   t.clicks((key,button)=>{
-    if(served){if(key==='done')t.done('picnicDone','picnic');return}
+    if(served){
+      if(key==='done')t.done('picnicDone','picnic')
+      if(key==='again'){served=false;snack='';menu=picnicMenu(t.life);render();t.voice('picnic')}
+      return
+    }
     if(key.startsWith('friend-')&&Object.hasOwn(buddies,key.slice(7))){
       buddy=key.slice(7);render();t.body.querySelector<HTMLButtonElement>('[data-studio="friend-'+buddy+'"]')?.focus({preventScroll:true});return
     }
@@ -99,6 +104,7 @@ export function picnic(t:Table) {
       t.body.querySelectorAll<HTMLButtonElement>('.picnic-guest').forEach(b=>b.disabled=false);t.voice('giveSnack');return
     }
     if(!snack||!(key==='tutu'||key==='buddy'))return
+    const portion=carriedArt(snack,t.life,42)
     if(Object.hasOwn(breadNames,snack)){
       if(!t.life.bag.bun)return
       const at=t.life.breads.indexOf(snack as Bread)
@@ -107,14 +113,16 @@ export function picnic(t:Table) {
     }else if(snack==='sundae'||snack==='lollipop'){
       if(!t.life.bag[snack])return
       t.life.bag[snack]--
+      if(snack==='sundae')t.life.iceCreams.shift()
+      else t.life.candies.shift()
     }
     served=true
-    button.querySelector('.snack-plate')!.innerHTML=sticker(snack,42)
+    button.querySelector('.snack-plate')!.innerHTML=portion
     button.classList.add('got-snack')
     t.body.querySelectorAll<HTMLButtonElement>('.picnic-guest').forEach(b=>{b.disabled=true})
     t.body.querySelector('.picnic-friends')?.remove()
     note(t.life,'home','给'+(key==='buddy'?buddies[buddy]:'兔兔')+'分了'+menu[snack],snack)
-    t.body.querySelector('.picnic-menu')!.innerHTML=action('done','吃好啦',icon('check',28))
+    t.body.querySelector('.picnic-menu')!.innerHTML=action('again','再分一份',icon('replay',28))+action('done','吃好啦',icon('check',28))
     t.save();t.voice('picnicDone')
   })
 }

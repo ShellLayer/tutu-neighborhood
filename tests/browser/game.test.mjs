@@ -65,7 +65,7 @@ test('WebKit opens and confirms the bedroom wardrobe when both Pages games share
     const p=await ctx.newPage()
     p.setDefaultTimeout(15000)
     await p.goto(root)
-    await tap(p,'确认五个地点');await start(p);await enter(p,'home');await setRoom(p,'home',1)
+    await tap(p,'用这张地图');await start(p);await enter(p,'home');await setRoom(p,'home',1)
     await tap(p,'家庭衣柜');await tap(p,'穿这套')
     await p.locator('dialog.visiting-game').waitFor({state:'detached'})
     await room(p,'home',1)
@@ -141,10 +141,12 @@ test('a full bag does not award an ice cream; a purchased ice cream has the corr
   const p=await page(await game(t,{}, {bag:{sundae:99}}));await start(p);await enter(p,'mall');await setRoom(p,'mall',1)
   await tap(p,'买冰淇淋');await p.locator('#reward').getByText('书包装满啦',{exact:true}).waitFor()
   assert.equal((await life(p)).diary.length,0)
-  await tap(p,'上街');await enter(p,'home');await tap(p,'书包');await tap(p,'吃冰淇淋')
+  await tap(p,'上街');await enter(p,'home');await tap(p,'书包');await tap(p,'吃冰淇淋');for(const key of ['bite0','bite1','bite2','done'])await p.locator('[data-town='+key+']').tap()
   await tap(p,'上街');await enter(p,'mall');await setRoom(p,'mall',1);await tap(p,'买冰淇淋')
+  for(const key of ['base0','top1','wrap','done'])await p.locator('[data-town='+key+']').tap()
   await p.locator('#reward').getByText('冰淇淋买好啦',{exact:true}).waitFor()
-  await tap(p,'上街');await enter(p,'home');await tap(p,'书包');await tap(p,'吃冰淇淋')
+  assert.deepEqual((await life(p)).iceCreams,[{base:'cone',scoops:['chocoScoop']}])
+  await tap(p,'上街');await enter(p,'home');await tap(p,'书包');await tap(p,'吃冰淇淋');for(const key of ['bite0','bite1','bite2','done'])await p.locator('[data-town='+key+']').tap()
   await tap(p,'贴纸');await p.locator('[aria-label="坐在家里吃了冰淇淋"]').first().waitFor()
 })
 
@@ -203,7 +205,7 @@ test('touch editing moves buildings and streets, routes to the new doors and sha
   const mapRequests=[]
   ctx.on('request',r=>{if(/amap\.com|map-config|_AMapService/.test(r.url()))mapRequests.push(r.url())})
   const p=await page(ctx)
-  await button(p,'确认五个地点').waitFor()
+  await button(p,'用这张地图').waitFor()
   await dragTouch(p,[195,164],[344,274])
   const home=await atPin(p,'home');closePoint(home,[344,290])
   await tap(p,'设置幼儿园')
@@ -217,7 +219,7 @@ test('touch editing moves buildings and streets, routes to the new doors and sha
     const m=node.transform.baseVal.getItem(0).matrix;return [m.e,m.f]
   })
   const junction=await readCorner();closePoint(junction,[517,325])
-  await tap(p,'确认五个地点');await button(p,'出发').waitFor()
+  await tap(p,'用这张地图');await button(p,'出发').waitFor()
   await p.reload();await start(p)
   assert.equal(await p.locator('#junction-handles [data-corner]').count(),0)
   assert.deepEqual(await atPin(p,'home'),home);assert.deepEqual(await atPin(p,'school'),school)
@@ -263,12 +265,12 @@ test('phone street signs, destination cards and room controls stay legible after
   const ctx=await game(t,{viewport:{width:390,height:844}}, {},false)
   const p=await page(ctx)
   const legibleSigns=()=>p.locator('.landmark-sign text').evaluateAll(labels=>
-    labels.length===5 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
+    labels.length===11 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
   for(const width of [360,390]){
     await p.setViewportSize({width,height:844});await p.waitForFunction(()=>window.innerWidth===document.body.scrollWidth)
     assert.ok(await legibleSigns())
   }
-  await tap(p,'确认五个地点');await start(p)
+  await tap(p,'用这张地图');await start(p)
   const size=async(sel)=>p.locator(sel).first().evaluate(node=>({w:node.getBoundingClientRect().width,font:parseFloat(getComputedStyle(node).fontSize)}))
   assert.ok((await size('[data-action=go] b')).font>=17)
   assert.ok((await size('[data-action=go] svg')).w>=48)

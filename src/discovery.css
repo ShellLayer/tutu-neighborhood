@@ -4,6 +4,8 @@
 .scene-thumbnail.room-picture {border-radius:7px}
 .scene-thumbnail>img {display:block;position:relative}
 .scene-thumbnail>svg.toy-art {position:absolute;inset:0;margin:auto;width:min(70%,72px);height:76%}
+.setup-page .places-list:has(.place-row:nth-child(6)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.setup-page .places-list:has(.place-row:nth-child(6)) .place-row {padding:4px;gap:6px}
 .town-tools {display:flex;gap:6px}
 .group-slot:empty {display:none}
 .workshop .studio-ear {margin-left:auto;background:#fffaf0;border:1px solid #d2c6a9;border-radius:12px;min-width:44px;min-height:44px;font-size:24px}
@@ -50,4 +52,29 @@
   .town-dialog#dialog {width:min(780px,76vw)}
   .town-work {height:min(72vh,610px)}
   .town-card i {font-size:clamp(45px,5vw,67px)}
+  .on-street .toy-row.all-places {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.7vw,10px)}
+  .all-places .postcard-picture {height:clamp(40px,7.8vh,85px)}
+  .all-places .postcard-name {min-height:30px;justify-content:center;line-height:1.1}
+  .all-places .postcard-name>svg {display:none}
+  .all-places .postcard-toys {bottom:28px;right:2px}
+  .all-places .postcard-toys svg {width:clamp(25px,2.45vw,40px);height:clamp(25px,2.45vw,40px)}
+}
+@media(max-width:999px) and (orientation:portrait){
+  .on-street:has(.all-places) {position:relative}
+  .kid-page.on-street:has(.all-places)>.pocket-tools {position:absolute;right:65px;top:65px;margin:0;z-index:2;gap:3px}
+  .on-street:has(.all-places)>.pocket-tools .kid-tool {min-width:44px;padding:4px}
+  .on-street:has(.all-places)>.pocket-tools .kid-tool>span {display:none}
+  .on-street .toy-dock:has(.all-places) {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .on-street .toy-row.all-places {display:contents}
+  .on-street .all-places .toy-button {min-height:64px;padding:2px;line-height:1}
+  .on-street .all-places .toy-button b {font-size:17px;white-space:normal}
+}
+@media(orientation:landscape) and (max-height:599px){
+  .on-street .toy-dock:has(.all-places) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px}
+  .on-street .toy-row.all-places {display:contents}
+  .on-street .all-places .toy-button {min-width:0;min-height:38px;padding:1px;gap:0;line-height:1}
+  .on-street .all-places .toy-button>svg {width:clamp(24px,7vh,42px);height:clamp(24px,7vh,42px)}
+  .on-street .all-places .toy-button b {font-size:clamp(12px,3.6vh,17px)}
+  .on-street .toy-dock:has(.all-places) .travel-button {min-height:35px;padding:2px}
+  .on-street:has(.all-places) .story-heading {min-height:39px;padding-block:0}
 }
