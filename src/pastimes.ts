@@ -1,4 +1,4 @@
-import type { Place, Point } from './state'
+import type { FamilyPlace as Place, Point } from './state'
 import type { Cue } from './voice'
 
 export type Pastime = 'blocks' | 'band' | 'dumplings' | 'sundae' | 'fruitBasket'

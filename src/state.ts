@@ -1,32 +1,49 @@
-import { placeIds, validPoint } from '../shared/entrances.mjs'
+import { placeIds, outingIds, outingSeeds, validPoint, type OutingId } from '../shared/entrances.mjs'
 import { readRoads, type RoadEdits } from '../shared/neighborhood.mjs'
 export { validPoint }
 import { validBoard, validDrawing, type Drawing } from './creations'
 import { blockPieces, instruments, extras, toyNames, type Round } from './pastimes'
 import { isPortrait } from './portrait'
+import { validCraft, type Craft } from './town-games'
 export type Point = [number, number]
 export type Mode = 'demo' | 'amap'
 export const ids = placeIds
-export type Place = typeof ids[number]
+export type FamilyPlace = typeof ids[number]
+export type Place = FamilyPlace | OutingId
+export { outingIds }
+export const allPlaces:readonly Place[] = [...ids,...outingIds]
 export const places = {
   home: { name: '兔兔的家', small: '家', color: '#c46c49', tint: '#f9e7d8', seed: [195, 180], hint: '出发和回家的地方' },
   school: { name: '幼儿园', small: '幼儿园', color: '#b48332', tint: '#fbefd1', seed: [504, 126], hint: '画画、滑滑梯' },
   grand: { name: '爷爷奶奶家', small: '爷爷奶奶家', color: '#9476ac', tint: '#f0e7f5', seed: [760, 234], hint: '敲敲门，一起吃面' },
   mall: { name: '商场', small: '商场', color: '#4c8a9d', tint: '#e0eff1', seed: [708, 462], hint: '学轮滑、买点心' },
-  market: { name: '菜市场', small: '菜市场', color: '#61864b', tint: '#e9f0d9', seed: [332, 427], hint: '逛菜摊，称番茄' }
+  market: { name: '菜市场', small: '菜市场', color: '#61864b', tint: '#e9f0d9', seed: [332, 427], hint: '逛菜摊，称番茄' },
+  hospital:{name:'社区医院',small:'医院',color:'#518b89',tint:'#e2f2ee',seed:outingSeeds.hospital,hint:'陪小熊看医生'},
+  restaurant:{name:'郑州小饭店',small:'饭店',color:'#ae6949',tint:'#fae6d8',seed:outingSeeds.restaurant,hint:'点餐、做烩面'},
+  plaza:{name:'绿城广场',small:'绿城广场',color:'#668b60',tint:'#e7f1dd',seed:outingSeeds.plaza,hint:'放风筝、听喷泉'},
+  bisha:{name:'碧沙岗公园',small:'碧沙岗公园',color:'#ac647e',tint:'#f7e5ef',seed:outingSeeds.bisha,hint:'找海棠、听鸟鸣'},
+  ersha:{name:'二砂公园',small:'二砂公园',color:'#a56750',tint:'#f2e3d5',seed:outingSeeds.ersha,hint:'看红砖、逛工坊'},
+  kidspark:{name:'儿童公园',small:'儿童公园',color:'#6286a5',tint:'#e5eef6',seed:outingSeeds.kidspark,hint:'堆沙堡、走彩虹桥'}
 } satisfies Record<Place, { name: string; small: string; color: string; tint: string; seed: Point; hint: string }>
 export type Pin = { point: Point | null; confirmed: boolean }
 export type Pins = Record<Place, Pin>
 export type ClawPrize = 'bunnyPlush' | 'pandaPlush' | 'lollipop'
-type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | ClawPrize
-export const itemNames: Record<Item, string> = { basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
+type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | 'lunchbox' | ClawPrize
+export const itemNames: Record<Item, string> = { lunchbox:'面包便当', basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
 export type Entry = { title: string; place: Place; when: number; sticker?: string }
 export const breadNames = {roll:'圆面包',braid:'辫子面包',toast:'小吐司'} as const
+export const dishNames = {tomato:'番茄面',greens:'青菜面',plain:'家常面'} as const
+export type Dish = keyof typeof dishNames
+export type Kitchen = 'home'|'grand'
+const emptyKitchen=():Record<Dish,number>=>({tomato:0,greens:0,plain:0})
 export type Bread = keyof typeof breadNames
+export type Lunch = {bread:Bread; drink:'water'|'milk'}
 export const photoLimit = 6
 export type Gift = {kind:'drawing'; art:Drawing|null} | {kind:'photo'; art:string}
 export type Paper = {id:string; marks:Drawing}
 export type Memories = {
+  crafts:Craft[]; lunches:Lunch[]
+  kitchens:Record<Kitchen,Record<Dish,number>>
   bag:Record<Item,number>; diary:Entry[]; fridge:boolean; meal:string; tower:string[]; board:string[]|null
   drawings:Drawing[]; pinned:Drawing|null; album:Gift[]; papers:Paper[]; melody:string[]; fruitPlate:boolean
   held:'bear'|'basket'|null; breads:Bread[]; photos:string[]; fridgePhoto:string|null; skateStar:boolean
@@ -35,13 +52,14 @@ export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Mem
 export const storageKey = 'tutu-neighborhood.atlas.1'
 export const center: Point = [113.63, 34.751]
 export function newPins(mode: Mode): Pins {
-  return Object.fromEntries(ids.map(id => [id, { point: mode === 'demo' ? [...places[id].seed] : null, confirmed: false }])) as Pins
+  return Object.fromEntries(allPlaces.map(id => [id, { point: mode === 'demo' ? [...places[id].seed] : null, confirmed: mode==='demo' && outingIds.some(outing=>outing===id) }])) as Pins
 }
 export function fresh(): Save {
   return {
     version:1, last:'demo', maps:{demo:newPins('demo'),amap:newPins('amap')}, sound:true,
     life:{
-      bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0},
+      bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0,lunchbox:0},
+      kitchens:{home:emptyKitchen(),grand:emptyKitchen()},crafts:[],lunches:[],
       diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, album:[], papers:[], melody:[], fruitPlate:false,
       held:null, breads:[], photos:[], fridgePhoto:null, skateStar:false
     }
@@ -53,7 +71,7 @@ export function restore(raw: string | null): Save {
   try {
     const saved = JSON.parse(raw)
     if (saved?.version !== 1) return clean
-    for (const mode of ['amap', 'demo'] as const) for (const id of ids) {
+    for (const mode of ['amap', 'demo'] as const) for (const id of allPlaces) {
       const pin = saved.maps?.[mode]?.[id]
       if (validPoint(pin?.point, mode)) clean.maps[mode][id] = { point: pin.point, confirmed: pin.confirmed === true }
     }
@@ -61,6 +79,11 @@ export function restore(raw: string | null): Save {
     clean.demoRoads = readRoads(saved.demoRoads) ?? {}
     clean.sound = saved.sound !== false
     clean.followFamily = saved.followFamily === true
+    if(Array.isArray(saved.life?.crafts))clean.life.crafts=saved.life.crafts.filter(validCraft)
+    for (const house of ['home','grand'] as const) for (const dish of Object.keys(dishNames) as Dish[]){
+      const count=saved.life?.kitchens?.[house]?.[dish]
+      if(Number.isInteger(count)&&count>0)clean.life.kitchens[house][dish]=Math.min(99,count)
+    }
     for (const item of Object.keys(itemNames) as Item[]) {
       const count = saved.life?.bag?.[item]
       if (Number.isInteger(count) && count > 0) clean.life.bag[item] = Math.min(99, count)
@@ -69,6 +92,7 @@ export function restore(raw: string | null): Save {
     const held:unknown=saved.life?.held
     if ((held==='bear'||held==='basket') && clean.life.bag[held]) clean.life.held=held
     if (Array.isArray(saved.life?.breads)) clean.life.breads=saved.life.breads.filter((v:unknown)=>typeof v==='string' && Object.hasOwn(breadNames,v)).slice(0,clean.life.bag.bun)
+    if(Array.isArray(saved.life?.lunches))clean.life.lunches=saved.life.lunches.filter((l:Lunch)=>l&&Object.hasOwn(breadNames,l.bread)&&(l.drink==='water'||l.drink==='milk')).slice(0,clean.life.bag.lunchbox)
     if (Array.isArray(saved.life?.photos)) clean.life.photos=saved.life.photos.filter(isPortrait).slice(0,photoLimit)
     if (isPortrait(saved.life?.fridgePhoto)) clean.life.fridgePhoto=saved.life.fridgePhoto
     clean.life.fridge = saved.life?.fridge === true
@@ -89,7 +113,7 @@ export function restore(raw: string | null): Save {
       Array.isArray(value) && value.length===3 && value.every(entry=>allowed.includes(entry))
     if (validTrio(saved.life?.tower,blockPieces)) clean.life.tower=saved.life.tower
     if (validTrio(saved.life?.melody,instruments)) clean.life.melody=saved.life.melody
-    if (Array.isArray(saved.life?.diary)) clean.life.diary = saved.life.diary.filter((entry: Entry) => entry && ids.includes(entry.place) && typeof entry.title === 'string' && Number.isFinite(entry.when)).slice(-60)
+    if (Array.isArray(saved.life?.diary)) clean.life.diary = saved.life.diary.filter((entry: Entry) => entry && allPlaces.includes(entry.place) && typeof entry.title === 'string' && Number.isFinite(entry.when)).slice(-60)
     clean.life.skateStar = saved.life?.skateStar===true || clean.life.diary.some(entry=>entry.place==='mall' && (entry.sticker==='skated'||entry.sticker==='skateGame'))
   } catch { return clean }
   return clean

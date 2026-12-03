@@ -1,5 +1,5 @@
 import { streetCorners, type RoadEdits } from '../shared/neighborhood.mjs'
-import { ids, type Point, type Pins } from './state'
+import { allPlaces, type Point, type Pins } from './state'
 export const width = 1000, height = 610
 type Edge = [number,number]
 type Network = {nodes:Point[]; edges:Edge[]}
@@ -19,7 +19,7 @@ export function nearest(spot: Point, {nodes,edges}:Network) {
   })
   return best
 }
-// Split each street at the five front walks. Rendering, automatic trips and
+// Split each street at the front walks. Rendering, automatic trips and
 // keyboard movement all use the same junctions, including shared entrances.
 export function neighborhood(pins:Pins, edits:RoadEdits = {}) {
   const corners=streetCorners.map((point,i)=>edits[i] ?? point)
@@ -31,7 +31,7 @@ export function neighborhood(pins:Pins, edits:RoadEdits = {}) {
     if(found>=0)return found
     return nodes.push(point)-1
   }
-  for(const id of ids){
+  for(const id of allPlaces){
     const door=pins[id].point
     if(!door)continue
     const snap=nearest(door,streets), curb=nodeAt(snap.point), end=nodeAt(door)

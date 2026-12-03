@@ -32,3 +32,18 @@ test('parallel draft continuations preserve both papers and independent board ce
   assert.deepEqual(merged.life.board,['arch','roof'])
   assert.deepEqual(merged.life.papers.map(p=>p.id).sort(),['child-a','child-b'])
 })
+
+test('two cooks cannot spend the last vegetable twice or serve the same pot twice',()=>{
+  const start={life:{bag:{tomato:1},kitchens:{home:{tomato:0},grand:{tomato:0}},crafts:[]}}
+  const home=structuredClone(start),grand=structuredClone(start)
+  home.life.bag.tomato--;home.life.kitchens.home.tomato++
+  grand.life.bag.tomato--;grand.life.kitchens.grand.tomato++
+  assert.throws(()=>mergeProgress(start,grand,home))
+  assert.equal(home.life.kitchens.grand.tomato,0)
+  const served=structuredClone(home)
+  served.life.kitchens.home.tomato--
+  assert.throws(()=>mergeProgress(home,served,served))
+  const art=structuredClone(home)
+  art.life.crafts.push({id:'a',game:'stampPrint',picks:[2,1,0]})
+  assert.deepEqual(mergeProgress(home,served,art).life,{...served.life,crafts:art.life.crafts})
+})

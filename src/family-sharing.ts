@@ -1,5 +1,5 @@
 import { familyFragment, parseFamilyFragment, readEntrances, type Entrances } from '../shared/entrances.mjs'
-import { ids, type Mode, type Pins } from './state'
+import { ids, outingIds, type Mode, type Pins } from './state'
 import type { RoadEdits } from '../shared/neighborhood.mjs'
 import { button } from './kid-ui'
 
@@ -8,7 +8,8 @@ export type Household={manager:boolean;preset:Entrances|null}
 const endpoint='/api/family-entrances'
 
 export function confirmedEntrances(mode:Mode,pins:Pins,roads?:RoadEdits){
-  return ids.every(id=>pins[id].confirmed) ? readEntrances({mode,points:ids.map(id=>pins[id].point),roads}) : null
+  const outings=mode==='demo'?Object.fromEntries(outingIds.map(id=>[id,pins[id].point])):undefined
+  return ids.every(id=>pins[id].confirmed) ? readEntrances({mode,points:ids.map(id=>pins[id].point),roads,outings}) : null
 }
 function parseHousehold(data:{lan?:boolean;manager?:boolean;preset?:unknown}):Household|null{
   return data?.lan===true ? {manager:data.manager===true,preset:readEntrances(data.preset)} : null

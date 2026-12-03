@@ -1,3 +1,4 @@
+import { isTownGame, townGames, placeEmoji } from './town-games'
 import { playInk } from './toy-ink'
 const shapes: Record<string, string> = {
   wardrobe: '<rect x="8" y="6" width="48" height="49" rx="5" fill="#ecc698"/><path d="M32 8v45m-19 4v3m38-3v3" fill="none"/><path d="M25 28v7m13-7v7" stroke="#815d45" stroke-width="4"/>',
@@ -36,6 +37,8 @@ const shapes: Record<string, string> = {
 }
 const aliases: Record<string,string> = {picnic:'basket',roll:'bun',iceBuy:'sundae',drawing:'draw',redMeal:'meal',greenMeal:'meal',plainMeal:'meal',skated:'skate',seePic:'draw',needPic:'draw',walk:'car'}
 export function stickerInk(key:string) {
+  const picture=isTownGame(key)?townGames[key].icon:placeEmoji[key]
+  if(picture)return '<text x="32" y="48" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="48">'+picture+'</text>'
   const name=Object.hasOwn(shapes,key)?key:Object.hasOwn(aliases,key)?aliases[key]:'star'
   return '<g stroke="#796448" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</g>'
 }

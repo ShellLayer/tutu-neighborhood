@@ -1,3 +1,4 @@
+import { placeEmoji } from './town-games'
 import { places, type Place, type Point } from './state'
 import { streetEdges } from './roads'
 import { actorImage } from './travel-outfit'
@@ -63,7 +64,7 @@ function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
 function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
 export function landmark(id:Place,point:Point,active:boolean,screenScale:number) {
   const {color,small:name}=places[id]
-  const buildings:Record<Place,()=>string>={
+  const buildings:Partial<Record<Place,()=>string>>={
     home:()=>building(0,0,1.13,'#d88c68','#f3d9ab'),
     school:()=>building(0,0,1.26,'#dfa859','#f5dda6')+'<path d="M1-60v-16l17 4-17 5" fill="#e58267" stroke="#9c7556" stroke-width="2"/>',
     grand:()=>building(0,0,1.09,'#b59bae','#eee2cb'),
@@ -82,7 +83,7 @@ export function landmark(id:Place,point:Point,active:boolean,screenScale:number)
   return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
     '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="6" stroke-linecap="round"/>'+
     '<circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
-    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+buildings[id]()+'</g>'+
+    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+(buildings[id]?.()??'<ellipse cy="-5" rx="34" ry="10" fill="'+color+'" opacity=".23"/><text y="-9" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="54">'+placeEmoji[id]+'</text>')+'</g>'+
     '<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
     '<text y="18" text-anchor="middle" font-size="16" font-weight="700" fill="#253c2c">'+name+'</text></g></g></g>'
 }

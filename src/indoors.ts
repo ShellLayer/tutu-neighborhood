@@ -1,17 +1,27 @@
 import type { Place, Point } from './state'
 import type { Cue } from './voice'
 import type { HeightReference } from './room-scale'
+import { townGames, type TownKey } from './town-games'
 
+export type RoomAction = Cue | TownKey
 export type ActivitySpot = {
-  key:Cue; label:string; object:Point; point:Point
+  key:RoomAction; label:string; object:Point; point:Point
 }
 export type Interior = { name:string; reference:HeightReference; choices:ActivitySpot[] }
 
-function spot(key:Cue, label:string, x:number, y:number, floorY=375):ActivitySpot {
+function spot(key:RoomAction, label:string, x:number, y:number, floorY=375):ActivitySpot {
   return {key, label, object:[x,y], point:[Math.max(60, Math.min(840,x)), floorY]}
 }
 
-export const interiors: Record<Place, [Interior, Interior]> = {
+function activity(key:TownKey,x:number,y:number,label:string=townGames[key].label){
+  return spot(key,label,x,y)
+}
+function setting(name:string,reference:HeightReference,...choices:ActivitySpot[]):Interior {
+  return {name,reference,choices}
+}
+const worktop={floorY:380,topY:230,heightCm:85},bench={floorY:336,topY:262,heightCm:44}
+const lowShelf={floorY:350,topY:226,heightCm:72}
+export const interiors: Record<Place, Interior[]> = {
   home: [
     {
       name:'客厅',
@@ -22,7 +32,10 @@ export const interiors: Record<Place, [Interior, Interior]> = {
       name:'卧室',
       reference:{floorY:338, topY:251, heightCm:45}, // 床垫上表面
       choices:[spot('basket','提篮子',83,221), spot('bear','抱小熊',338,211), spot('wardrobe','家庭衣柜',733,171)]
-    }
+    },
+    setting('浴室卫生间',worktop,activity('washHands',140,224),activity('brushTeeth',365,190)),
+    setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245)),
+    setting('餐厅',bench,activity('serve',495,235,'和爸妈开饭'),activity('breakfast',680,240))
   ],
   school: [
     {
@@ -34,19 +47,23 @@ export const interiors: Record<Place, [Interior, Interior]> = {
       name:'活动室',
       reference:{floorY:324, topY:233, heightCm:60}, // 滑梯踏板
       choices:[spot('band','小乐队',98,282), spot('slide','滑滑梯',759,242)]
-    }
+    },
+    setting('午睡室',{floorY:330,topY:260,heightCm:36},activity('layQuilt',193,237),activity('findPillow',680,210)),
+    setting('小菜园',bench,activity('growGreens',540,245),activity('gardenBugs',171,214))
   ],
   grand: [
     {
       name:'厨房',
       reference:{floorY:333, topY:36, heightCm:154}, // 奶奶略微俯身，脚的位置按案台后方地面估计
-      choices:[spot('dumplings','包饺子',240,224), spot('meal','吃面',749,205)]
+      choices:[spot('dumplings','包饺子',240,224), spot('meal','吃面',749,205),activity('cook',490,231,'和奶奶做饭')]
     },
     {
       name:'餐厅',
       reference:{floorY:384, topY:209, heightCm:75}, // 餐桌前腿与桌面
-      choices:[spot('fridge','贴画和照片',447,218), spot('table','摆筷子',734,227)]
-    }
+      choices:[spot('fridge','贴画和照片',447,218), spot('table','摆筷子',734,227),activity('serve',226,235,'陪爷爷奶奶开饭')]
+    },
+    setting('起居室',bench,activity('checkers',458,256),activity('oldPhotos',644,170),activity('shareBread',209,251)),
+    setting('阳台花房',lowShelf,activity('waterFlowers',174,248),activity('arrangeFlowers',663,224))
   ],
   mall: [
     {
@@ -58,7 +75,8 @@ export const interiors: Record<Place, [Interior, Interior]> = {
       name:'甜品店',
       reference:{floorY:309, topY:116, heightCm:120}, // 面包展示柜
       choices:[spot('bun','买面包',144,202), spot('sundae','做冰淇淋',684,155), spot('iceBuy','买冰淇淋',824,217,425)]
-    }
+    },
+    setting('童书店',lowShelf,activity('findBook',175,226),activity('bookmark',689,220))
   ],
   market: [
     {
@@ -70,8 +88,27 @@ export const interiors: Record<Place, [Interior, Interior]> = {
       name:'糖果玩具屋',
       reference:{floorY:345, topY:12, heightCm:175}, // 抓娃娃机外框
       choices:[spot('lollipop','买棒棒糖',98,180), spot('clawGame','抓娃娃',806,199)]
-    }
-  ]
+    },
+    setting('花果摊',worktop,activity('sortFruit',157,242),activity('pickBouquet',697,190))
+  ],
+  hospital:[
+    setting('候诊厅',bench,activity('ticket',168,220),activity('findClinic',705,192)),
+    setting('儿童诊室',worktop,activity('heartbeat',594,210),activity('height',193,162))],
+  restaurant:[
+    setting('点餐大厅',bench,activity('orderFood',243,236),activity('carryTray',696,231)),
+    setting('面点厨房',worktop,activity('stretchNoodles',373,215),activity('pinchBuns',704,243))],
+  plaza:[
+    setting('风筝草坪',bench,activity('flyKite',206,158),activity('findKite',697,135),activity('parkLunch',480,300)),
+    setting('音乐广场',bench,activity('fountain',411,194),activity('dance',706,299))],
+  bisha:[
+    setting('海棠花径',bench,activity('findFlower',194,180),activity('petalPrint',636,230),activity('parkLunch',460,305)),
+    setting('听鸟林',bench,activity('birdSong',198,139),activity('spotNest',690,166))],
+  ersha:[
+    setting('红砖厂房',worktop,activity('roofShapes',233,150),activity('brickPattern',640,231)),
+    setting('手作工坊',worktop,activity('stampPrint',201,237),activity('gearTrail',646,205))],
+  kidspark:[
+    setting('沙池乐园',bench,activity('sandCastle',224,270),activity('sandShells',690,285)),
+    setting('彩虹游戏场',bench,activity('rainbowSteps',203,249),activity('bubbles',658,174),activity('parkLunch',485,302))]
 }
 export const roomImage = (id:Place, part:number) => import.meta.env.BASE_URL + 'rooms/' + id + '-' + part + '.webp'
 export const spotMatches = (spot:ActivitySpot, key:string) =>

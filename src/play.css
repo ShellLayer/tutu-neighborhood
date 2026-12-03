@@ -721,9 +721,10 @@ dialog.activity-dialog {
   }
 }
 
-@media(orientation:landscape) and (max-height:560px) and (min-width:620px) {
+@media(orientation:landscape) and (max-height:560px) and (min-width:500px) {
   .kid-page {
     width: calc(100% - 14px);
+    padding-bottom: 3px;
   }
   .kid-page.in-room,.kid-page.on-street { display: grid; grid-template-areas: "tools" "book"; }
   .in-room .play-header,.on-street .play-header { grid-area: tools; }

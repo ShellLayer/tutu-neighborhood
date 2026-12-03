@@ -38,6 +38,18 @@ test('LAN guests can read, while only a browser on the host can manage',()=>{
   assert.deepEqual(householdAccess('foreign.example','127.0.0.1','127.0.0.1'),{read:false,manage:false})
   assert.equal(householdAccess('192.168.1.10','192.168.1.10','198.51.100.9').read,false)
 })
+test('an adjusted park shares together with the five family doors, with or without edited roads',()=>{
+  const demo={mode:'demo',points:[[195,180],[504,126],[760,234],[708,462],[332,427]],outings:{ersha:[441.5,353],plaza:[900,211]}}
+  for(const map of [demo,{...demo,roads:{7:[492,310]}}]){
+    const link=familyFragment(map)
+    assert.match(link,/^#tutu-family=3\//)
+    assert.deepEqual(parseFamilyFragment(link),map)
+    assert.equal(parseFamilyFragment(link+';ersha,20,30'),null)
+    assert.equal(parseFamilyFragment(link.replace('900,211','1001,211')),null)
+    assert.equal(parseFamilyFragment(link.replace('441.5','NaN')),null)
+  }
+  assert.equal(readEntrances({...preset,outings:demo.outings}),null)
+})
 test('sharing starts off, persists an explicit preset, and can be stopped',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'tutu-test-')),file=join(dir,'household.json')
   const server=createServer(familyHandler(file))
@@ -51,7 +63,7 @@ test('sharing starts off, persists an explicit preset, and can be stopped',async
     assert.equal((await send({...preset,life:{drawing:2}})).status,200)
     assert.deepEqual(JSON.parse(await readFile(file,'utf8')),preset)
     assert.deepEqual((await (await fetch(url)).json()).preset,preset)
-    const block={mode:'demo',points:[[12,30],[400,250],[875,125],[610,500],[320,90]],roads:{7:[496,324]}}
+    const block={mode:'demo',points:[[12,30],[400,250],[875,125],[610,500],[320,90]],roads:{7:[496,324]},outings:{bisha:[192,440]}}
     assert.equal((await send({...block,life:{drawings:['private']}})).status,200)
     assert.deepEqual((await (await fetch(url)).json()).preset,block)
     assert.deepEqual(JSON.parse(await readFile(file,'utf8')),block)

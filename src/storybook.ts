@@ -17,5 +17,13 @@ export function keepsakes(id:Place, part:number, life:Memories) {
     if (life.fruitPlate) art += stickerAt('fruitBasket',645,177,46)
     if (life.meal) art += stickerAt('meal',722,184,42)
   }
+  if ((id==='home'&&part===4)||(id==='grand'&&part===1)){
+    const waiting=life.kitchens[id]
+    if(waiting.tomato+waiting.greens+waiting.plain){
+      const x=id==='home'?414:562, y=id==='home'?234:170
+      art+=stickerAt('meal',x,y,52)
+      if(waiting.tomato||waiting.greens)art+=stickerAt(waiting.tomato?'tomato':'greens',x+32,y+26,22)
+    }
+  }
   return art ? '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">'+art+'</svg>' : ''
 }

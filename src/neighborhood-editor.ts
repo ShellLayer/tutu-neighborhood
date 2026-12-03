@@ -1,5 +1,5 @@
 import {junctions, limitJunction, streetCorners, type RoadEdits} from '../shared/neighborhood.mjs'
-import {ids, type Pins, type Place, type Point} from './state'
+import {allPlaces, type Pins, type Place, type Point} from './state'
 
 export type Target = {kind:'place'; id:Place} | {kind:'road'; id:number}
 const same=(a:Point|null|undefined,b:Point|null|undefined)=>a?.[0]===b?.[0] && a?.[1]===b?.[1]
@@ -15,7 +15,7 @@ export class LayoutDraft {
   }
   // Keep edits from another tab for any location this parent hasn't moved.
   rebase(pins:Pins,roads:RoadEdits={}) {
-    for(const id of ids)if(same(this.pins[id].point,this.basePins[id].point))this.pins[id]={...pins[id]}
+    for(const id of allPlaces)if(same(this.pins[id].point,this.basePins[id].point))this.pins[id]={...pins[id]}
     for(const id of junctions)if(same(this.roads[id],this.baseRoads[id])){
       if(roads[id])this.roads[id]=roads[id]
       else delete this.roads[id]

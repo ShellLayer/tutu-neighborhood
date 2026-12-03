@@ -30,6 +30,10 @@ async function database():Promise<Access> {
     request.onsuccess=()=>{
       try{
         const current:Slot=request.result || legacy()
+        // Pre-expansion IndexedDB slots already contain the original five pins and the child's artwork.
+        if(!current.save.maps.demo.kidspark || !current.save.life.kitchens || !current.save.life.crafts || !current.save.life.lunches || current.save.life.bag.lunchbox===undefined){
+          current.save=restore(JSON.stringify(current.save))
+        }
         next=change ? change(current) : current
         if(change)store.put(next,'slot')
       }catch(cause){error=cause;tx.abort()}

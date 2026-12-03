@@ -1,12 +1,12 @@
 import Phaser from 'phaser'
-import { interiors, roomImage } from './indoors'
+import { interiors, roomImage, type RoomAction } from './indoors'
 import { keepsakes } from './storybook'
 import { stickerInk } from './stickers'
 import { actorImage } from './travel-outfit'
 import { childHeightAt, spriteHeight, walkingFigure as figure } from './room-scale'
 import { between, distance } from './roads'
 import type { Memories, Place, Point } from './state'
-import type { Cue } from './voice'
+
 
 const imageFrom = async (url:string) => {
   const image = new Image()
@@ -38,10 +38,10 @@ export type RoomHandle = {
   visit(index:number, arrive:()=>void):void; skate():void; animate(key:string):void; refresh():void; destroy():void
 }
 type Controls = {
-  dir:()=>Point; near:(index:number)=>void; choose:(key:Cue)=>void; finished:()=>void; paused:()=>boolean; cross:()=>void
+  dir:()=>Point; near:(index:number)=>void; choose:(key:RoomAction)=>void; finished:()=>void; paused:()=>boolean; cross:(step:-1|1)=>void
 }
 
-export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:number, life:Memories, control:Controls):Promise<RoomHandle> {
+export async function openRoom(element:HTMLElement, id:Place, part:number, startX:number, life:Memories, control:Controls):Promise<RoomHandle> {
   const {choices, name, reference} = interiors[id][part]
   const toyKeys = [...new Set([...choices.map(c=>c.key), 'basket', 'bear', 'star'])]
   const [backdrop, person, ...toys] = await Promise.all([
@@ -152,7 +152,8 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
           target=null;arrive=undefined
           pos=[Phaser.Math.Clamp(pos[0]+dx*step,33,867),Phaser.Math.Clamp(pos[1]+dy*step,323,480)]
           if (dx) actor.setFlipX(dx<0)
-          if ((part===0 && dx>0 && pos[0]>=864) || (part===1 && dx<0 && pos[0]<=36)) {control.cross();return}
+          if(dx>0 && pos[0]>=864 && part+1<interiors[id].length){control.cross(1);return}
+          if(dx<0 && pos[0]<=36 && part>0){control.cross(-1);return}
           moving=true
         } else if (target) {
           const gap=distance(pos,target)

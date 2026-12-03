@@ -1,0 +1,213 @@
+import {after, before, test} from 'node:test'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {preview} from 'vite'
+
+const counts={home:5,school:4,grand:4,mall:3,market:3,hospital:2,restaurant:2,plaza:2,bisha:2,ersha:2,kidspark:2}
+let server,browser,site=process.env.GAME_TEST_URL
+before(async()=>{
+  if(!site){
+    server=await preview({build:{outDir:'dist-pages'},preview:{host:'127.0.0.1',port:0,open:false}})
+    site='http://127.0.0.1:'+server.httpServer.address().port+'/'
+  }
+  browser=await chromium.launch({channel:process.env.PW_CHANNEL||undefined,
+    proxy:process.env.GAME_TEST_PROXY?{server:process.env.GAME_TEST_PROXY,bypass:'localhost,127.0.0.1'}:undefined,
+    args:['--enable-unsafe-swiftshader','--disable-quic']})
+})
+after(async()=>{await browser?.close();await server?.close()})
+const button=(p,name)=>p.getByRole('button',{name,exact:true})
+const action=(p,id)=>p.locator('[data-action="'+id+'"]')
+const game=(p,id)=>p.locator('[data-action=play][data-key="'+id+'"]').tap()
+const town=(p,id)=>p.locator('dialog[open] [data-town="'+id+'"]').tap()
+const studio=(p,id)=>p.locator('dialog[open] [data-studio="'+id+'"]').tap()
+const room=(p,id,part)=>p.locator('.play-book[data-theme="'+id+'"] #room-surface[data-part="'+part+'"] canvas[aria-label]').waitFor()
+async function open(t,viewport={width:390,height:844}){
+  const ctx=await browser.newContext({hasTouch:true,locale:'zh-CN',reducedMotion:'reduce',viewport})
+  t.after(()=>ctx.close())
+  const p=await ctx.newPage();p.setDefaultTimeout(20000)
+  await p.goto(site,{waitUntil:'domcontentloaded'})
+  await button(p,'确认五个地点').tap();await button(p,'出发').tap()
+  return p
+}
+async function visit(p,id){
+  if(await action(p,'return').count())await action(p,'return').tap()
+  const door=p.locator('[data-action=go][data-place="'+id+'"]')
+  if(!await door.count())await action(p,'place-group').tap()
+  await door.tap();await room(p,id,0)
+}
+async function select(p,id,part){
+  if(await p.locator('#room-surface[data-part="'+part+'"]').count())return
+  let tab=p.locator('.room-menu [data-part="'+part+'"]')
+  if(!await tab.count()){
+    await button(p,'选房间').tap()
+    tab=p.locator('dialog[open] [data-part="'+part+'"]')
+  }
+  await tab.tap();await room(p,id,part)
+}
+function slot(p){
+  return p.evaluate(()=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open('tutu-neighborhood.progress')
+    open.onsuccess=()=>{
+      const db=open.result,read=db.transaction('game').objectStore('game').get('slot')
+      read.onsuccess=()=>{db.close();resolve(read.result)};read.onerror=()=>reject(read.error)
+    }
+  }))
+}
+async function done(p){await town(p,'done');await p.locator('dialog[open]').waitFor({state:'hidden'})}
+async function putOnTable(p,house,ingredient){
+  await game(p,'cook');await town(p,ingredient);await town(p,'prep');await town(p,'pot');await town(p,'next')
+  await room(p,house,house==='home'?4:1)
+  const cooked=(await slot(p)).save.life
+  assert.equal(cooked.kitchens[house][ingredient],1)
+  assert.equal(cooked.kitchens[house==='home'?'grand':'home'][ingredient],0)
+  await game(p,'serve');await town(p,ingredient)
+  for(const seat of [2,0,1])await town(p,'seat'+seat)
+  await done(p)
+  assert.equal((await slot(p)).save.life.kitchens[house][ingredient],0)
+}
+test('market and school vegetables reach the right kitchen and dinner table; unfinished cooking spends nothing',async t=>{
+  const p=await open(t)
+  await visit(p,'market');await game(p,'tomato');await studio(p,'add');await studio(p,'pack')
+  await visit(p,'home');await select(p,'home',3)
+  await game(p,'cook');await town(p,'tomato');await town(p,'prep');await button(p,'收起来').tap()
+  assert.equal((await slot(p)).save.life.bag.tomato,1)
+  await putOnTable(p,'home','tomato')
+  await visit(p,'school');await select(p,'school',3);await game(p,'growGreens')
+  for(const tile of [0,1,2])await town(p,tile)
+  await done(p)
+  await visit(p,'grand');await putOnTable(p,'grand','greens')
+  const {life}=(await slot(p)).save
+  assert.deepEqual([life.bag.greens,life.bag.tomato],[0,0])
+  assert.equal(life.meal,'青菜面')
+  assert.equal(life.diary.filter(e=>e.sticker==='serve').length,2)
+})
+test('a bakery purchase can be served for breakfast, shared with grandpa or packed and eaten at the park',async t=>{
+  const p=await open(t,{width:844,height:390})
+  await visit(p,'home');await select(p,'home',3)
+  await game(p,'packLunch');await town(p,'bakery');await room(p,'mall',1)
+  for(const bread of ['roll','braid','toast']){
+    await game(p,'bun');await studio(p,bread);await studio(p,'pack')
+  }
+  await visit(p,'home');await select(p,'home',4);await game(p,'breakfast')
+  await town(p,'toast');await town(p,'with1');await done(p)
+  await visit(p,'grand');await select(p,'grand',2);await game(p,'shareBread')
+  await town(p,'braid');await town(p,'with1');await done(p)
+  await visit(p,'home');await select(p,'home',3);await game(p,'packLunch')
+  await town(p,'roll');await town(p,'with0');await town(p,'next');await room(p,'plaza',0)
+  const {life}=(await slot(p)).save
+  assert.deepEqual([life.bag.bun,life.breads.length,life.bag.lunchbox],[0,0,1])
+  assert.deepEqual(life.lunches,[{bread:'roll',drink:'water'}])
+  await game(p,'parkLunch');await town(p,'mat');await town(p,'box')
+  await button(p,'好了').waitFor()
+  assert.match(await p.locator('.town-object').innerText(),/🥯[\s\S]*💧/)
+  await done(p)
+  await p.reload();await button(p,'出发').tap()
+  assert.equal((await slot(p)).save.life.bag.lunchbox,0)
+  await visit(p,'plaza');await game(p,'parkLunch');await town(p,'home');await room(p,'home',3)
+})
+test('all 31 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
+  const p=await open(t,{width:844,height:390})
+  for(const [id,count] of Object.entries(counts)){
+    await visit(p,id)
+    for(let i=0;i<count;i++){
+      await select(p,id,i)
+      assert.ok(await p.locator('button[data-action=play]:enabled').count()>=2,id+'/'+i)
+      const art=p.locator('.room-menu button[aria-pressed=true] img')
+      assert.ok(await art.evaluate(async image=>{await image.decode();return image.naturalWidth>=850}),id+'/'+i)
+    }
+  }
+  await visit(p,'ersha');await select(p,'ersha',1);await game(p,'stampPrint')
+  for(const tile of [2,0,1])await town(p,tile)
+  await done(p);await p.reload();await button(p,'出发').tap()
+  await action(p,'diary').tap();await action(p,'crafts').tap();await action(p,'view-craft').tap()
+  assert.match(await p.locator('dialog .crafted').getAttribute('aria-label'),/花朵纹、齿轮纹、叶脉纹/)
+})
+test('a previous IndexedDB slot keeps its family map, artwork, bread and generation on upgrade',async t=>{
+  const p=await open(t)
+  const oldArt=[{brush:'star',color:2,points:[321]}]
+  await p.evaluate(art=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open('tutu-neighborhood.progress')
+    open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction('game','readwrite'),store=tx.objectStore('game'),read=store.get('slot')
+      read.onsuccess=()=>{
+        const slot=read.result,save=slot.save
+        slot.generation='previous-version';slot.revision=17
+        save.maps.demo.home={point:[288,166],confirmed:true}
+        const oldIds=['home','school','grand','mall','market']
+        for(const mode of ['demo','amap'])for(const id of Object.keys(save.maps[mode]))if(!oldIds.includes(id))delete save.maps[mode][id]
+        delete save.life.crafts;delete save.life.lunches;delete save.life.kitchens;delete save.life.bag.lunchbox
+        save.life.bag.bun=1;save.life.breads=[];save.life.bag.drawing=1;save.life.drawings=[art]
+        save.life.album=[{kind:'drawing',art}];store.put(slot,'slot')
+      }
+      tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)
+    }
+  }),oldArt)
+  await p.reload();await button(p,'出发').tap()
+  const migrated=await slot(p)
+  assert.equal(migrated.generation,'previous-version')
+  assert.deepEqual(migrated.save.maps.demo.home.point,[288,166])
+  assert.ok(migrated.save.maps.demo.plaza.point)
+  assert.deepEqual(migrated.save.life.drawings,[oldArt]);assert.deepEqual(migrated.save.life.album,[{kind:'drawing',art:oldArt}])
+  await visit(p,'home');await select(p,'home',4);await game(p,'breakfast')
+  await town(p,'roll');await town(p,'with0');await done(p)
+  assert.equal((await slot(p)).save.life.bag.bun,0)
+})
+
+test('a moved park is reachable from the updated map; a child can follow the visible notes with sound off',async t=>{
+  const p=await open(t,{width:844,height:390})
+  await button(p,'关闭声音').tap()
+  await action(p,'family').tap();await action(p,'edit-pins').tap()
+  await action(p,'place-group').tap();await button(p,'设置绿城广场').tap()
+  const svg=p.locator('#atlas-svg')
+  await svg.scrollIntoViewIfNeeded()
+  const point=await svg.evaluate(n=>{const pos=new DOMPoint(548,315).matrixTransform(n.getScreenCTM());return {x:pos.x,y:pos.y}})
+  await p.touchscreen.tap(point.x,point.y);await action(p,'save-layout').tap()
+  await button(p,'出发').tap()
+  const park=(await slot(p)).save.maps.demo.plaza.point
+  assert.ok(Math.hypot(park[0]-548,park[1]-315)<4,JSON.stringify(park))
+  await visit(p,'plaza');await game(p,'flyKite')
+  for(let i=0;i<3;i++)await town(p,i)
+  await done(p);await select(p,'plaza',1)
+  await p.evaluate(()=>{
+    window.heard=[];let previous
+    new MutationObserver(()=>{
+      const now=document.querySelector('.town-object strong')
+      if(now&&now!==previous)window.heard.push(now.textContent)
+      previous=now
+    }).observe(document.querySelector('dialog'),{childList:true,subtree:true})
+  })
+  await game(p,'fountain')
+  let previous=[]
+  for(let length=1;length<=3;length++){
+    await p.getByText('轮到兔兔啦',{exact:true}).waitFor()
+    const notes=await p.evaluate(()=>window.heard.splice(0))
+    assert.equal(notes.length,length);assert.deepEqual(notes.slice(0,-1),previous)
+    for(const name of notes)await button(p,name).tap()
+    previous=notes
+  }
+  await done(p)
+  assert.ok((await slot(p)).save.life.diary.some(e=>e.sticker==='fountain'))
+})
+
+test('a child can pick an outing, a room and a kitchen activity on a small phone without scrolling',async t=>{
+  const p=await open(t,{width:568,height:320})
+  async function visibleControls(selector){
+    for(const viewport of [{width:568,height:320},{width:360,height:640}]){
+      await p.setViewportSize(viewport)
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+      const missing=await p.locator(selector).evaluateAll(nodes=>nodes.filter(node=>{
+        const r=node.getBoundingClientRect()
+        return !r.width||r.x<-.5||r.y<-.5||r.bottom>innerHeight+.5||r.right>innerWidth+.5
+      }).map(node=>node.textContent))
+      assert.deepEqual(missing,[],JSON.stringify(viewport))
+    }
+  }
+  await action(p,'place-group').tap()
+  await visibleControls('.story-nav button,.toy-dock button,.pocket-tools button')
+  await visit(p,'home');await button(p,'选房间').tap()
+  await visibleControls('dialog[open] button')
+  await p.locator('dialog[open] [data-part="3"]').tap();await room(p,'home',3)
+  await visibleControls('.room-menu button,.toy-dock button,.pocket-tools button')
+  await game(p,'cook');await p.locator('.town-work').waitFor()
+  await visibleControls('.town-work button')
+})

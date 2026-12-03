@@ -31,7 +31,7 @@ function mergeList(before, after, current, path) {
 function merge(before, after, current, path) {
   if (equal(before, after)) return current
   if (equal(before, current)) return after
-  if (path.startsWith('life.bag.')) {
+  if (path.startsWith('life.bag.') || /^life\.kitchens\.(home|grand)\./.test(path)) {
     const count = current + after - before
     if (count < 0 || count > 99) throw Error('另一页刚用过书包，请再看一下。')
     return count
@@ -58,7 +58,7 @@ function merge(before, after, current, path) {
     return after.map((piece, i) => piece === (before?.[i] ?? '') ? current[i] : piece)
   }
   if (Array.isArray(after)) {
-    if (['life.album','life.diary','life.breads','life.drawings','life.photos'].includes(path)) {
+    if (['life.album','life.diary','life.breads','life.lunches','life.drawings','life.photos','life.crafts'].includes(path)) {
       return mergeList(before, after, current, path)
     }
     return after
