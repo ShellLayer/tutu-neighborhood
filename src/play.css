@@ -106,7 +106,7 @@
 
 .play-tools .kid-tool {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .kid-tool:hover,.replay:hover,.sound-circle:hover,.travel-button:hover {
@@ -296,12 +296,12 @@
 }
 
 .five .toy-button b {
-  font-size: clamp(14px,1.26vw,19px);
+  font-size: clamp(18px,1.5vw,21px);
 }
 
 .five .toy-button svg {
-  width: 45px;
-  height: 45px;
+  width: 54px;
+  height: 54px;
 }
 
 .travel-tools {
@@ -325,7 +325,7 @@
 
 .pocket-tools .kid-tool {
   background: #f2f2e3;
-  font-size: 14px;
+  font-size: 16px;
   padding: 5px 17px;
 }
 
@@ -388,11 +388,11 @@
   border: 1px solid #d9ddc7;
   border-radius: 15px;
   background: #f5f4e2;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .collect-card span {
-  font: 700 12px system-ui;
+  font: 700 15px system-ui;
   color: #756548;
 }
 
@@ -532,11 +532,8 @@
     gap: 0;
   }
   .five .toy-button svg {
-    width: 38px;
-    height: 38px;
-  }
-  .five .toy-button b {
-    font-size: 13px;
+    width: 48px;
+    height: 48px;
   }
   .toy-row,.toy-row.five {
     gap: 6px;
@@ -642,7 +639,7 @@ dialog.activity-dialog {
   .table-picture { grid-row: 1 / 3; }
   .table-actions { flex-wrap: wrap; }
   .table-actions .toy-button { min-width: 58px; padding: 3px; }
-  .table-actions .toy-art { width: 36px; height: 36px; }
+  .table-actions .toy-art { width: 46px; height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .look-again .wish-fruit { animation: none; } }
 
@@ -677,8 +674,8 @@ dialog.activity-dialog {
     gap: 4px;
   }
   .story-nav .kid-tool {
-    min-width: 63px;
-    font-size: 14px;
+    min-width: 68px;
+    font-size: 16px;
   }
   .toy-button {
     flex: 1;
@@ -692,23 +689,20 @@ dialog.activity-dialog {
     width: 44px;
     height: 44px;
   }
-  .toy-button b {
-    font-size: 16px;
-  }
+  .toy-button b { font-size: 18px; white-space: normal; }
   .toy-dock {
     min-height: 0;
   }
-  .five .toy-button {
-    padding: 4px 0;
-    min-height: 66px;
-  }
-  .five .toy-button b {
-    font-size: 12px;
-  }
-  .five .toy-button svg {
-    width: 34px;
-    height: 34px;
-  }
+  .toy-dock .toy-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .toy-dock .toy-row.five { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .toy-dock .toy-button { min-height: 70px; }
+  .toy-dock .toy-button > svg { width: 50px; height: 50px; flex: none; }
+  .on-street .toy-dock { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .on-street .toy-row.five { display: contents; }
+  .on-street .travel-tools { margin: 0; align-items: center; }
+  .five .toy-button { padding: 4px; min-height: 82px; }
+  .five .toy-button b { font-size: 18px; }
+  .four .toy-button { flex-direction: column; }
   .reward {
     top: 6px;
   }
@@ -731,6 +725,13 @@ dialog.activity-dialog {
   .kid-page {
     width: calc(100% - 14px);
   }
+  .kid-page.in-room,.kid-page.on-street { display: grid; grid-template-areas: "tools" "book"; }
+  .in-room .play-header,.on-street .play-header { grid-area: tools; }
+  .in-room .pocket-tools,.on-street .pocket-tools { grid-area: tools; justify-self: center; z-index: 1; margin: 0; gap: 6px; }
+  .kid-page .play-book { grid-area: book; }
+  .on-street .toy-dock { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .on-street .toy-row.five { display: contents; }
+  .on-street .travel-tools { margin: 0; align-items: center; }
   .play-header {
     min-height: 48px;
   }
@@ -741,7 +742,7 @@ dialog.activity-dialog {
   .play-book,.on-street .play-book {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0,1fr) 205px;
+    grid-template-columns: minmax(0,1fr) clamp(205px,30%,290px);
     grid-template-rows: auto 1fr;
   }
   .story-heading {
@@ -766,15 +767,16 @@ dialog.activity-dialog {
     flex: 1 1 42%;
     flex-direction: column;
     gap: 0;
-    min-height: 53px;
-    padding: 1px 3px;
+    min-height: 63px;
+    padding: 3px;
   }
   .toy-button svg,.five .toy-button svg {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
-  .toy-button b {
-    font-size: 13px;
+  .toy-button b,.five .toy-button b {
+    font-size: 17px;
+    white-space: normal;
   }
   .pocket-tools {
     margin-top: 4px;
@@ -787,7 +789,7 @@ dialog.activity-dialog {
     margin-top: 4px;
   }
   .stage-wrap .room-window,.stage-wrap .map-window {
-    max-height: calc(100svh - 157px);
+    max-height: max(170px,calc(100svh - 106px));
   }
 }
 

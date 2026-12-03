@@ -118,8 +118,8 @@ export async function openRoom(element:HTMLElement, id:Place, part:0|1, startX:n
         this.add.image(0,0,'room').setOrigin(0).setDisplaySize(900,500)
         for (const choice of choices) {
           const [x,y]=choice.object
-          this.add.circle(x,y,7,0xffffff,.94).setStrokeStyle(2,0x846e4c,.85)
-          this.add.circle(x,y,3,0xe7ad54)
+          this.add.circle(x,y,28,0xfffae8,.97).setStrokeStyle(3,0x816442)
+          this.add.image(x,y,'toy-'+choice.key).setDisplaySize(45,45)
         }
         shadow=this.add.ellipse(...pos,46,10,0x352c24,.22).setDepth(2)
         actor=this.add.image(...pos,'actor').setOrigin(.5,figure.sole).setDepth(3)

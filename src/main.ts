@@ -46,6 +46,7 @@ let round:Round|null=null
 let stopActivity:(()=>void)|undefined
 let position:Point=[0,0], destination:Place|null=null, nearby:Place|null=null, arrived:Place|null=null, auto=false, route:Point[]=[], shownTrail:Point[]=[]
 let realTrack:{points:Point[];cumulative:number[];progress:number}|null=null
+let atlasScale=1, atlasObserver:ResizeObserver|undefined
 let zoom=1, viewCenter:Point=[500,305], facingLeft=false, roomFeedback='', toastTimer=0
 let panelMarkup=''
 let searchResults:{name:string;detail:string;point:Point}[]=[], searchId=0, keyboardHint=false
@@ -94,6 +95,7 @@ function parentPage(){
     stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
 }
 function mount(){
+  atlasObserver?.disconnect();atlasObserver=undefined
   if(screen!=='room'||roomId!=='home')radio.stop()
   panelMarkup='';officialMap=false;epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
   if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);return}
@@ -132,6 +134,8 @@ function renderPanel(){
 }
 function setupDemo(){
   const svg=document.querySelector<SVGSVGElement>('#atlas-svg')!
+  atlasObserver=new ResizeObserver(()=>sizeMapSymbols(svg))
+  atlasObserver.observe(svg)
   if(screen==='setup' && draft){
     svg.classList.add('editing');svg.setAttribute('tabindex','0')
     svg.setAttribute('aria-label','手绘街区编辑区，方向键微调选中的地点或路口')
@@ -149,10 +153,27 @@ function setupDemo(){
   updateView()
 }
 function updateView(){
-  const svg=document.getElementById('atlas-svg');if(!svg)return
+  const svg=document.querySelector<SVGSVGElement>('#atlas-svg');if(!svg)return
   const width=1000/zoom,height=610/zoom
   const left=Math.max(0,Math.min(1000-width,viewCenter[0]-width/2)),top=Math.max(0,Math.min(610-height,viewCenter[1]-height/2))
-  svg.setAttribute('viewBox',[left,top,width,height].join(' '))
+  const view=[left,top,width,height].join(' ')
+  if(svg.getAttribute('viewBox')!==view)svg.setAttribute('viewBox',view)
+  sizeMapSymbols(svg)
+}
+function sizeMapSymbols(svg:SVGSVGElement){
+  if(!svg.isConnected)return
+  const scale=svg.getScreenCTM()?.a
+  if(!scale)return
+  svg.classList.toggle('small-atlas',scale<.85)
+  if(Math.abs(atlasScale-scale)<.001)return
+  atlasScale=scale
+  paintPins()
+  const figure=svg.querySelector('#map-child > g')
+  if(figure)figure.setAttribute('transform',mapFigureTransform())
+}
+function mapFigureTransform(){
+  const scale=Math.max(.55,.41/atlasScale)
+  return 'scale('+scale+') translate(-35 -91)'
 }
 function selectLayoutTarget(target:Target){
   if(!draft)return
@@ -175,14 +196,14 @@ function paintPins(){
   const visible=screen==='setup' && draft?draft.pins:pins()
   layer.innerHTML=[...ids.filter(id=>id!==active),active].map(id=>{
     const point=visible[id].point
-    return point?landmark(id,point,id===active):''
+    return point?landmark(id,point,id===active,atlasScale):''
   }).join('')
 }
 function paintActor(){
   if(screen!=='world')return
   if(street){street.child(position,save.life.held);return}
   const layer=document.getElementById('map-child')
-  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="translate(-19 -51) scale(.55)">'+child(save.life.held)+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
+  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="'+mapFigureTransform()+'">'+child(save.life.held)+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
   if(zoom>1){viewCenter=position;updateView()}
 }
 function drawTrail(){
@@ -295,6 +316,7 @@ function moveTrack(amount:number){
 }
 async function go(id:Place){
   if(screen!=='world'||(mode==='amap'&&!street&&!officialMap))return
+  if(autoDoor===id && (auto || busy))return
   autoDoor=id
   const serial=++request;active=id;destination=id;arrived=null;auto=false;busy=false;route=[];shownTrail=[];realTrack=null;drawTrail();paintPins();updateNear()
   if(nearby===id && (mode!=='demo' || distance(position,entrance(id))<1)){enter();return}
@@ -612,7 +634,7 @@ document.addEventListener('click',event=>{
     if(street){if(action==='fit')street.fit();else street.zoom(amount)}
     else if(mode==='demo'){zoom=action==='fit'?1:Math.max(1,Math.min(2.8,zoom+amount*.4));viewCenter=screen==='world'?position:draft?.tool==='road'?streets.corners[draft.corner]:(draft?.pins??pins())[active].point||[500,305];updateView()}
   }
-  else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':roomId);else chime()}
+  else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':interiorCue());else chime()}
   else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
   else if(action==='erase-yes'){void progress.reset().then(()=>{try{storeService('')}catch{}changeBack();toast('已清空本机游戏存档。')},()=>toast('这次没有清空存档，请重试。'))}
 })

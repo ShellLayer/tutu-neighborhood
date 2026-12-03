@@ -27,7 +27,7 @@
 .paint-palette button {padding:5px;border-radius:50%}
 .swatch i {width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff72,transparent 40%),var(--paint);box-shadow:inset 0 -3px 0 #664f391c}
 .tools {gap:6px}
-.studio-notice,.short-line,.page-caption {text-align:center;font-weight:750;font-size:16px}
+.studio-notice,.short-line,.page-caption {text-align:center;font-weight:750;font-size:18px}
 .studio-notice:empty {display:none}
 .studio-notice:not(:empty),.short-line {margin:9px 0}
 .block-board {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:min(100%,420px);margin:auto;padding:8px;border-radius:17px;border:2px solid #ad8f6b;background:repeating-linear-gradient(6deg,#e8ce9f 0 9px,#efd6ac 11px 20px)}

@@ -3,16 +3,23 @@ import lines from './words.json'
 export type Cue = keyof typeof lines
 let player: HTMLAudioElement | undefined
 let last: Cue = 'welcome'
+let playing: Cue|undefined
 export function stopVoice() {
-  if (player) player.pause()
+  player?.pause()
+  playing=undefined
 }
 export function say(cue: Cue, enabled: boolean) {
   last = cue
-  stopVoice()
-  if (!enabled) return
+  if (!enabled) { stopVoice();return }
+  if (cue===playing && player && !player.paused && !player.ended) return
   const audio = player ||= new Audio()
-  audio.src = import.meta.env.BASE_URL + 'voice/' + cue + '.wav'
+  stopVoice()
+  playing=cue
+  audio.src = import.meta.env.BASE_URL + 'voice/' + cue + '.mp3'
   audio.volume = .88
   void audio.play().catch(() => {})
 }
-export function replay(enabled: boolean) { say(last, enabled) }
+export function replay(enabled: boolean) {
+  stopVoice()
+  say(last, enabled)
+}

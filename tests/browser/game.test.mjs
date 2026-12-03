@@ -226,6 +226,51 @@ test('cancel and two parent editors preserve earlier artwork, blocks and indepen
   assert.deepEqual(saved.drawings,[marks]);assert.deepEqual(saved.album,[{kind:'drawing',art:marks}]);assert.deepEqual(saved.board,board)
 })
 
+test('phone street signs, destination cards and room controls stay legible after rotation',async t=>{
+  const ctx=await game(t,{viewport:{width:390,height:844}}, {},false)
+  const p=await page(ctx)
+  const legibleSigns=()=>p.locator('.landmark-sign text').evaluateAll(labels=>
+    labels.length===5 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
+  for(const width of [360,390]){
+    await p.setViewportSize({width,height:844});await p.waitForFunction(()=>window.innerWidth===document.body.scrollWidth)
+    assert.ok(await legibleSigns())
+  }
+  await tap(p,'确认五个地点');await start(p)
+  const size=async(sel)=>p.locator(sel).first().evaluate(node=>({w:node.getBoundingClientRect().width,font:parseFloat(getComputedStyle(node).fontSize)}))
+  assert.ok((await size('[data-action=go] b')).font>=17)
+  assert.ok((await size('[data-action=go] svg')).w>=48)
+  await p.setViewportSize({width:844,height:390})
+  await p.waitForFunction(()=>{const n=document.querySelector('.landmark-sign text');return parseFloat(getComputedStyle(n).fontSize)*n.getScreenCTM().a>=15.8})
+  assert.ok(await legibleSigns());await enter(p,'home')
+  assert.ok((await size('.room-tab img')).w>=40);assert.ok((await size('.room-tab span')).font>=16)
+  assert.ok((await size('[data-action=play] svg')).w>=44);assert.ok((await size('[data-action=play] b')).font>=16)
+})
+
+test('real Mandarin clips play from Pages paths, replay and respect muted navigation',async t=>{
+  const ctx=await game(t)
+  await ctx.addInitScript(()=>{
+    const Native=window.Audio
+    window.heard=[]
+    window.Audio=class extends Native{
+      constructor(...args){
+        super(...args)
+        this.addEventListener('playing',()=>{if(this.currentSrc.includes('/voice/'))window.heard.push(new URL(this.currentSrc).pathname)})
+      }
+    }
+  })
+  const p=await page(ctx);await start(p)
+  await tap(p,'开启声音')
+  await p.waitForFunction(()=>window.heard.length===1)
+  await tap(p,'再听一遍')
+  await p.waitForFunction(()=>window.heard.length===2)
+  const clip=new URL('voice/world.mp3',site).pathname
+  assert.deepEqual(await p.evaluate(()=>window.heard),[clip,clip])
+  await tap(p,'关闭声音');await enter(p,'home')
+  assert.deepEqual(await p.evaluate(()=>window.heard),[clip,clip])
+  await tap(p,'开启声音');await p.waitForFunction(()=>window.heard.length===3)
+  assert.match(await p.evaluate(()=>window.heard.at(-1)),/\/voice\/home(?:0)?\.mp3$/)
+})
+
 test('configured map selects a search result and a map click, saves five pins and follows a walking route',async t=>{
   const ctx=await game(t,{}, {},false)
   await ctx.addInitScript(()=>{if(top===window)localStorage.setItem('tutu-neighborhood.map-service.1','https://map.test')})

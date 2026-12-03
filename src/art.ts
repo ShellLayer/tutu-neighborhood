@@ -61,8 +61,8 @@ function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
   return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="36" ry="6" fill="#899d81" opacity=".22"/><path d="m-28-63 12-8 53 2-11 8Z" fill="#dae1c9" stroke="#9da98d"/><path d="M26-61l11-8v60L26 0Z" fill="#abbba9"/><path d="M-28-63h54V0h-54Z" fill="'+color+'" stroke="#97a38a"/>'+[-50,-34,-18].map(row=>[-20,-5,10].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="1" fill="#8eada9" stroke="#edf0d7" stroke-width="2"/>').join('')).join('')+'</g>'
 }
 function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
-export function landmark(id:Place,point:Point,active:boolean) {
-  const {color,name}=places[id]
+export function landmark(id:Place,point:Point,active:boolean,screenScale:number) {
+  const {color,small:name}=places[id]
   const buildings:Record<Place,()=>string>={
     home:()=>building(0,0,1.13,'#d88c68','#f3d9ab'),
     school:()=>building(0,0,1.26,'#dfa859','#f5dda6')+'<path d="M1-60v-16l17 4-17 5" fill="#e58267" stroke="#9c7556" stroke-width="2"/>',
@@ -71,16 +71,20 @@ export function landmark(id:Place,point:Point,active:boolean) {
     market:()=>building(-22,-3,.78,'#a6b777','#f4e4bd',2)+building(12,1,.92,'#9ab172','#ede0b5',2)
   }
   // Keep the building and its sign on the paper even at a map edge.
-  const dx=Math.min(62,Math.max(0,62-point[0]))-Math.max(0,point[0]-938)
-  const dy=point[1]<88?84-point[1]:-8
-  const signWidth=name.length*15+34
-  const labelY=point[1]+dy>572?-42:7
-  return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+name+'" transform="translate('+point.join(' ')+')">'+
+  const houseScale=Math.max(1,Math.min(2.3,.68/screenScale))
+  const signScale=Math.max(1,1/screenScale)
+  const signWidth=name.length*16+16
+  const half=Math.max(48*houseScale,signWidth*signScale/2+4)
+  const dx=Math.max(half,Math.min(1000-half,point[0]))-point[0]
+  const roof=(id==='school'?77:58)*houseScale
+  const dy=point[1]<roof+8?roof+8-point[1]:-8
+  const labelY=point[1]+dy+30*signScale>610?-28*signScale:3
+  return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
     '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="6" stroke-linecap="round"/>'+
     '<circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
-    '<g transform="translate('+dx+' '+dy+')">'+buildings[id]()+
-    '<g transform="translate(0 '+labelY+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="22" rx="10" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.6:1.4)+'"/>'+
-    '<g transform="translate('+(-signWidth/2+6)+' 3)" color="'+color+'">'+icon(id,16)+'</g><text x="9" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#354b3a">'+name+'</text></g></g></g>'
+    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+buildings[id]()+'</g>'+
+    '<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
+    '<text y="18" text-anchor="middle" font-size="16" font-weight="700" fill="#253c2c">'+name+'</text></g></g></g>'
 }
 export function streetArtwork(nodes:Point[],walks:Point[][]) {
   const road=(stroke:string,size:number,dash='')=>streetEdges.map(([first,last])=>'<path d="M'+nodes[first].join(' ')+'L'+nodes[last].join(' ')+'" fill="none" stroke="'+stroke+'" stroke-width="'+size+'" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>').join('')
@@ -92,5 +96,5 @@ export function streetArtwork(nodes:Point[],walks:Point[][]) {
 export function mapArt() {
   const trees=[[98,67,1],[124,77,.86],[306,126,.8],[330,128,.85],[104,241,1],[127,247,.72],[133,226,.8],[262,265,.85],[284,255,1],[310,265,.8],[410,188,.9],[426,195,.65],[582,184,1.05],[608,183,.87],[628,191,.75],[620,226,.75],[870,207,.95],[893,214,.8],[931,235,.75],[920,399,.95],[900,410,.8],[883,391,.76],[574,384,.8],[599,390,.69],[587,407,.7],[122,425,.8],[138,434,.65],[113,452,.8],[245,406,.77],[262,414,.62],[339,558,.83],[363,565,.72],[604,557,.82],[622,568,.7],[855,563,.86],[881,570,.79],[955,558,.83],[79,570,.82]]
   const artwork=building(314,91,.83,'#95aaa1','#efe1ba')+building(368,97,.73,'#cca081','#f5e0b9')+building(692,93,.8,'#b6aa91','#f7e7c4')+apartment(860,75,.75,'#d5ddd0')+apartment(912,71,.64,'#dbe2d4')+building(805,228,.75,'#bd9f88','#f2dfb9')+building(58,288,.8,'#9ba79b','#e9dfbe')+building(388,263,.87,'#d7a586','#f4e5c1')+building(350,282,.7,'#c19474','#e9d6ae')+apartment(839,383,.82,'#dcdfc2')+apartment(791,389,.65,'#e5dfc2')+building(589,460,.71,'#ccae83','#eee2bc')+building(168,583,.82,'#c89779','#f1deb8')+building(417,580,.7,'#c5ae83','#e4d7ac')+building(784,570,.85,'#baa18c','#edddbc')
-  return '<svg id="atlas-svg" role="img" aria-label="可点击选点的原创手绘街区示意图" viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paperdots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#a3ae84" opacity=".3"/></pattern><pattern id="waterlines" width="32" height="17" patternUnits="userSpaceOnUse"><path d="M3 9q5-3 11 0" fill="none" stroke="#e4f3df" stroke-width="1.5"/></pattern></defs><rect width="1000" height="610" fill="#dfebc9"/><rect width="1000" height="610" fill="url(#paperdots)"/><path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="#a5cebd" stroke="#b8d9bd" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="#a5cdbb" stroke="#c5dcad" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/><g fill="#cddfb8" stroke="#c1d7ad" stroke-width="2"><path d="M239 170 454 149 452 277 229 292Z"/><path d="m507 321 211 13-21 129-194 0Z"/><path d="M23 359q40-30 150-21l12 132-155 18Z"/><path d="m800 163 170-37v116l-179 42Z"/></g>'+Array.from({length:80},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+'<g fill="none" stroke="#e5d5aa" stroke-width="7" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22"/><path d="M542 349q36 59 72 49t81-33"/></g>'+artwork+trees.map(([sceneX,sceneY,scale],index)=>tree(sceneX,sceneY,scale,index)).join('')+'<g fill="#687e69" font-family="Microsoft YaHei,sans-serif" font-size="13" letter-spacing="3"><text x="297" y="224">四季花园</text><text x="554" y="235" fill="#658e82" font-size="12">月牙池</text><text x="805" y="462" transform="rotate(-2 805 462)">风铃街</text></g><g id="street-lines" fill="none" stroke-linecap="round"></g><g id="game-trail"></g><g id="map-pins"></g><g id="map-child" pointer-events="none"></g><g id="junction-handles"></g></svg>'
+  return '<svg id="atlas-svg" role="img" aria-label="可点击选点的原创手绘街区示意图" viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paperdots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#a3ae84" opacity=".3"/></pattern><pattern id="waterlines" width="32" height="17" patternUnits="userSpaceOnUse"><path d="M3 9q5-3 11 0" fill="none" stroke="#e4f3df" stroke-width="1.5"/></pattern></defs><rect width="1000" height="610" fill="#dfebc9"/><rect width="1000" height="610" fill="url(#paperdots)"/><path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="#a5cebd" stroke="#b8d9bd" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="#a5cdbb" stroke="#c5dcad" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/><g fill="#cddfb8" stroke="#c1d7ad" stroke-width="2"><path d="M239 170 454 149 452 277 229 292Z"/><path d="m507 321 211 13-21 129-194 0Z"/><path d="M23 359q40-30 150-21l12 132-155 18Z"/><path d="m800 163 170-37v116l-179 42Z"/></g>'+Array.from({length:80},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+'<g fill="none" stroke="#e5d5aa" stroke-width="7" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22"/><path d="M542 349q36 59 72 49t81-33"/></g>'+artwork+trees.map(([sceneX,sceneY,scale],index)=>tree(sceneX,sceneY,scale,index)).join('')+'<g class="scenery-labels" fill="#687e69" font-family="Microsoft YaHei,sans-serif" font-size="13" letter-spacing="3"><text x="297" y="224">四季花园</text><text x="554" y="235" fill="#658e82" font-size="12">月牙池</text><text x="805" y="462" transform="rotate(-2 805 462)">风铃街</text></g><g id="street-lines" fill="none" stroke-linecap="round"></g><g id="game-trail"></g><g id="map-pins"></g><g id="map-child" pointer-events="none"></g><g id="junction-handles"></g></svg>'
 }

@@ -22,6 +22,16 @@ npm run dev
 3. **点几幅图就能玩。** 点想去的建筑，兔兔会走到门口并进去。屋里可以直接点画中的小熊、番茄、滑梯，也可以点下方相同的图标。圆箭头重听刚才的一句，喇叭控制自动语音。电脑还可用方向键或 WASD 移动，空格进门或和身旁的物品互动，Esc 回到街上。
 4. **一起玩一顿午饭。** 在家提起篮子，到菜市场点番茄，再去爷爷奶奶家点吃面。如果带了两种菜，孩子可以点图选番茄面或青菜面。还可以把幼儿园画的画贴在爷爷家的冰箱上，或穿上轮滑鞋去碰依次亮起的三个路锥。书包里的物品和玩过的贴纸都能点开看。
 
+## 游戏配音
+
+街区和小游戏的 96 条普通话提示由千问 Qwen3-TTS 1.7B CustomVoice 的 Serena 音色预先生成。游戏从本站按需播放 MP3，手机和 GitHub Pages 都可以直接使用。喇叭控制自动提示，圆箭头可以重听当前的一句。幼儿园古诗游戏使用自己的朗读音频。
+
+台词在 `src/words.json`。重新配音时，下载千问官方模型的完整目录，并准备 audio.cpp v0.9.7 的 `audiocpp_cli` 和包含 libmp3lame 的 FFmpeg。进入项目目录执行下面的命令，把路径换成自己的本地文件。修改少量台词时可在末尾加 `--only world welcome`。生成器同时更新 `public/voice/catalog.json` 中的音频与台词校验值。[千问官方模型](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/tree/0c0e3051f131929182e2c023b9537f8b1c68adfe) · [推理工具](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.7)
+
+```sh
+python scripts/make-voice.py --cli /path/to/audiocpp_cli --model /path/to/Qwen3-TTS-12Hz-1.7B-CustomVoice --ffmpeg /path/to/ffmpeg
+```
+
 ## 十个房间
 
 点画面上方的房间照片就能换房。用键盘时，在第一间一直向右走，或在第二间一直向左走，也能穿过房门。画面里的小圆点和下方的大图标都可以点。
