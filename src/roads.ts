@@ -1,18 +1,15 @@
-import type { Point } from './state'
+import { streetCorners, type RoadEdits } from '../shared/neighborhood.mjs'
+import { ids, type Point, type Pins } from './state'
 export const width = 1000, height = 610
-export const nodes: Point[] = [
-  [0,125],[215,155],[495,125],[763,142],[1000,90],
-  [0,326],[197,315],[476,294],[756,315],[1000,272],
-  [0,512],[210,493],[477,487],[719,481],[1000,475],
-  [234,610],[461,610],[701,610],[506,0],[790,0]
-]
-export const edges: [number, number][] = [
+type Edge = [number,number]
+type Network = {nodes:Point[]; edges:Edge[]}
+export const streetEdges: Edge[] = [
   [0,1],[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],[8,9],[10,11],[11,12],[12,13],[13,14],
   [1,6],[6,11],[11,15],[18,2],[2,7],[7,12],[12,16],[19,3],[3,8],[8,13],[13,17]
 ]
 export const distance = (left: Point, right: Point) => Math.hypot(left[0]-right[0], left[1]-right[1])
 export const between = (start: Point, end: Point, ratio: number): Point => [start[0]+(end[0]-start[0])*ratio, start[1]+(end[1]-start[1])*ratio]
-export function nearest(spot: Point) {
+export function nearest(spot: Point, {nodes,edges}:Network) {
   let best = { point: nodes[0], edge: 0, gap: Infinity }
   edges.forEach(([first,last], index) => {
     const start = nodes[first], end = nodes[last], dx=end[0]-start[0], dy=end[1]-start[1]
@@ -22,8 +19,49 @@ export function nearest(spot: Point) {
   })
   return best
 }
-export function findPath(origin: Point, destination: Point): Point[] {
-  const start=nearest(origin), end=nearest(destination)
+// Split each street at the five front walks. Rendering, automatic trips and
+// keyboard movement all use the same junctions, including shared entrances.
+export function neighborhood(pins:Pins, edits:RoadEdits = {}) {
+  const corners=streetCorners.map((point,i)=>edits[i] ?? point)
+  const streets={nodes:corners,edges:streetEdges}
+  const nodes=[...corners], edges:Edge[]=[], drives:Edge[]=[]
+  const splits=streetEdges.map(([from,to])=>[from,to])
+  function nodeAt(point:Point) {
+    const found=nodes.findIndex(existing=>distance(point,existing)<0.001)
+    if(found>=0)return found
+    return nodes.push(point)-1
+  }
+  for(const id of ids){
+    const door=pins[id].point
+    if(!door)continue
+    const snap=nearest(door,streets), curb=nodeAt(snap.point), end=nodeAt(door)
+    const segment=splits[snap.edge]
+    if(!segment.includes(curb))segment.push(curb)
+    if(curb!==end && !drives.some(([a,b])=>a===curb && b===end))drives.push([curb,end])
+  }
+  // A nearer door on the same front walk is a junction that the child can
+  // continue past with the arrow keys.
+  for(const [curb,end] of drives){
+    const start=nodes[curb], far=nodes[end], length=distance(start,far)
+    const stops=nodes.map((point,i)=>({i,along:distance(start,point),remaining:distance(far,point)}))
+      .filter(p=>Math.abs(p.along+p.remaining-length)<1e-6)
+      .sort((a,b)=>a.along-b.along)
+    for(let i=1;i<stops.length;i++){
+      const a=stops[i-1].i,b=stops[i].i
+      if(!edges.some(([x,y])=>(x===a && y===b)||(x===b && y===a)))edges.push([a,b])
+    }
+  }
+  splits.forEach((segment,i)=>{
+    const origin=corners[streetEdges[i][0]]
+    segment.sort((a,b)=>distance(origin,nodes[a])-distance(origin,nodes[b]))
+    for(let j=1;j<segment.length;j++)edges.push([segment[j-1],segment[j]])
+  })
+  const walks=drives.map(([from,to])=>[nodes[from],nodes[to]])
+  return {corners,walks,nodes,edges}
+}
+export function findPath(origin: Point, destination: Point, network:Network): Point[] {
+  const {nodes,edges}=network
+  const start=nearest(origin,network), end=nearest(destination,network)
   if (start.edge === end.edge) return [start.point,end.point]
   const all=[...nodes,start.point,end.point], source=nodes.length, target=source+1
   const pairs=[...edges,...edges[start.edge].map(index=>[source,index]),...edges[end.edge].map(index=>[target,index])]
@@ -44,8 +82,9 @@ export function findPath(origin: Point, destination: Point): Point[] {
   for (let node=target;node!==-1;node=prev[node]) path.unshift(all[node])
   return path
 }
-export function manualStep(pos: Point, dir: Point, length: number): Point {
-  const snap=nearest(pos), pair=edges[snap.edge]
+export function manualStep(pos: Point, dir: Point, length: number, network:Network): Point {
+  const {nodes,edges}=network
+  const snap=nearest(pos,network), pair=edges[snap.edge]
   const junction=pair.find(index=>distance(nodes[index],snap.point)<0.05)
   const options=junction===undefined ? pair : edges.filter(edge=>edge.includes(junction)).map(edge=>edge[0]===junction?edge[1]:edge[0])
   let best: Point | undefined, score=0.42

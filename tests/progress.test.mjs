@@ -10,6 +10,12 @@ test('two tabs can pack even identical drawings without losing either copy',()=>
   const result=mergeProgress(baseline,edit,structuredClone(edit))
   assert.equal(result.life.bag.drawing,2);assert.equal(result.life.drawings.length,2)
 })
+test('corner changes merge on old saves and independent edits survive resetting one corner',()=>{
+  const made={...baseline,demoRoads:{7:[481,301]}},other={...baseline,demoRoads:{3:[760,130]}}
+  assert.deepEqual(mergeProgress(baseline,made,other).demoRoads,{3:[760,130],7:[481,301]})
+  const both={...baseline,demoRoads:{...made.demoRoads,...other.demoRoads}}
+  assert.deepEqual(mergeProgress(made,{...made,demoRoads:{}},both).demoRoads,other.demoRoads)
+})
 test('removing the same gift twice rejects the entire second transfer',()=>{
   const initial=structuredClone(baseline);initial.life.photos=['photo']
   const sent=structuredClone(initial);sent.life.photos=[];sent.life.album.push({kind:'photo',art:'photo'})

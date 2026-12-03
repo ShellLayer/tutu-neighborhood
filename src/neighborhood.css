@@ -1,0 +1,33 @@
+.setup-page button, .topbar button { touch-action: manipulation; }
+.layout-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; }
+.corner-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-block: 1rem; }
+.corner-choice { min-height: 44px; border: 1px solid #c6d4bd; border-radius: .65rem; background: #fafaf0; font-weight: 700; color: #3d5844; }
+.corner-choice[aria-pressed="true"] { background: #355e48; color: #fffaf0; }
+.map-window #atlas-svg.editing { touch-action: none; user-select: none; }
+.map-landmark { cursor: pointer; }
+.editing .map-landmark, .junction { cursor: grab; }
+.editing:active .map-landmark, .editing:active .junction { cursor: grabbing; }
+.editing:focus-visible { outline: 3px solid #44775d; outline-offset: -3px; }
+.junction-hit { fill: transparent; }
+.junction-dot { fill: #407563; stroke: #fff9e6; stroke-width: 3px; }
+.junction text { fill: white; font: 700 15px sans-serif; text-anchor: middle; pointer-events: none; }
+@media (max-width: 900px) {
+  .junction-hit { r: 45px; }
+  .junction-dot { r: 21px; }
+  .junction[aria-current="true"] .junction-dot { r: 25px; }
+  .junction text { font-size: 22px; }
+}
+@media (max-width: 760px) {
+  .setup-page .map-card { width: 100%; }
+}
+@media (max-width: 520px) {
+  .topbar .parent-label { display: none; }
+  .topbar .bar-tools { margin-left: auto; }
+  .topbar .quiet { white-space: nowrap; }
+  .junction-hit { r: 57px; }
+  .junction-dot { r: 25px; }
+  .junction[aria-current="true"] .junction-dot { r: 30px; }
+  .junction text { font-size: 27px; }
+  .layout-tabs button { min-height: 42px; padding-inline: .55rem; }
+  .layout-tabs button svg { display: none; }
+}

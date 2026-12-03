@@ -1,3 +1,5 @@
+import {readRoads} from './neighborhood.mjs'
+
 export const placeIds = ['home','school','grand','mall','market']
 
 export function validPoint(value, mode) {
@@ -10,17 +12,37 @@ export function validPoint(value, mode) {
 export function readEntrances(value) {
   if (!value || !['demo','amap'].includes(value.mode) || !Array.isArray(value.points) ||
       value.points.length!==placeIds.length || !value.points.every(point=>validPoint(point,value.mode))) return null
-  return {mode:value.mode,points:value.points.map(([x,y])=>[x,y])}
+  const preset={mode:value.mode,points:value.points.map(([x,y])=>[x,y])}
+  if(value.mode==='demo' && value.roads!==undefined){
+    const roads=readRoads(value.roads)
+    if(!roads)return null
+    if(Object.keys(roads).length)preset.roads=roads
+  }
+  return preset
 }
 
-// Only these coordinates are shared. No service address, browser settings or game progress.
+// Legacy links contain only doors. Version 2 adds the edited corners of the illustrated map.
 export function familyFragment(entrances) {
-  return '#tutu-family=1/'+entrances.mode+'/'+entrances.points.map(p=>p.join(',')).join('/')
+  const preset=readEntrances(entrances)
+  if(!preset)throw Error('家庭地图无效。')
+  const path=preset.mode+'/'+preset.points.map(p=>p.join(',')).join('/')
+  return preset.roads ? '#tutu-family=2/'+path+'/'+Object.entries(preset.roads).map(([id,p])=>[id,...p].join(',')).join(';') : '#tutu-family=1/'+path
 }
 
 export function parseFamilyFragment(hash) {
-  if (hash.length>500 || !hash.startsWith('#tutu-family=1/')) return null
-  const [mode,...pairs] = hash.slice('#tutu-family=1/'.length).split('/')
+  if (hash.length>500 || !/^#tutu-family=[12]\//.test(hash)) return null
+  const [version,mode,...pairs] = hash.slice('#tutu-family='.length).split('/')
+  let roads
+  if(version==='2'){
+    if(mode!=='demo' || pairs.length!==6)return null
+    roads={}
+    for(const entry of pairs.pop().split(';')){
+      if(!/^\d{1,2},\d{1,3},\d{1,3}$/.test(entry))return null
+      const [id,x,y]=entry.split(',')
+      if(Object.hasOwn(roads,id))return null
+      roads[id]=[Number(x),Number(y)]
+    }
+  }
   if (pairs.some(s=>!/^[-\d.e+]+,[-\d.e+]+$/i.test(s))) return null
-  return readEntrances({mode,points:pairs.map(pair=>pair.split(',').map(Number))})
+  return readEntrances({mode,points:pairs.map(pair=>pair.split(',').map(Number)),roads})
 }

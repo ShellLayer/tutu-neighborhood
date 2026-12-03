@@ -1,13 +1,14 @@
 import { familyFragment, parseFamilyFragment, readEntrances, type Entrances } from '../shared/entrances.mjs'
 import { ids, type Mode, type Pins } from './state'
+import type { RoadEdits } from '../shared/neighborhood.mjs'
 import { button } from './kid-ui'
 
 export type { Entrances }
 export type Household={manager:boolean;preset:Entrances|null}
 const endpoint='/api/family-entrances'
 
-export function confirmedEntrances(mode:Mode,pins:Pins){
-  return ids.every(id=>pins[id].confirmed) ? readEntrances({mode,points:ids.map(id=>pins[id].point)}) : null
+export function confirmedEntrances(mode:Mode,pins:Pins,roads?:RoadEdits){
+  return ids.every(id=>pins[id].confirmed) ? readEntrances({mode,points:ids.map(id=>pins[id].point),roads}) : null
 }
 function parseHousehold(data:{lan?:boolean;manager?:boolean;preset?:unknown}):Household|null{
   return data?.lan===true ? {manager:data.manager===true,preset:readEntrances(data.preset)} : null
@@ -51,6 +52,6 @@ export function sharingPanel(host:Household|null, current:Entrances|null, follow
     (host.manager&&host.preset?button('stop-household','停止共享','btn secondary'):'')+'</div>'+
     (host.manager?'<p>开启后，连接这台主机的新设备会自动获得这五个地点。</p>':''):''
   return '<div class="family-sharing">'+lan+'<h3>家庭试玩链接</h3><p>'+
-    (current?'链接中包含五个地点，请只发给家人。':'先在同一张地图上确认五个入口。')+'</p>'+
+    (current?'链接会带上已保存的家庭地图，请只发给家人。':'先在同一张地图上确认五个入口。')+'</p>'+
     button('make-family-link',host?'生成公网家庭链接':'生成家庭链接','btn secondary',disabled)+'</div>'
 }

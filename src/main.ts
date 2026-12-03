@@ -10,17 +10,20 @@ import { openArcade } from './arcade'
 import './style.css'
 import './play.css'
 import './interiors.css'
+import './neighborhood.css'
+import {junctions} from '../shared/neighborhood.mjs'
+import {LayoutDraft, bindLayout, type Target} from './neighborhood-editor'
 import { sticker } from './stickers'
 import { actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
 import { replay, say, stopVoice, type Cue } from './voice'
-import { child, icon, mapArt, marker } from './art'
+import { child, icon, mapArt, landmark, streetArtwork } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
 import { playTable } from './play-table'
 import { playSong, stopSong, tapNote } from './music'
 import { Street, loadSDK } from './amap'
 import { coordinate, pickerUrl, showOfficialMap } from './official-map'
 import { browserKey, currentService, customService, defaultService, normalizedService, storeService } from './map-service'
-import { between, distance, findPath, manualStep, meters, nearest, travel } from './roads'
+import { between, distance, findPath, manualStep, meters, nearest, neighborhood, travel } from './roads'
 import { cheer, interiors, spotMatches } from './indoors'
 import { changeBack, outfitIsSaved, takeDeparture } from './travel-outfit'
 import { visitGame } from './visiting-games'
@@ -32,6 +35,8 @@ const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById
 const safe=(value:unknown)=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
 let household:Household|null=null, invite:Entrances|null=null
 let save=fresh(), hasHistory=false
+let draft:LayoutDraft|null=null, savingLayout=false
+let streets=neighborhood(save.maps.demo)
 let progress:Awaited<ReturnType<typeof openProgress>>
 let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
 let roomId:Place='home', station=-1,room:RoomHandle|undefined,street:Street|undefined, epoch=0, request=0
@@ -70,7 +75,7 @@ dialog.addEventListener('cancel',dismissRound)
 dialog.addEventListener('close',()=>{if(!dialog.open){dismissRound();void progress?.refresh()}})
 dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
 function header(){
-  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family-places','家庭入口','quiet small')+button('map-settings','地图服务','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family-places','家庭入口','quiet small')+button('map-options','地图选项','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
   if(screen==='room')return '<div class="room-window" id="room-surface" data-part="'+roomPart+'"><div class="loading">'+sticker(roomId,66)+'</div></div>'
@@ -80,8 +85,10 @@ function stageCard(childView=false){
 }
 function parentPage(){
   const real=mode==='amap'
-  const sources='<div class="segmented">'+button('amap','高德地图',real?'selected':'','aria-pressed="'+real+'"')+button('demo','手绘试玩',real?'':'selected','aria-pressed="'+!real+'"')+'</div>'
-  return header()+'<div class="frame page setup-page"><section class="hero"><div><h1>大人先选地点</h1><p>点地图选入口，再逐个确认。以后打开就能玩。</p></div></section><div class="layout"><article class="map-card card"><header class="map-heading"><div class="heading-title"><span class="square">'+icon('map',22)+'</span><div><h2>生活地图</h2><small>'+(real?'高德在线地图':'手绘示意 · 非真实地点')+'</small></div></div>'+sources+'</header>'+
+  const sources=real?button('demo','使用手绘街区','btn secondary compact'):'<div class="segmented layout-tabs" aria-label="调整地图">'+
+    button('layout-places',icon('home',16)+'挪地点',draft?.tool==='place'?'selected':'','aria-pressed="'+(draft?.tool==='place')+'"')+
+    button('layout-roads',icon('point',16)+'调道路',draft?.tool==='road'?'selected':'','aria-pressed="'+(draft?.tool==='road')+'"')+'</div>'
+  return header()+'<div class="frame page setup-page"><section class="hero"><div><h1>'+(real?'大人先选地点':'布置兔兔的街区')+'</h1><p>'+(real?'点地图选入口，再逐个确认。':'家长可以挪动房子和路口，也可以直接使用眼前的布局。')+'</p></div></section><div class="layout"><article class="map-card card"><header class="map-heading"><div class="heading-title"><span class="square">'+icon('map',22)+'</span><div><h2>生活地图</h2><small>'+(real?'高德在线地图':'兔兔的手绘街区')+'</small></div></div>'+sources+'</header>'+
     (real?'<form id="search-form" class="search-line">'+icon('search',17)+'<input id="search-word" placeholder="城市、街道或地点" aria-label="搜索地图地点" maxlength="100"><button type="submit">找地点</button>'+button('city','去城市','','aria-label="移到所填城市"')+'</form><div id="search-results" class="results" role="status"></div>':'')+
     (real?'<form id="coordinate-form" class="coordinate-entry" hidden><a class="btn secondary" href="'+pickerUrl+'" target="_blank" rel="noopener noreferrer">去高德选点 ↗</a><label>粘贴高德复制的经纬度<input id="pin-coordinate" aria-label="高德经纬度" placeholder="经度,纬度" maxlength="350" autocomplete="off"></label><button class="btn primary" type="submit">预览入口</button><small id="coordinate-note" role="status"></small></form>':'')+
     stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
@@ -90,14 +97,23 @@ function mount(){
   if(screen!=='room'||roomId!=='home')radio.stop()
   panelMarkup='';officialMap=false;epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
   if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);return}
+  if(screen==='setup' && mode==='demo')draft??=new LayoutDraft(save.maps.demo,save.demoRoads)
   app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart)
   renderPanel()
   if(screen==='room'){void startRoom(epoch);return}
-  if(mode==='demo'){setupDemo();paintPins();paintActor()}
+  if(mode==='demo'){setupDemo();paintNeighborhood();paintActor();drawTrail()}
   else void startStreet(epoch)
 }
 function placeBadge(id:Place,size=26){return '<span class="place-icon" style="--ink:'+places[id].color+';--wash:'+places[id].tint+'">'+sticker(id,size)+'</span>'}
 function setupPanel(){
+  if(mode==='demo' && draft){
+    const roads=draft.tool==='road', known=confirmed(save.maps.demo)===5
+    const choices=roads?'<div class="corner-list">'+junctions.map((id,i)=>button('corner',''+(i+1),'corner-choice','data-corner="'+id+'" aria-label="选择路口'+(i+1)+'" aria-pressed="'+(draft!.corner===id)+'"')).join('')+'</div>':
+      '<div class="places-list">'+ids.map(id=>button('place',placeBadge(id,32)+'<b>'+places[id].name+'</b>','place-row '+(active===id?'current':''),'data-place="'+id+'" aria-label="设置'+places[id].name+'" aria-pressed="'+(active===id)+'"')).join('')+'</div>'
+    return '<div class="progress-meta"><h2>'+(roads?'选一个路口':'五个地点')+'</h2></div>'+choices+'<div class="panel-actions">'+
+      button('save-layout',icon('check',18)+(known?'保存地图':'确认五个地点'),'btn primary',savingLayout?'disabled':'')+
+      (known?button('cancel-layout','取消调整','btn secondary'):'')+'</div>'
+  }
   const count=confirmed(pins()),current=pins()[active],available=mode==='demo'||!!street||officialMap,all=count===ids.length
   return '<div class="progress-meta"><h2>确认入口</h2><b>'+count+' / 5</b></div><div class="progress-track" aria-label="已确认 '+count+' 个地点">'+ids.map((unused,index)=>'<i class="'+(index<count?'lit':'')+'"></i>').join('')+'</div><div class="places-list">'+ids.map(id=>{
     const selected=active===id,ok=pins()[id].confirmed
@@ -111,18 +127,24 @@ function renderPanel(){
   const offerRide=mode==='amap'&&!!destination&&!busy&&nearby!==destination&&(!realTrack||realTrack.cumulative.at(-1)!>700)
   const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking)
   if(panelMarkup!==markup){side.innerHTML=markup;panelMarkup=markup}
-  const caption=screen==='setup'?(officialMap?'正在设置'+places[active].name+'，从高德复制坐标后可预览、确认。':mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
+  const caption=screen==='setup'&&mode==='demo'&&draft?(draft.tool==='road'?'拖动圆点，或选路口后轻点附近的新位置。':'拖动房子，或选好地点后轻点地图。'):screen==='setup'?(officialMap?'正在设置'+places[active].name+'，从高德复制坐标后可预览、确认。':mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
   if(el('caption').textContent!==caption)el('caption').textContent=caption
 }
 function setupDemo(){
   const svg=document.querySelector<SVGSVGElement>('#atlas-svg')!
+  if(screen==='setup' && draft){
+    svg.classList.add('editing');svg.setAttribute('tabindex','0')
+    svg.setAttribute('aria-label','手绘街区编辑区，方向键微调选中的地点或路口')
+    bindLayout(svg,draft,()=>draft!.tool==='road'?{kind:'road',id:draft!.corner}:{kind:'place',id:active},selectLayoutTarget,paintNeighborhood)
+    updateView();return
+  }
   svg.addEventListener('click',event=>{
     const hit=(event.target as Element).closest<SVGGElement>('[data-pin]')
     if(hit){clickPin(hit.dataset.pin as Place);return}
     const matrix=svg.getScreenCTM();if(!matrix)return
     const worldPoint=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()),point:Point=[worldPoint.x,worldPoint.y]
     if(screen==='setup')pick(point)
-    else if(screen==='world'){autoDoor=null;destination=null;arrived=null;route=findPath(position,point);shownTrail=[...route];auto=true;drawTrail();renderPanel()}
+    else if(screen==='world'){autoDoor=null;destination=null;arrived=null;route=findPath(position,point,streets);shownTrail=[...route];auto=true;drawTrail();renderPanel()}
   })
   updateView()
 }
@@ -132,10 +154,29 @@ function updateView(){
   const left=Math.max(0,Math.min(1000-width,viewCenter[0]-width/2)),top=Math.max(0,Math.min(610-height,viewCenter[1]-height/2))
   svg.setAttribute('viewBox',[left,top,width,height].join(' '))
 }
+function selectLayoutTarget(target:Target){
+  if(!draft)return
+  if(target.kind==='road')draft.corner=target.id
+  else active=target.id
+  paintNeighborhood();renderPanel()
+}
+function paintNeighborhood(){
+  const layouts=screen==='setup'?draft:null
+  streets=neighborhood(layouts?.pins??save.maps.demo,layouts?.roads??save.demoRoads)
+  const layer=document.getElementById('street-lines')
+  if(!layer)return
+  layer.innerHTML=streetArtwork(streets.corners,streets.walks)
+  el('junction-handles').innerHTML=layouts?.handles(streets.corners)??''
+  paintPins()
+}
 function paintPins(){
   if(street){street.markers(pins(),active);return}
   const layer=document.getElementById('map-pins');if(!layer)return
-  layer.innerHTML=[...ids.filter(id=>id!==active),active].map(id=>{const point=pins()[id].point;return point?'<g class="svg-pin" data-pin="'+id+'" transform="translate('+point.join(' ')+')">'+marker(id,id===active,pins()[id].confirmed)+'</g>':''}).join('')
+  const visible=screen==='setup' && draft?draft.pins:pins()
+  layer.innerHTML=[...ids.filter(id=>id!==active),active].map(id=>{
+    const point=visible[id].point
+    return point?landmark(id,point,id===active):''
+  }).join('')
 }
 function paintActor(){
   if(screen!=='world')return
@@ -151,7 +192,7 @@ function drawTrail(){
 function clickPin(id:Place){if(screen==='setup')selectPlace(id);else if(screen==='world')void go(id)}
 function selectPlace(id:Place){
   active=id
-  const point=pins()[id].point
+  const point=(mode==='demo' && draft?draft.pins:pins())[id].point
   if(officialMap){showOfficialMap(el('map-surface'),point);el<HTMLInputElement>('pin-coordinate').value=point?.join(',')||'';el('coordinate-note').textContent=''}
   else if(point){if(street)street.focus(point);else{viewCenter=point;updateView()}}
   paintPins();renderPanel()
@@ -195,7 +236,8 @@ async function startStreet(version:number){
 function resetMotion(){autoDoor=null;request++;busy=false;auto=false;route=[];shownTrail=[];realTrack=null;destination=null;keyboardHint=false}
 function switchMode(next:Mode){
   close();if(screen!=='setup'){screen='setup';nearby=null;arrived=null}
-  if(mode===next)return
+  cover=false;draft=null
+  if(mode===next){parents();return}
   save.followFamily=false;mode=next;save.last=next;active=ids.find(id=>!pins()[id].confirmed)||'home';zoom=1;viewCenter=[500,305];resetMotion();persist();mount()
 }
 document.addEventListener('submit',async event=>{
@@ -213,7 +255,7 @@ document.addEventListener('submit',async event=>{
   try {const results=await street.search(word);if(serial!==searchId)return;searchResults=results;box.innerHTML=results.length?results.map((result,index)=>button('result',icon('point',15)+'<span>'+safe(result.name)+'</span><small>'+safe(result.detail)+'</small>','result','data-index="'+index+'"')).join(''):'没有找到，也可以直接在地图上点选入口。'}
   catch(err){if(serial===searchId)box.textContent=err instanceof Error?err.message:'搜索失败'}
 })
-function entrance(id:Place) {const point=pins()[id].point!;return mode==='demo'?nearest(point).point:point}
+function entrance(id:Place) {return pins()[id].point!}
 function updateNear(){
   const candidates=[...new Set([destination,arrived,...ids].filter((id):id is Place=>!!id))]
   const next=candidates.find(id=>mode==='demo'?distance(position,entrance(id))<17:meters(position,entrance(id))<23||(id===arrived))||null
@@ -255,10 +297,10 @@ async function go(id:Place){
   if(screen!=='world'||(mode==='amap'&&!street&&!officialMap))return
   autoDoor=id
   const serial=++request;active=id;destination=id;arrived=null;auto=false;busy=false;route=[];shownTrail=[];realTrack=null;drawTrail();paintPins();updateNear()
-  if(nearby===id){enter();return}
+  if(nearby===id && (mode!=='demo' || distance(position,entrance(id))<1)){enter();return}
   voice('walk')
   if(mode==='demo'){
-    route=findPath(position,entrance(id));shownTrail=[...route];auto=true;drawTrail();renderPanel();return
+    route=findPath(position,entrance(id),streets);shownTrail=[...route];auto=true;drawTrail();renderPanel();return
   }
   if(officialMap){showOfficialMap(el('map-surface'),entrance(id));voice('ride');renderPanel();return}
   if(!street){renderPanel();return}
@@ -387,7 +429,31 @@ function act(key:string) {
   else{room?.animate(key);if(roomId==='grand')void room?.refresh()}
   persist();reward(cue)
 }
+async function saveLayout(){
+  if(!draft || savingLayout || screen!=='setup' || mode!=='demo')return
+  const edited=draft
+  edited.rebase(save.maps.demo,save.demoRoads)
+  if(ids.some(id=>!edited.pins[id].point))return
+  const nextPins=structuredClone(edited.pins)
+  for(const id of ids)acceptPin(nextPins,id)
+  const previous=save.maps.demo, previousRoads=save.demoRoads, previousFollow=save.followFamily
+  if(JSON.stringify(previous)!==JSON.stringify(nextPins) || JSON.stringify(previousRoads??{})!==JSON.stringify(edited.roads))save.followFamily=false
+  save.maps.demo=nextPins;save.demoRoads={...edited.roads};save.last='demo'
+  savingLayout=true;app.inert=true;renderPanel()
+  const ok=await persist()
+  savingLayout=false;app.inert=false
+  if(draft!==edited || mode!=='demo')return
+  if(!ok){
+    if(save.maps.demo===nextPins){save.maps.demo=previous;save.demoRoads=previousRoads;save.followFamily=previousFollow}
+    renderPanel();return
+  }
+  draft=null;cover=true;zoom=1;viewCenter=[500,305];chime();mount();voice('welcome')
+}
 function parents(){cover=false;screen='setup';resetMotion();arrived=null;nearby=null;stopVoice();mount()}
+function mapOptions(){
+  pop('地图选项','<div class="family-menu">'+button('demo','布置手绘街区','btn primary')+
+    button('amap','使用高德地图','btn secondary')+button('map-settings','高德服务设置','text-btn')+'</div>')
+}
 function mapSettings(){
   const override=customService()
   let fallback=''
@@ -423,7 +489,8 @@ function mapSettings(){
   })
 }
 function installEntrances(preset:Entrances,follow:boolean){
-  mode=preset.mode
+  draft=null;mode=preset.mode
+  if(mode==='demo')save.demoRoads={...preset.roads}
   ids.forEach((id,i)=>{save.maps[mode][id]={point:[...preset.points[i]],confirmed:true}})
   save.last=mode;save.followFamily=follow;hasHistory=true;persist()
 }
@@ -431,10 +498,10 @@ function useEntrances(preset:Entrances,follow:boolean){
   close();resetMotion();installEntrances(preset,follow)
   screen='setup';active='home';nearby=null;arrived=null;cover=true;mount()
 }
-function showSharing(){pop('家庭入口',sharingPanel(household,confirmedEntrances(mode,pins()),save.followFamily===true))}
+function showSharing(){pop('家庭入口',sharingPanel(household,confirmedEntrances(mode,pins(),save.demoRoads),save.followFamily===true))}
 async function manageSharing(publish:boolean,hit:HTMLButtonElement){
   if(!household?.manager)return
-  const preset=publish?confirmedEntrances(mode,pins()):null
+  const preset=publish?confirmedEntrances(mode,pins(),save.demoRoads):null
   if(publish&&!preset)return
   hit.disabled=true
   try {
@@ -445,7 +512,7 @@ async function manageSharing(publish:boolean,hit:HTMLButtonElement){
   }catch(error){hit.disabled=false;toast(error instanceof Error?error.message:'无法更新主机共享。')}
 }
 function showFamilyLink(){
-  const current=confirmedEntrances(mode,pins())
+  const current=confirmedEntrances(mode,pins(),save.demoRoads)
   if(!current)return
   const link=gameLink(current,!!household)
   pop('家庭试玩链接','<p>家人打开后，点一次「使用这五个入口」即可。拿到链接的人能看到这些地点。</p>'+
@@ -458,10 +525,10 @@ async function copyFamilyLink(){
   catch{input.focus();input.select();toast(document.execCommand('copy')?'家庭链接已复制':'请长按或按 Ctrl+C 复制链接')}
 }
 function family(){
-  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'确认或修改五个地点','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-settings','地图服务','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
+  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'调整手绘地图','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-options','地图选项','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
 }
 function info(topic:string) {
-  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>选入口</b>选一个地点，在地图点好入口，再点确认。五处都选好后，把“出发”交给孩子。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
+  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认五个地点后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
   else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图。所选地图服务和高德会收到地点查询和路线坐标。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
   else if(topic==='bag'){
     voice('bag')
@@ -500,6 +567,7 @@ document.addEventListener('click',event=>{
   else if(action==='demo'||action==='amap')switchMode(action)
   else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}
   else if(action==='family')family()
+  else if(action==='map-options')mapOptions()
   else if(action==='map-settings')mapSettings()
   else if(action==='family-places')showSharing()
   else if(action==='publish-household'||action==='stop-household')void manageSharing(action==='publish-household',hit)
@@ -507,7 +575,14 @@ document.addEventListener('click',event=>{
   else if(action==='make-family-link')showFamilyLink()
   else if(action==='copy-family-link')void copyFamilyLink()
   else if(action==='accept-family-link'&&invite){const selected=invite;invite=null;useEntrances(selected,false)}
-  else if(action==='edit-pins'){close();parents()}
+  else if(action==='edit-pins')switchMode('demo')
+  else if((action==='layout-places'||action==='layout-roads') && draft){
+    draft.tool=action==='layout-roads'?'road':'place'
+    mount()
+  }
+  else if(action==='corner' && draft)selectLayoutTarget({kind:'road',id:Number(hit.dataset.corner)})
+  else if(action==='save-layout')void saveLayout()
+  else if(action==='cancel-layout' && !savingLayout){draft=null;cover=true;zoom=1;mount()}
   else if(action==='retry-live')mount()
   else if(action==='hear')replay(true)
   else if(action==='snack'&&screen==='room'&&dialog.open){
@@ -535,7 +610,7 @@ document.addEventListener('click',event=>{
   else if(action==='fit'||action==='zoom-in'||action==='zoom-out'){
     const amount=action==='zoom-in'?1:-1
     if(street){if(action==='fit')street.fit();else street.zoom(amount)}
-    else if(mode==='demo'){zoom=action==='fit'?1:Math.max(1,Math.min(2.8,zoom+amount*.4));viewCenter=screen==='world'?position:pins()[active].point||[500,305];updateView()}
+    else if(mode==='demo'){zoom=action==='fit'?1:Math.max(1,Math.min(2.8,zoom+amount*.4));viewCenter=screen==='world'?position:draft?.tool==='road'?streets.corners[draft.corner]:(draft?.pins??pins())[active].point||[500,305];updateView()}
   }
   else if(action==='sound'){save.sound=!save.sound;persist();syncSound();if(!save.sound){stopVoice();radio.pause()}else if(screen==='world'||screen==='room'||cover)voice(cover?'welcome':screen==='world'?'world':roomId);else chime()}
   else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
@@ -568,7 +643,7 @@ function frame(time:number){
     if(manual||auto){
       if(manual){autoDoor=null;if(auto){auto=false;renderPanel()}if(dir[0])facingLeft=dir[0]<0}
       if(mode==='demo'){
-        if(manual){if(route.length){route=[];shownTrail=[];drawTrail()}arrived=null;position=manualStep(position,dir,dt*115)}
+        if(manual){if(route.length){route=[];shownTrail=[];drawTrail()}arrived=null;position=manualStep(position,dir,dt*115,streets)}
         else {const before=position;position=travel(route,position,dt*151);if(Math.abs(before[0]-position[0])>.01)facingLeft=before[0]>position[0];if(!route.length){auto=false;arrived=destination;renderPanel()}}
       }else if(realTrack){
         const speed=manual?liveDirection(realTrack,dir):1
@@ -582,23 +657,32 @@ function frame(time:number){
 }
 function offerInvite(incoming:ReturnType<typeof takeInvite>){
   if(incoming.invalid){toast('家庭链接不完整，请重新复制。');return}
-  if(!incoming.preset || JSON.stringify(confirmedEntrances(mode,pins()))===JSON.stringify(incoming.preset))return
+  if(!incoming.preset || JSON.stringify(confirmedEntrances(mode,pins(),save.demoRoads))===JSON.stringify(incoming.preset))return
   close();invite=incoming.preset
   pop('使用家庭入口？','<p>家人分享了'+mapName(invite.mode)+'上的家、幼儿园、爷爷奶奶家、商场和菜市场。采用后，已有的游戏作品和书包会保留。</p>'+
     '<div class="dialog-buttons">'+button('accept-family-link','使用这五个入口','btn primary')+button('close','保留当前设置','btn secondary')+'</div>')
 }
 async function boot(){
   progress=await openProgress(slot=>{
-    const oldPins=JSON.stringify(pins())
+    const oldMap=JSON.stringify([pins(),mode==='demo'?save.demoRoads:null])
     Object.assign(save.life,slot.save.life)
     Object.assign(save,{...slot.save,life:save.life})
     hasHistory=slot.played
     if(!hasHistory){
-      mode='demo';active='home';zoom=1;viewCenter=[500,305];close();parents();return
+      draft=null;mode='demo';active='home';zoom=1;viewCenter=[500,305];close();parents();return
     }
     syncSound()
-    if(screen==='setup' && oldPins!==JSON.stringify(pins())){
-      cover=confirmed(pins())===5;mount()
+    if(oldMap!==JSON.stringify([pins(),mode==='demo'?save.demoRoads:null])){
+      if(screen==='setup' && draft && mode==='demo'){
+        draft.rebase(save.maps.demo,save.demoRoads);paintNeighborhood();renderPanel()
+      }else if(screen==='setup'){
+        cover=confirmed(pins())===5;mount()
+      }else if(screen==='world' && mode==='demo'){
+        const target=autoDoor
+        resetMotion();paintNeighborhood();position=nearest(position,streets).point
+        drawTrail();paintActor();updateNear()
+        if(target)void go(target)
+      }
     }
   },toast,()=>!dialog.open)
   save=structuredClone(progress.initial.save);mode=save.last;hasHistory=progress.initial.played
@@ -607,7 +691,6 @@ async function boot(){
   household=await getHousehold()
   if(household?.preset && (!hasHistory||save.followFamily))installEntrances(household.preset,true)
   else if(household && !household.preset && save.followFamily){save.followFamily=false;persist()}
-  if(!hasHistory && navigator.onLine)mode='amap'
   active=ids.find(id=>!pins()[id].confirmed)||'home'
   cover=confirmed(pins())===5
   if(dressed&&cover)startGame()

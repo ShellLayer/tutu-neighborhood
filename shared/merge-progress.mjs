@@ -36,6 +36,15 @@ function merge(before, after, current, path) {
     if (count < 0 || count > 99) throw Error('另一页刚用过书包，请再看一下。')
     return count
   }
+  if (path === 'demoRoads') {
+    const result = {...current}
+    for (const key of new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])) {
+      if (equal(before?.[key],after?.[key])) continue
+      if (after?.[key]) result[key] = after[key]
+      else delete result[key]
+    }
+    return result
+  }
   if (path === 'life.papers') {
     // Each open sketch gets its own id on the first edit. Two children can
     // continue the same original independently, even on an HTTP LAN origin.

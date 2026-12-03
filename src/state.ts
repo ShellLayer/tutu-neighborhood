@@ -1,4 +1,5 @@
 import { placeIds, validPoint } from '../shared/entrances.mjs'
+import { readRoads, type RoadEdits } from '../shared/neighborhood.mjs'
 export { validPoint }
 import { validBoard, validDrawing, type Drawing } from './creations'
 import { blockPieces, instruments, extras, toyNames, type Round } from './pastimes'
@@ -30,7 +31,7 @@ export type Memories = {
   drawings:Drawing[]; pinned:Drawing|null; album:Gift[]; papers:Paper[]; melody:string[]; fruitPlate:boolean
   held:'bear'|'basket'|null; breads:Bread[]; photos:string[]; fridgePhoto:string|null; skateStar:boolean
 }
-export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean; followFamily?: boolean }
+export type Save = { version: 1; last: Mode; maps: Record<Mode, Pins>; life: Memories; sound: boolean; followFamily?: boolean; demoRoads?:RoadEdits }
 export const storageKey = 'tutu-neighborhood.atlas.1'
 export const center: Point = [113.63, 34.751]
 export function newPins(mode: Mode): Pins {
@@ -57,6 +58,7 @@ export function restore(raw: string | null): Save {
       if (validPoint(pin?.point, mode)) clean.maps[mode][id] = { point: pin.point, confirmed: pin.confirmed === true }
     }
     clean.last = saved.last === 'amap' ? 'amap' : 'demo'
+    clean.demoRoads = readRoads(saved.demoRoads) ?? {}
     clean.sound = saved.sound !== false
     clean.followFamily = saved.followFamily === true
     for (const item of Object.keys(itemNames) as Item[]) {

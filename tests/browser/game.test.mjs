@@ -133,6 +133,99 @@ test('wardrobe can retry a missed handshake and the classroom inherits mute on e
   }
 })
 
+async function atlasPoint(p,point){
+  const svg=p.locator('#atlas-svg')
+  await svg.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}))
+  return svg.evaluate((node,[x,y])=>{
+    const screen=new DOMPoint(x,y).matrixTransform(node.getScreenCTM())
+    return {x:screen.x,y:screen.y}
+  },point)
+}
+async function tapAt(p,point){
+  const at=await atlasPoint(p,point)
+  await p.touchscreen.tap(at.x,at.y)
+}
+async function dragTouch(p,from,to){
+  const start=await atlasPoint(p,from),end=await atlasPoint(p,to)
+  const session=await p.context().newCDPSession(p)
+  try{
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]})
+    for(let i=1;i<=5;i++)await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{
+      x:start.x+(end.x-start.x)*i/5,y:start.y+(end.y-start.y)*i/5
+    }]})
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  }finally{await session.detach()}
+}
+function atPin(p,id){
+  return p.locator('#map-pins [data-pin='+id+']').evaluate(node=>{
+    const {e,f}=node.transform.baseVal.getItem(0).matrix
+    return [e,f]
+  })
+}
+function closePoint(a,b){assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<4,JSON.stringify({actual:a,wanted:b}))}
+async function editMap(p){await tap(p,'家长');await tap(p,'调整手绘地图')}
+
+test('touch editing moves buildings and streets, routes to the new doors and shares the same layout',async t=>{
+  const ctx=await game(t,{viewport:{width:844,height:390}}, {},false)
+  const mapRequests=[]
+  ctx.on('request',r=>{if(/amap\.com|map-config|_AMapService/.test(r.url()))mapRequests.push(r.url())})
+  const p=await page(ctx)
+  await button(p,'确认五个地点').waitFor()
+  await dragTouch(p,[195,164],[344,274])
+  const home=await atPin(p,'home');closePoint(home,[344,290])
+  await tap(p,'设置幼儿园')
+  await p.locator('#side [data-place=school][aria-pressed=true]').waitFor()
+  await tapAt(p,[560,350])
+  const school=await atPin(p,'school');closePoint(school,[560,350])
+  await tap(p,'调道路')
+  assert.equal(await p.locator('#junction-handles [data-corner]').count(),9)
+  await dragTouch(p,[476,294],[517,325])
+  const readCorner=()=>p.locator('#junction-handles [data-corner="7"]').evaluate(node=>{
+    const m=node.transform.baseVal.getItem(0).matrix;return [m.e,m.f]
+  })
+  const junction=await readCorner();closePoint(junction,[517,325])
+  await tap(p,'确认五个地点');await button(p,'出发').waitFor()
+  await p.reload();await start(p)
+  assert.equal(await p.locator('#junction-handles [data-corner]').count(),0)
+  assert.deepEqual(await atPin(p,'home'),home);assert.deepEqual(await atPin(p,'school'),school)
+  const actor=()=>p.locator('#map-child').evaluate(e=>{const m=e.transform.baseVal.getItem(0).matrix;return [m.e,m.f]})
+  closePoint(await actor(),home)
+  await p.keyboard.down('ArrowDown')
+  try{await p.waitForFunction(y=>document.querySelector('#map-child').transform.baseVal.getItem(0).matrix.f>y+4,home[1],{timeout:5000})}
+  finally{await p.keyboard.up('ArrowDown')}
+  await p.locator('#map-pins [data-pin=school] text').tap()
+  const path=await p.locator('#game-trail polyline').getAttribute('points')
+  const stops=path.trim().split(/\s+/).map(s=>s.split(',').map(Number))
+  assert.ok(stops.some(q=>Math.hypot(q[0]-junction[0],q[1]-junction[1])<1),path)
+  closePoint(stops.at(-1),school)
+  await room(p,'school');await tap(p,'上街');closePoint(await actor(),school)
+  await tap(p,'家长');await tap(p,'家庭入口');await tap(p,'生成家庭链接')
+  const link=await p.locator('#family-link').inputValue();assert.match(link,/#tutu-family=2\/demo\//)
+  const other=await game(t,{}, {},false), guest=await other.newPage()
+  await guest.goto(link);await tap(guest,'使用这五个入口');await start(guest)
+  assert.deepEqual(await atPin(guest,'school'),school)
+  assert.ok(await guest.locator('#street-lines path').evaluateAll((paths,point)=>paths.some(path=>path.getAttribute('d')?.startsWith('M'+point.join(' ')+'L')),junction))
+  assert.deepEqual(mapRequests,[])
+})
+
+test('cancel and two parent editors preserve earlier artwork, blocks and independent moves',async t=>{
+  const marks=[{brush:'star',color:2,points:[143]}],board=Array(20).fill('');board[16]='arch'
+  const ctx=await game(t,{}, {bag:{drawing:1},drawings:[marks],pinned:marks,fridge:true,board})
+  const a=await page(ctx),b=await page(ctx)
+  await editMap(a);await tap(a,'设置兔兔的家');await tapAt(a,[165,230]);await tap(a,'取消调整')
+  await editMap(a);assert.deepEqual(await atPin(a,'home'),[195,180])
+  await tap(a,'设置兔兔的家');await tapAt(a,[280,230])
+  const home=await atPin(a,'home')
+  await editMap(b);await tap(b,'设置商场');await tapAt(b,[590,420]);const mall=await atPin(b,'mall')
+  await tap(a,'保存地图');await button(a,'出发').waitFor();await b.bringToFront()
+  await tap(b,'保存地图');await button(b,'出发').waitFor()
+  await b.reload();await start(b)
+  assert.deepEqual(await atPin(b,'home'),home);assert.deepEqual(await atPin(b,'mall'),mall)
+  await tap(b,'书包');await tap(b,'看第1张画');await b.locator('dialog .bag-paper path').waitFor()
+  const saved=await life(b)
+  assert.deepEqual(saved.drawings,[marks]);assert.deepEqual(saved.album,[{kind:'drawing',art:marks}]);assert.deepEqual(saved.board,board)
+})
+
 test('configured map selects a search result and a map click, saves five pins and follows a walking route',async t=>{
   const ctx=await game(t,{}, {},false)
   await ctx.addInitScript(()=>{if(top===window)localStorage.setItem('tutu-neighborhood.map-service.1','https://map.test')})
@@ -152,6 +245,7 @@ test('configured map selects a search result and a map click, saves five pins an
     window.tutuMapReady();
   `}))
   const p=await page(ctx)
+  await tap(p,'地图选项');await tap(p,'使用高德地图')
   await p.locator('#test-map-click').waitFor()
   await p.getByRole('textbox',{name:'搜索地图地点'}).fill('郑州');await tap(p,'移到所填城市')
   assert.equal(await p.evaluate(()=>window.testCity),'郑州')
@@ -173,6 +267,7 @@ test('official map coordinates can confirm all five entrances and start without 
   await ctx.route('**/*map-config',r=>r.fulfill({json:{app:'tutu-neighborhood',key:null}}))
   await ctx.route('https://www.amap.com/ssr/embed/**',r=>r.fulfill({contentType:'text/html',body:'<title>地图预览</title>'}))
   const p=await page(ctx)
+  await tap(p,'地图选项');await tap(p,'使用高德地图')
   const field=p.getByRole('textbox',{name:'高德经纬度'})
   await field.waitFor()
   assert.equal(await p.getByRole('link',{name:/去高德选点/}).getAttribute('href'),'https://amap.com/ssr/coordinate-picker')
