@@ -10,15 +10,16 @@ type Actions=StudioActions & {travel:(place:Place,part:number)=>void}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey,place:Place,part:number,actions:Actions) {
   const entry=townGames[key],life=actions.life,controller=new AbortController()
   dialog.classList.add('town-dialog');dialog.setAttribute('aria-label',entry.label)
-  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+entry.icon+' '+entry.label+'</h2><button type="button" data-action="close" aria-label="收起来">×</button></header>'+
+  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+entry.icon+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" aria-label="收起来">×</button></div></header>'+
     '<div class="town-board"><p class="town-hint" role="status"></p><div class="town-stage"></div></div><footer class="town-tray"></footer></section>'
   if(!dialog.open)dialog.showModal()
   const board=dialog.querySelector<HTMLElement>('.town-board')!,stage=dialog.querySelector<HTMLElement>('.town-stage')!
   const tray=dialog.querySelector<HTMLElement>('.town-tray')!,hint=dialog.querySelector<HTMLElement>('.town-hint')!
   board.style.backgroundImage='linear-gradient(#fff8e87a,#fffae758),url("'+roomImage(place,part)+'")'
   let handle:(id:string)=>void=()=>{},committed=false,writing=false
-  const view:TownTable['view']=(words,center,choices,progress)=>{
+  const view:TownTable['view']=(words,center,choices,progress,suggest)=>{
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
+    if(suggest)dialog.querySelector('[data-town="'+suggest+'"]')?.setAttribute('data-suggest','')
     if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
   }
   const finish:TownTable['finish']=(title,center,cue,apply,next)=>{
@@ -67,7 +68,7 @@ function echoGame(t:TownTable,game:PictureGame){
     const tile=game.pieces[sounding]
     const prompt=tile?object(tile[0],tile[1]):object(game.icon)
     t.view(message,prompt,game.pieces.map((piece,i)=>card(String(i),piece,demonstrating)).join('')+
-      card('listen',['🔊','再听一遍'],demonstrating),round-1)
+      card('listen',['🔊','再听一遍'],demonstrating),round-1,demonstrating?undefined:'listen')
   }
   function demonstrate(){
     position=0;demonstrating=true
@@ -110,7 +111,7 @@ function pictureGame(t:TownTable,key:keyof typeof pictureGames){
       center=kind==='make'?craftPicture(key,chosen):object(pieces[target][0],kind==='find'?'':pieces[target][1])
       choices=(kind==='steps'||kind==='find'?order:[0,1,2]).map(i=>card(String(i),pieces[i])).join('')
     }
-    t.view(again?'再看一眼':instruction,center,choices,step)
+    t.view(again?'再看一眼':instruction,center,choices,step,kind==='make'?undefined:String(target))
   }
   render();t.voice(guides[kind])
   t.listen(id=>{

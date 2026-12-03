@@ -14,7 +14,9 @@ import './neighborhood.css'
 import {junctions} from '../shared/neighborhood.mjs'
 import {LayoutDraft, bindLayout, type Target} from './neighborhood-editor'
 import { sticker } from './stickers'
-import { groupButton, roomChoices, actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
+import { desktopBoard, groupButton, roomChoices, roomTabs, actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
+import { installChildGuide } from './child-guide'
+import { postcards } from './discovery'
 import { replay, say, stopVoice, type Cue } from './voice'
 import { child, icon, mapArt, landmark, streetArtwork } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
@@ -32,6 +34,7 @@ import { craftPicture } from './town-table'
 import { pictureGames, isTownGame } from './town-games'
 import { openTownPlay } from './town-play'
 import './town-play.css'
+import './discovery.css'
 import type { RoomHandle } from './room'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
@@ -57,9 +60,56 @@ let zoom=1, viewCenter:Point=[500,305], facingLeft=false, roomFeedback='', toast
 let panelMarkup=''
 let searchResults:{name:string;detail:string;point:Point}[]=[], searchId=0, keyboardHint=false
 let soundContext:AudioContext|undefined, cover=false, autoDoor:Place|null=null, rewardTimer=0
-const voice=(cue:Cue)=>say(cue,save.sound)
+const mouse=matchMedia('(hover:hover) and (pointer:fine)')
+const voice=(cue:Cue)=>say(mouse.matches&&cue==='world'?'mouseMap':mouse.matches&&cue==='paintStart'?'guideDesktopPaint':cue,save.sound)
 const keys=new Set<string>()
 const pins=()=>save.maps[mode]
+const outingsCard=()=>mode==='demo'&&!outings&&desktopBoard.matches
+const headerGroup=()=>mode==='demo'&&!outingsCard()?groupButton(outings):''
+const guide=installChildGuide(app,dialog,{
+  sound:()=>save.sound,
+  available:()=>!document.hidden&&(dialog.open||cover||screen==='world'&&!auto&&!busy||screen==='room'&&!!room&&!room.moving()),
+  suggest:suggestPicture, highlightSpot:key=>room?.highlight(key)
+})
+desktopBoard.addEventListener('change',()=>{
+  if(screen==='setup')return
+  const tabs=app.querySelector('.room-menu')
+  if(tabs)tabs.innerHTML=roomTabs(roomId,roomPart)
+  const group=app.querySelector('.group-slot')
+  if(group)group.innerHTML=headerGroup()
+  if(screen==='world'&&mode==='demo')paintPins()
+  renderPanel();guide.reset()
+})
+function suggestedRoom(){
+  const {bag,kitchens}=save.life
+  if(roomId==='home'||roomId==='grand'){
+    if(Object.values(kitchens[roomId]).some(n=>n>0))return {part:roomId==='home'?4:1,key:'serve'}
+    if(roomId==='grand'&&(bag.drawing||save.life.photos.length))return {part:1,key:'fridge'}
+    if(bag.tomato||bag.greens)return {part:roomId==='home'?3:0,key:'cook'}
+    if(bag.bun)return roomId==='home'?{part:3,key:'packLunch'}:{part:2,key:'shareBread'}
+  }
+  return null
+}
+function suggestPicture(scope:Element):Element|null{
+  const find=(selector:string)=>scope.querySelector(selector)
+  const next=suggestedRoom()
+  if(dialog.open){
+    if(find('.room-choices'))return (next&&find('[data-part="'+next.part+'"]'))||find('.room-choices button[aria-pressed=false]')
+    if(find('.town-work'))return find('[data-suggest]:enabled')||find('.path-stop.lit')||find('[data-town=next]:enabled')||find('[data-town]:enabled')
+    if(find('.studio-body'))return find('[data-suggest]:not(:disabled)')||find('[data-studio=pack]:enabled')||find('.picnic-guest:enabled')||find('.picnic-menu button:enabled')||find('.studio-body button[data-studio]:enabled')
+    if(round)return (round.place==='market'&&round.picks.length<3&&find('[data-toy="'+round.targets[round.picks.length]+'"]'))||find('.table-actions button:enabled')
+    if(find('.arc-controls'))return find('[data-arc=grab]:enabled')||find('[data-arc=again]:enabled')
+    return null
+  }
+  if(cover)return find('[data-action=start]')
+  if(screen==='world'){
+    const {bag,photos}=save.life
+    const id=outings?'plaza':bag.drawing||photos.length?'grand':bag.tomato||bag.greens||bag.bun?'home':'market'
+    return find('[data-action=go][data-place="'+id+'"]:enabled')
+  }
+  if(next&&next.part!==roomPart)return find('.room-menu [data-part="'+next.part+'"]')||find('[data-action=rooms]')
+  return (next&&find('[data-key="'+next.key+'"]:enabled'))||find('[data-action=play]:enabled')
+}
 function toast(text:string){el('toast').textContent=text;el('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('toast').classList.remove('visible'),3600)}
 function persist(){return progress.save(save)}
 function chime(up=false) {
@@ -101,12 +151,13 @@ function parentPage(){
     stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
 }
 function mount(){
+  guide.reset()
   atlasObserver?.disconnect();atlasObserver=undefined
   if(screen!=='room'||roomId!=='home')radio.stop()
   panelMarkup='';officialMap=false;epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
-  if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);return}
+  if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);guide.point();return}
   if(screen==='setup' && mode==='demo')draft??=new LayoutDraft(save.maps.demo,save.demoRoads)
-  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart,mode==='demo'?groupButton(outings):'')
+  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart,headerGroup())
   renderPanel()
   if(screen==='room'){void startRoom(epoch);return}
   if(mode==='demo'){setupDemo();paintNeighborhood();paintActor();drawTrail()}
@@ -133,7 +184,7 @@ function renderPanel(){
   const side=document.getElementById('side');if(!side)return
   const available=mode==='demo'||!!street||officialMap,walking=auto||busy
   const offerRide=mode==='amap'&&!!destination&&!busy&&nearby!==destination&&(!realTrack||realTrack.cumulative.at(-1)!>700)
-  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking,displayedPlaces())
+  const markup=screen==='setup'?setupPanel():screen==='room'?actionDock(roomId,roomPart,!!room):destinationDock(destination,offerRide,available?nearby:null,available,walking,displayedPlaces(),outingsCard())
   if(panelMarkup!==markup){side.innerHTML=markup;panelMarkup=markup}
   const caption=screen==='setup'&&mode==='demo'&&draft?(draft.tool==='road'?'拖动圆点，或选路口后轻点附近的新位置。':'拖动房子，或选好地点后轻点地图。'):screen==='setup'?(officialMap?'正在设置'+places[active].name+'，从高德复制坐标后可预览、确认。':mode==='amap'&&!street?liveStatus||'载入高德地图':'正在设置：'+places[active].name):screen==='room'?roomFeedback:walking?'兔兔在路上':nearby?'到门口啦':'想去哪儿？'
   if(el('caption').textContent!==caption)el('caption').textContent=caption
@@ -202,7 +253,8 @@ function paintPins(){
   const visible=screen==='setup' && draft?draft.pins:pins()
   layer.innerHTML=[...displayedPlaces().filter(id=>id!==active),...displayedPlaces().filter(id=>id===active)].map(id=>{
     const point=visible[id].point
-    return point?landmark(id,point,id===active,atlasScale):''
+    const example=screen==='world'&&desktopBoard.matches?postcards[id].activities[0]:undefined
+    return point?landmark(id,point,id===active,atlasScale,example):''
   }).join('')
 }
 function paintActor(){
@@ -370,6 +422,7 @@ async function startRoom(version:number){
     const surface=el('room-surface');surface.replaceChildren()
     const opened=await openRoom(surface,roomId,roomPart,roomStart,save.life,{
       dir:direction,paused:()=>dialog.open||document.hidden,near:index=>{if(version===epoch)station=index},
+      inspect:key=>{if(version===epoch)guide.scene(key)},
       cross:step=>{if(version===epoch)switchRoom(roomPart+step)},
       choose:key=>{if(version===epoch)play(key)},finished:()=>{if(version===epoch){note(save.life,'mall','滑过了三只路锥！','skated');persist();reward('skated')}}
     })
@@ -586,7 +639,7 @@ function family(){
   pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'调整手绘地图','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-options','地图选项','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
 }
 function info(topic:string) {
-  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认五个地点后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>街上点一座建筑，兔兔会走进去。屋里点小熊、番茄等物品，或点画面旁边相同的图片。积木、乐器、饺子、冰淇淋和水果篮都能点开接着玩。圆箭头可以再听一遍。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
+  if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认五个地点后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>电脑上先把鼠标停在一张地点图片上，听听那里能玩什么，再点一下出发。进屋后可以点房间照片、画面里的物件或旁边的大图。孩子停下来时，小手会指一个可以点的地方。点耳朵可以重听当前玩法。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
   else if(topic==='privacy')pop('隐私与本机存档','<p>这里不需要账户，不会申请 GPS。五个入口、书包和手记留在这个浏览器；换浏览器不会自动同步。</p><p>手绘模式不请求地图服务。高德模式会联网加载地图。所选地图服务和高德会收到地点查询和路线坐标。此游戏的地图由开发者提供。</p><div class="dialog-buttons">'+button('erase','删除本机地点和进度','btn secondary')+button('close','返回游戏','btn primary')+'</div>')
   else if(topic==='bag'){
     voice('bag')
@@ -654,7 +707,7 @@ document.addEventListener('click',event=>{
   else if(action==='save-layout')void saveLayout()
   else if(action==='cancel-layout' && !savingLayout){draft=null;cover=true;zoom=1;mount()}
   else if(action==='retry-live')mount()
-  else if(action==='hear')replay(true)
+  else if(action==='hear'||action==='guide-hear'){guide.point();replay(true)}
   else if(action==='snack'&&screen==='room'&&dialog.open){
     const item=hit.dataset.item||'',cue=shareSnack(save.life,roomId,item)
     if(cue){persist();close();if(roomId==='grand')void room?.refresh();reward(cue,item)}

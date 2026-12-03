@@ -36,9 +36,11 @@ function visibleSides(image:HTMLImageElement) {
 }
 export type RoomHandle = {
   visit(index:number, arrive:()=>void):void; skate():void; animate(key:string):void; refresh():void; destroy():void
+  highlight(key:string|null):void; moving():boolean
 }
 type Controls = {
   dir:()=>Point; near:(index:number)=>void; choose:(key:RoomAction)=>void; finished:()=>void; paused:()=>boolean; cross:(step:-1|1)=>void
+  inspect:(key:string|null)=>void
 }
 
 export async function openRoom(element:HTMLElement, id:Place, part:number, startX:number, life:Memories, control:Controls):Promise<RoomHandle> {
@@ -59,6 +61,16 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   let scene:Phaser.Scene|undefined, actor:Phaser.GameObjects.Image, shadow:Phaser.GameObjects.Ellipse
   let display:Phaser.GameObjects.Image|undefined, held:Phaser.GameObjects.Image|undefined
   let cone:Phaser.GameObjects.Container|undefined, shoes:Phaser.GameObjects.Container|undefined
+  let halo:Phaser.GameObjects.Arc|undefined
+
+  function spotAt(x:number,y:number){
+    let best=1,selected=-1
+    choices.forEach((choice,i)=>{
+      const score=Math.hypot((x-choice.object[0])/85,(y-choice.object[1])/64)
+      if(score<best){best=score;selected=i}
+    })
+    return choices[selected]
+  }
 
   function placeActor(footX:number, floorY:number, lift=0, stride=0) {
     const h=childHeightAt(reference,floorY)
@@ -121,22 +133,28 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
           this.add.circle(x,y,28,0xfffae8,.97).setStrokeStyle(3,0x816442)
           this.add.image(x,y,'toy-'+choice.key).setDisplaySize(45,45)
         }
+        halo=this.add.circle(0,0,36,0xffffdd,.08).setStrokeStyle(5,0xffc44f).setDepth(5).setVisible(false)
         shadow=this.add.ellipse(...pos,46,10,0x352c24,.22).setDepth(2)
         actor=this.add.image(...pos,'actor').setOrigin(.5,figure.sole).setDepth(3)
         if (life.held) held=this.add.image(...pos,'toy-'+life.held).setDepth(4)
         placeActor(...pos)
         void refresh()
         this.game.canvas.setAttribute('aria-label',name+'，点物品或用方向键走动')
+        const canvas=this.game.canvas
+        canvas.addEventListener('pointermove',event=>{
+          if(event.pointerType!=='mouse'||event.buttons||control.paused())return
+          const box=canvas.getBoundingClientRect()
+          const spot=spotAt((event.clientX-box.left)*900/box.width,(event.clientY-box.top)*500/box.height)
+          canvas.style.cursor=spot?'pointer':''
+          control.inspect(spot?.key??null)
+        })
+        canvas.addEventListener('pointerleave',()=>control.inspect(null))
         this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
           if (control.paused()) return
           const {x,y}=this.cameras.main.getWorldPoint(pointer.x,pointer.y)
           if (coneIndex>=0 && distance([x,y],cones[coneIndex])<57) {moveTo(cones[coneIndex]);return}
-          let best=1, selected=-1
-          choices.forEach((choice,i)=>{
-            const score=Math.hypot((x-choice.object[0])/85,(y-choice.object[1])/64)
-            if (score<best) {best=score;selected=i}
-          })
-          if (selected>=0) control.choose(choices[selected].key)
+          const selected=spotAt(x,y)
+          if (selected) control.choose(selected.key)
           else moveTo([Phaser.Math.Clamp(x,34,866),Phaser.Math.Clamp(y,323,480)])
         })
       },
@@ -174,6 +192,12 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
     }
   })
   return {
+    highlight(key){
+      const choice=choices.find(item=>item.key===key)
+      if(choice)halo?.setPosition(...choice.object).setVisible(true)
+      else halo?.setVisible(false)
+    },
+    moving:()=>!!target||!!slidePose||coneIndex>=0,
     visit(index,callback) {
       if (!choices[index]) return
       if (coneIndex>=0) {coneIndex=-1;markCone()}

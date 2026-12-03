@@ -15,7 +15,7 @@ export function craftPicture(key:keyof typeof pictureGames,picks:readonly number
 }
 export type TownTable={
   life:Memories; place:Place; signal:AbortSignal; sound:()=>boolean; voice:(cue:Cue)=>void
-  view:(hint:string,center:string,choices:string,progress?:number)=>void
+  view:(hint:string,center:string,choices:string,progress?:number,suggest?:string)=>void
   listen:(run:(id:string)=>void)=>void
   finish:(title:string,center:string,cue:Cue,apply?:()=>boolean,next?:'dining'|'picnic')=>void
   travel:(place:Place,part:number)=>void

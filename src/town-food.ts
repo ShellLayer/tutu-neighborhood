@@ -50,7 +50,7 @@ function serve(t:TownTable,house:Kitchen){
   const stock=t.life.kitchens[house],ready=recipes.filter(id=>stock[id]>0)
   if(!ready.length){
     t.view('先去厨房做一碗面',object('🍽️'),card('kitchen',['🍳','去厨房']))
-    t.listen(()=>t.travel(house,house==='home'?3:0));return
+    t.voice('guideKitchenEmpty');t.listen(()=>t.travel(house,house==='home'?3:0));return
   }
   let dish:Dish|undefined
   const seated=new Set<string>()
@@ -61,7 +61,7 @@ function serve(t:TownTable,house:Kitchen){
     t.view('给每个人盛一碗',object('🍲',dishNames[dish!]),guests.map(([face,name],i)=>card('seat'+i,[seated.has('seat'+i)?'🍜':face,name],seated.has('seat'+i))).join(''),seated.size)
   }
   t.listen(id=>{
-    if(!dish){if(ready.includes(id as Dish)){dish=id as Dish;seats()}return}
+    if(!dish){if(ready.includes(id as Dish)){dish=id as Dish;seats();t.voice('guideSeats')}return}
     if(!['seat0','seat1','seat2'].includes(id)||seated.has(id))return
     seated.add(id)
     if(seated.size<3){seats();return}
@@ -81,7 +81,7 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
   }
   if(key==='packLunch'&&t.life.bag.lunchbox>=99){
     t.view('便当盒装满啦',object('🍱'),card('picnic',['🪁','去公园野餐']))
-    t.listen(()=>t.travel('plaza',0));return
+    t.voice('lunchPacked');t.listen(()=>t.travel('plaza',0));return
   }
   let bread:Bread|undefined
   const options:Tile[]=key==='breakfast'?[['🥛','配牛奶'],['🍓','抹果酱']]:
@@ -92,7 +92,8 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
     if(!bread){
       if(!varieties.includes(id as Bread)||!breadCount(t.life,id as Bread))return
       bread=id as Bread
-      t.view(key==='packLunch'?'便当里再放什么？':key==='shareBread'?'分给谁？':'早餐怎么吃？',object(loaves[bread][0]),options.map((tile,i)=>card('with'+i,tile)).join(''));return
+      t.view(key==='packLunch'?'便当里再放什么？':key==='shareBread'?'分给谁？':'早餐怎么吃？',object(loaves[bread][0]),options.map((tile,i)=>card('with'+i,tile)).join(''))
+      t.voice(key==='packLunch'?'guideBreadDrink':key==='shareBread'?'guideBreadWho':'guideBreadSide');return
     }
     const tile=options[id==='with0'?0:id==='with1'?1:-1]
     if(!tile)return
@@ -112,14 +113,15 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
 function picnic(t:TownTable){
   if(!t.life.bag.lunchbox){
     t.view('回家装一盒野餐便当吧',object('🧺'),card('home',['🏠','回家装便当']))
-    t.listen(()=>t.travel('home',3));return
+    t.voice('guidePicnicHome');t.listen(()=>t.travel('home',3));return
   }
   const packed=t.life.lunches[0]??{bread:'roll',drink:'water'}
   const bread=loaves[packed.bread],drink=packed.drink==='water'?'💧':'🥛'
   let open=false
   t.view('铺好野餐垫',object('🧺'),card('mat',['🟩','铺垫子']))
+  t.voice('guidePicnicMat')
   t.listen(id=>{
-    if(!open&&id==='mat'){open=true;t.view('打开便当盒',object('🟩'),card('box',['🍱','打开便当']));return}
+    if(!open&&id==='mat'){open=true;t.view('打开便当盒',object('🟩'),card('box',['🍱','打开便当']));t.voice('guidePicnicBox');return}
     if(!open||id!=='box')return
     t.finish('在公园吃了从家带来的'+bread[1]+'便当',object(bread[0],drink),'picnicDone',()=>{
       if(!t.life.bag.lunchbox)return false

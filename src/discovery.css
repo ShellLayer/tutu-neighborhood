@@ -1,0 +1,49 @@
+.start-adventure>span[aria-hidden] {font-size:32px;line-height:1}
+.listen-again>span {font-size:25px;line-height:1}
+.town-tools {display:flex;gap:6px}
+.group-slot:empty {display:none}
+.workshop .studio-ear {margin-left:auto;background:#fffaf0;border:1px solid #d2c6a9;border-radius:12px;min-width:44px;min-height:44px;font-size:24px}
+.workshop .studio-ear+.studio-close {margin-left:0}
+.guide-linked:is(button),.guide-target {outline:3px solid #bd761b;outline-offset:-3px}
+.map-landmark.guide-linked .landmark-sign rect {fill:#fff0bb;stroke:#9e6220;stroke-width:3}
+.map-landmark.guide-linked .landmark-building {filter:drop-shadow(0 0 5px #eaa131)}
+.guide-finger {position:fixed;z-index:20;display:block;pointer-events:none;font:40px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 2px 1px #59411c8c);transform:rotate(-21deg);transform-origin:28% 10%}
+@media(prefers-reduced-motion:no-preference){
+  .guide-finger {animation:show-tap 1.25s ease-in-out 2}
+  @keyframes show-tap {0%,100%{transform:translate(3px,5px) rotate(-21deg)}48%{transform:translate(-2px,-3px) rotate(-21deg)}}
+}
+@media(min-width:1000px) and (min-height:600px){
+  .kid-page.on-street,.kid-page.in-room {width:min(1510px,calc(100% - clamp(32px,5vw,80px)),calc((100vh - 189px)*2.8));max-width:none;padding-bottom:6px}
+  .kid-page .play-header {min-height:clamp(54px,7vh,76px)}
+  .kid-page .play-book {width:100%;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(310px,1fr)}
+  .on-street .play-book {grid-template-areas:"heading heading" "scene toys"}
+  .in-room .play-book {grid-template-areas:"heading heading" "scene toys" "rooms rooms"}
+  .kid-page .story-heading {grid-area:heading;min-height:52px;padding:4px 18px}
+  .kid-page .stage-wrap {grid-area:scene;min-width:0;align-self:center}
+  .kid-page .toy-dock {grid-area:toys;min-width:0;align-content:center;display:grid;padding:clamp(8px,1.05vw,16px);border-left:1px solid #d6d9c2}
+  .on-street .toy-row.five,.in-room .toy-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1vh,12px)}
+  .five .place-postcard {min-width:0;position:relative;overflow:hidden;display:flex;align-items:stretch;flex-direction:column;justify-content:start;gap:0;padding:0;border-width:2px;border-radius:15px}
+  .postcard-picture {display:block;width:100%;height:clamp(50px,10.5vh,110px);background:#e1d8bf}
+  .postcard-picture img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+  .postcard-name {display:flex;min-height:37px;align-items:center;gap:6px;padding:2px 6px}
+  .place-postcard .postcard-name svg {width:28px;height:28px}
+  .place-postcard .postcard-name b {font-size:clamp(17px,1.45vw,22px)}
+  .postcard-toys {position:absolute;right:4px;bottom:34px;display:flex;gap:2px}
+  .postcard-toys i {display:grid;place-items:center;background:#fffaf0f5;border:1px solid #b7a485;border-radius:50%;box-shadow:0 2px 3px #43372432}
+  .place-postcard .postcard-toys svg {width:clamp(32px,3vw,48px);height:clamp(32px,3vw,48px)}
+  .five .explore-postcard {background:#e6f1df;border-style:dashed;border-color:#91aa85}
+  .place-postcard.guide-target,.place-postcard.guide-linked {outline-offset:-4px;border-color:#9e6220}
+  .on-street .travel-tools {margin-top:7px}
+  .on-street .travel-button {min-height:39px;padding-block:3px}
+  .in-room .toy-button {min-width:0;min-height:clamp(83px,13vh,150px);padding:6px 3px;gap:4px;flex-direction:column;border-radius:18px}
+  .in-room .toy-button>svg {width:clamp(54px,5.2vw,88px);height:clamp(54px,5.2vw,88px)}
+  .in-room .toy-button b {font-size:clamp(18px,1.5vw,24px)}
+  .in-room .room-menu {grid-area:rooms;gap:clamp(6px,1vw,15px);padding:7px 12px;flex-wrap:nowrap}
+  .in-room .room-tab {padding:4px 9px 4px 4px;gap:7px}
+  .in-room .room-tab img {width:clamp(60px,6.6vw,103px);height:clamp(36px,5.5vh,64px);object-fit:cover}
+  .in-room .room-tab span {font-size:clamp(17px,1.5vw,22px)}
+  .kid-page .pocket-tools {margin:8px auto 0}
+  .town-dialog#dialog {width:min(780px,76vw)}
+  .town-work {height:min(72vh,610px)}
+  .town-card i {font-size:clamp(45px,5vw,67px)}
+}

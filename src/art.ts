@@ -62,7 +62,7 @@ function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
   return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="36" ry="6" fill="#899d81" opacity=".22"/><path d="m-28-63 12-8 53 2-11 8Z" fill="#dae1c9" stroke="#9da98d"/><path d="M26-61l11-8v60L26 0Z" fill="#abbba9"/><path d="M-28-63h54V0h-54Z" fill="'+color+'" stroke="#97a38a"/>'+[-50,-34,-18].map(row=>[-20,-5,10].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="1" fill="#8eada9" stroke="#edf0d7" stroke-width="2"/>').join('')).join('')+'</g>'
 }
 function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
-export function landmark(id:Place,point:Point,active:boolean,screenScale:number) {
+export function landmark(id:Place,point:Point,active:boolean,screenScale:number,example?:string) {
   const {color,small:name}=places[id]
   const buildings:Partial<Record<Place,()=>string>>={
     home:()=>building(0,0,1.13,'#d88c68','#f3d9ab'),
@@ -80,11 +80,14 @@ export function landmark(id:Place,point:Point,active:boolean,screenScale:number)
   const roof=(id==='school'?77:58)*houseScale
   const dy=point[1]<roof+8?roof+8-point[1]:-8
   const labelY=point[1]+dy+30*signScale>610?-28*signScale:3
+  const badgeY=Math.max(-roof+7*signScale,22*signScale-point[1]-dy)
+  const badgeX=point[0]+dx+65*signScale>1000?-35:35
+  const badge=example?'<g class="landmark-example" aria-hidden="true" transform="translate('+badgeX*signScale+' '+badgeY+') scale('+signScale+')"><circle r="21" fill="#fff8e6" stroke="'+color+'" stroke-width="2"/>'+stickerAt(example,-17,-17,34)+'</g>':''
   return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
     '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="6" stroke-linecap="round"/>'+
     '<circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
     '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+(buildings[id]?.()??'<ellipse cy="-5" rx="34" ry="10" fill="'+color+'" opacity=".23"/><text y="-9" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="54">'+placeEmoji[id]+'</text>')+'</g>'+
-    '<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
+    badge+'<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
     '<text y="18" text-anchor="middle" font-size="16" font-weight="700" fill="#253c2c">'+name+'</text></g></g></g>'
 }
 export function streetArtwork(nodes:Point[],walks:Point[][]) {

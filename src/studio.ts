@@ -16,7 +16,7 @@ export function openStudio(dialog:HTMLDialogElement,key:StudioKey,actions:Studio
   const controller=new AbortController(), signal=controller.signal
   dialog.classList.add('studio-dialog')
   dialog.setAttribute('aria-label',titles[key])
-  dialog.innerHTML=`<section class="workshop" data-studio-room="${key}"><header>${sticker(key,40)}<h2>${titles[key]}</h2><button type="button" data-action="close" class="studio-close" aria-label="收起来">${icon('close',24)}</button></header><div class="studio-body"></div></section>`
+  dialog.innerHTML=`<section class="workshop" data-studio-room="${key}"><header>${sticker(key,40)}<h2>${titles[key]}</h2><button type="button" class="studio-ear" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" class="studio-close" aria-label="收起来">${icon('close',24)}</button></header><div class="studio-body"></div></section>`
   if(!dialog.open)dialog.showModal()
   const body=dialog.querySelector<HTMLElement>('.studio-body')!
   const table:Table={...actions,body,signal,clicks(run){
@@ -68,6 +68,8 @@ function paint(t:Table){
     <div class="studio-actions"><div class="tools">${brushes.map(type=>control(type,brushNames[type],brushIcon(type),`aria-pressed="${brush===type}"`)).join('')}${control('undo','撤一笔','↶','disabled')}</div>
     ${control('pack','装进书包',sticker('bag',33)+'<span>装好</span>','class="studio-ok" disabled')}</div><p class="studio-notice" role="status">${full?'书包里的画装满啦':''}</p>`
   const svg=t.body.querySelector<SVGSVGElement>('.paint-paper')!,ink=svg.querySelector('g')!
+  const firstColor=t.body.querySelector('.swatch')!
+  firstColor.setAttribute('data-suggest','')
   const undo=t.body.querySelector<HTMLButtonElement>('[data-studio="undo"]')!,pack=t.body.querySelector<HTMLButtonElement>('[data-studio="pack"]')!
   const sync=()=>{undo.disabled=!marks.length;pack.disabled=!marks.length||t.life.bag.drawing>=99}
   function display(){
@@ -121,6 +123,7 @@ function paint(t:Table){
     if(palette)color=Number(key.slice(5))
     else if(brushes.includes(key as Brush))brush=key as Brush
     else return
+    firstColor.removeAttribute('data-suggest');svg.setAttribute('data-suggest','')
     const group=palette?'.paint-palette':'.tools'
     t.body.querySelectorAll(`${group} [aria-pressed]`).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
   })
@@ -135,6 +138,8 @@ function blocks(t:Table){
     <div class="block-pieces">${tools.map(key=>control(key,toyNames[key]||'拿走',key==='remove'?'⌫':sticker(key,44),`aria-pressed="${key===piece}"`)).join('')}</div>
     <div class="studio-actions">${control('undo','撤一步','↶','disabled')}${control('done','搭好了',sticker('blocks',32)+'搭好了','class="studio-ok"')}</div>`
   const cells=[...t.body.querySelectorAll<HTMLButtonElement>('.block-board button')]
+  const firstPiece=t.body.querySelector('.block-pieces button')!
+  firstPiece.setAttribute('data-suggest','')
   const undo=t.body.querySelector<HTMLButtonElement>('[data-studio="undo"]')!
   function cell(i:number){
     cells[i].innerHTML=board[i]?woodBlock(board[i]):'<i aria-hidden="true">＋</i>'
@@ -143,7 +148,10 @@ function blocks(t:Table){
   cells.forEach((_,i)=>cell(i))
   t.clicks((key,button)=>{
     if(tools.includes(key)){
-      piece=key;t.body.querySelectorAll('.block-pieces button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));return
+      piece=key;t.body.querySelectorAll('.block-pieces button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)))
+      t.body.querySelector('[data-suggest]')?.removeAttribute('data-suggest')
+      const floor=key==='remove'?board.findIndex(Boolean):board.lastIndexOf('')
+      cells[floor]?.setAttribute('data-suggest','');return
     }
     if(key==='done'){
       if(history.length){note(t.life,'home','摆好了自己的积木天地','blocks');t.save()}
@@ -155,6 +163,7 @@ function blocks(t:Table){
     }else if(key.startsWith('cell')){
       const i=Number(key.slice(4)),next=piece==='remove'?'':piece
       if(board[i]!==next){history.push({i,previous:board[i]});board[i]=next;cell(i);t.life.board=[...board];t.save()}
+      t.body.querySelector('[data-suggest]')?.removeAttribute('data-suggest');firstPiece.setAttribute('data-suggest','')
     }
     undo.disabled=!history.length
   })
