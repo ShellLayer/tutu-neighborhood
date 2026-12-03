@@ -107,13 +107,25 @@ test('a bakery purchase can be served for breakfast, shared with grandpa or pack
 })
 test('all 31 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
   const p=await open(t,{width:844,height:390})
+  const backgrounds=new Map()
+  p.on('response',response=>{
+    const match=new URL(response.url()).pathname.match(/\/rooms\/([a-z]+-\d+)\.webp$/)
+    if(match&&response.ok())backgrounds.set(match[1],response.url())
+  })
   for(const [id,count] of Object.entries(counts)){
     await visit(p,id)
     for(let i=0;i<count;i++){
       await select(p,id,i)
       assert.ok(await p.locator('button[data-action=play]:enabled').count()>=2,id+'/'+i)
-      const art=p.locator('.room-menu button[aria-pressed=true] img')
-      assert.ok(await art.evaluate(async image=>{await image.decode();return image.naturalWidth>=850}),id+'/'+i)
+      const key=id+'-'+i
+      assert.ok(backgrounds.has(key),key)
+      const width=await p.evaluate(async src=>{
+        const backdrop=new Image()
+        backdrop.src=src
+        await backdrop.decode()
+        return backdrop.naturalWidth
+      },backgrounds.get(key))
+      assert.ok(width>=850,key)
     }
   }
   await visit(p,'ersha');await select(p,'ersha',1);await game(p,'stampPrint')

@@ -71,6 +71,10 @@ const guide=installChildGuide(app,dialog,{
   available:()=>!document.hidden&&(dialog.open||cover||screen==='world'&&!auto&&!busy||screen==='room'&&!!room&&!room.moving()),
   suggest:suggestPicture, highlightSpot:key=>room?.highlight(key)
 })
+document.addEventListener('error',event=>{
+  const picture=event.target
+  if(picture instanceof HTMLImageElement&&picture.matches('.scene-thumbnail img'))picture.style.visibility='hidden'
+},true)
 desktopBoard.addEventListener('change',()=>{
   if(screen==='setup')return
   const tabs=app.querySelector('.room-menu')

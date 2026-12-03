@@ -25,9 +25,13 @@ export function toy(action:string,key:string,label:string,extra='',cls=''){
 export function welcome(sound:boolean){
   return '<div class="kid-page">'+playHeader(sound)+'<div class="welcome-card"><div class="cover-sky" aria-hidden="true"><i></i><i></i><i></i></div><div class="cover-shape"></div><div class="welcome-hero">'+avatarIcon(138)+'</div><h1>兔兔，出发啦！</h1><div class="cover-toys" aria-hidden="true">'+ids.map(id=>sticker(id,42)).join('')+'</div>'+button('start','<span aria-hidden="true">👣</span> 出发'+icon('arrow',24),'start-adventure','aria-label="出发" data-guide="guideStart"')+'</div></div>'
 }
+function sceneThumbnail(room:Place,index:number,symbol:string,cls:string){
+  return '<i class="scene-thumbnail '+cls+'" aria-hidden="true">'+sticker(symbol,56)+
+    '<img alt="" src="'+roomImage(room,index,'thumbnail')+'"></i>'
+}
 function roomTab(room:Place,index:number,selected:number){
   const item=interiors[room][index]
-  return button('switch-room','<img alt="" src="'+roomImage(room,index)+'"><span>'+item.name+'</span>','room-tab','data-part="'+index+'" data-guide="'+roomPreview(room,index)+'" aria-label="去'+item.name+'" aria-pressed="'+(selected===index)+'"')
+  return button('switch-room',sceneThumbnail(room,index,item.choices[0].key,'room-picture')+'<span>'+item.name+'</span>','room-tab','data-part="'+index+'" data-guide="'+roomPreview(room,index)+'" aria-label="去'+item.name+'" aria-pressed="'+(selected===index)+'"')
 }
 export function roomChoices(room:Place,part:number){
   return '<div class="room-choices">'+interiors[room].map((_,i)=>roomTab(room,i,part)).join('')+'</div>'
@@ -54,10 +58,10 @@ export function destinationDock(active:Place|null,ride:boolean,door:Place|null,r
     if(!desktopBoard.matches)return toy('go',id,places[id].small,attrs,active===id?'picked':'')
     const preview=postcards[id]
     const activities=preview.activities.map(key=>'<i data-example="'+key+'">'+sticker(key,37)+'</i>').join('')
-    return button('go','<span class="postcard-picture"><img alt="" src="'+roomImage(id,preview.room)+'"></span><span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
+    return button('go',sceneThumbnail(id,preview.room,id,'postcard-picture')+'<span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
   })
   if(outingsCard){
-    cards.push(button('place-group','<span class="postcard-picture"><img alt="" src="'+roomImage('plaza',0)+'"></span><span class="postcard-name">'+icon('arrow',26)+'<b>更多地点</b></span><span class="postcard-toys" aria-hidden="true"><i>'+sticker('hospital',37)+'</i><i>'+sticker('flyKite',37)+'</i></span>','toy-button place-postcard explore-postcard','aria-label="更多地点" data-guide="guideOutings"'))
+    cards.push(button('place-group',sceneThumbnail('plaza',0,'flyKite','postcard-picture')+'<span class="postcard-name">'+icon('arrow',26)+'<b>更多地点</b></span><span class="postcard-toys" aria-hidden="true"><i>'+sticker('hospital',37)+'</i><i>'+sticker('flyKite',37)+'</i></span>','toy-button place-postcard explore-postcard','aria-label="更多地点" data-guide="guideOutings"'))
   }
   return '<div class="toy-row five'+(list.length>5?' outings-row':'')+'">'+cards.join('')+'</div>'+
     ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进入'+places[door].small+'"'):'')+'</div>':'')

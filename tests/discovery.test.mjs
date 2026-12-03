@@ -17,6 +17,8 @@ test('every pictured destination and room advertises real activities backed by M
       assert.ok(card.activities.every(key=>games.includes(key)),place)
       assert.ok(clips[visitCue(place)],place)
       for(const [i,room] of rooms.entries()){
+        const preview=await readFile(new URL('../public/rooms/previews/'+place+'-'+i+'.webp',import.meta.url))
+        assert.equal(preview.toString('ascii',8,12),'WEBP')
         assert.equal(roomPreview(place,i),'room-'+place+i);assert.ok(clips[roomPreview(place,i)])
         for(const choice of room.choices){
           const name=activityPreview(choice.key,place)

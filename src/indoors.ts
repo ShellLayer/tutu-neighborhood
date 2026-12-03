@@ -110,7 +110,8 @@ export const interiors: Record<Place, Interior[]> = {
     setting('沙池乐园',bench,activity('sandCastle',224,270),activity('sandShells',690,285)),
     setting('彩虹游戏场',bench,activity('rainbowSteps',203,249),activity('bubbles',658,174),activity('parkLunch',485,302))]
 }
-export const roomImage = (id:Place, part:number) => import.meta.env.BASE_URL + 'rooms/' + id + '-' + part + '.webp'
+export const roomImage = (id:Place, part:number, size:'full'|'thumbnail'='full') =>
+  import.meta.env.BASE_URL + (size==='thumbnail'?'rooms/previews/':'rooms/') + id + '-' + part + '.webp'
 export const spotMatches = (spot:ActivitySpot, key:string) =>
   spot.key === key || (spot.key === 'meal' && ['redMeal','greenMeal','plainMeal'].includes(key))
 

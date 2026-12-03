@@ -19,9 +19,10 @@ const dest=(p,id)=>p.locator('[data-action=go][data-place="'+id+'"]')
 const toy=(p,id)=>p.locator('[data-action=play][data-key="'+id+'"]')
 const clip=(p,id)=>p.waitForFunction(cue=>window.playedCues.at(-1)===cue,id)
 const inside=(p,id,part=0)=>p.locator('.play-book[data-theme="'+id+'"] #room-surface[data-part="'+part+'"] canvas[aria-label]').waitFor()
-async function start(t){
+async function start(t,{withoutPreviews=false}={}){
   const ctx=await browser.newContext({viewport:{width:1366,height:768},locale:'zh-CN',reducedMotion:'reduce'})
   t.after(()=>ctx.close())
+  if(withoutPreviews)await ctx.route('**/rooms/previews/*.webp',route=>route.abort())
   await ctx.addInitScript(()=>{
     window.playedCues=[]
     const AudioTag=window.Audio
@@ -32,7 +33,7 @@ async function start(t){
       })}
     }
   })
-  const p=await ctx.newPage();p.setDefaultTimeout(16000)
+  const p=await ctx.newPage();p.setDefaultTimeout(process.env.GAME_TEST_URL?30000:16000)
   await p.goto(site,{waitUntil:'domcontentloaded'})
   await action(p,'save-layout').click();await action(p,'start').click();await clip(p,'mouseMap')
   return p
@@ -46,7 +47,7 @@ test('each desktop destination shows the actual scene and two activities; map, c
     for(const card of await cards.all()){
       const id=await card.getAttribute('data-place')
       assert.equal(await card.locator('[data-example]').count(),2)
-      assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth>800}))
+      assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth===400}))
       await card.hover();await clip(p,'visit-'+id)
       assert.equal(await p.locator('#map-pins [data-pin="'+id+'"].guide-linked').count(),1)
       await p.locator('#map-pins [data-pin="'+id+'"] .landmark-sign text').hover()
@@ -61,6 +62,19 @@ test('each desktop destination shows the actual scene and two activities; map, c
   await toy(p,'clawGame').hover();await clip(p,'clawGame')
   assert.equal(await p.locator('dialog[open]').count(),0)
   await toy(p,'clawGame').click();await p.locator('dialog.arc-dialog[open]').waitFor()
+})
+test('pictures remain actionable when the photo thumbnails are unavailable',async t=>{
+  const p=await start(t,{withoutPreviews:true})
+  const card=dest(p,'market')
+  await card.locator('.postcard-picture img').waitFor({state:'hidden'})
+  assert.equal(await card.locator('.postcard-picture img').evaluate(im=>im.naturalWidth),0)
+  assert.ok((await card.locator('.postcard-picture svg').boundingBox()).height>=45)
+  assert.equal(await card.locator('[data-example]').count(),2)
+  await card.click();await inside(p,'market')
+  const stall=p.locator('.room-menu [data-part="1"]')
+  assert.ok((await stall.locator('.room-picture svg').boundingBox()).height>=24)
+  await stall.click();await inside(p,'market',1)
+  assert.ok(await toy(p,'clawGame').isEnabled())
 })
 test('passing the mouse, muting, pressing Tab and replaying instructions do not select anything',async t=>{
   const p=await start(t)
