@@ -26,6 +26,15 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
   const retry=status.querySelector('button')!, message=status.querySelector('span')!
   const wear=dialog.querySelector<HTMLButtonElement>('.wear-here')
   let url=new URL(dress ? wardrobe : poetry), timer=0
+  let active = true
+  function tellVisitor(target:HTMLIFrameElement, message:{type:string;controls?:'parent'}) {
+    const origin=url.origin
+    // Dispatch from the host's window task. Same-origin WebKit can report the iframe
+    // as the sender when postMessage runs directly inside a load or click handler.
+    window.setTimeout(()=>{
+      if(active && target===frame)target.contentWindow?.postMessage(message,origin)
+    },0)
+  }
   function load(){
     frame?.remove();clearTimeout(timer)
     if(wear)wear.disabled=true
@@ -34,14 +43,14 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
     frame.title=dress ? '花间小公主衣橱' : '古诗小乐园'
     frame.referrerPolicy='origin'
     if(!dress)frame.allow=sound?'microphone; autoplay':'microphone'
-    frame.onload=()=>frame.contentWindow?.postMessage({type:dress?'tutu:open-wardrobe':'tutu:open-classroom',controls:'parent'},url.origin)
+    const visitingFrame=frame
+    frame.onload=()=>tellVisitor(visitingFrame,{type:dress?'tutu:open-wardrobe':'tutu:open-classroom',controls:'parent'})
     frame.src=url.href;dialog.append(frame)
     timer=window.setTimeout(()=>{message.textContent=dress?'衣柜还没打开':'古诗还没打开';retry.hidden=false},8500)
   }
   retry.onclick=load
-  if(wear)wear.onclick=()=>frame.contentWindow?.postMessage({type:'tutu:wear-here'},wardrobe.origin)
+  if(wear)wear.onclick=()=>tellVisitor(frame,{type:'tutu:wear-here'})
   const back = dialog.querySelector<HTMLButtonElement>('[data-back-to-room]')!
-  let active = true
   back.onclick = close
   function selectPoem(id:string) {
     url=new URL(poetry);url.searchParams.set('tutu','classroom');url.searchParams.set('sound',sound?'on':'off')

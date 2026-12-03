@@ -1,6 +1,7 @@
 import { before, after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { existsSync } from 'node:fs'
+import { chromium, webkit } from 'playwright'
 import { preview } from 'vite'
 
 let server, browser, site=process.env.GAME_TEST_URL
@@ -38,6 +39,38 @@ async function life(p){return p.evaluate(()=>new Promise((resolve,reject)=>{
     read.onsuccess=()=>{db.close();resolve(read.result.save.life)};read.onerror=()=>reject(read.error)}
 }))}
 async function draw(p,brush){await tap(p,'画画');await tap(p,brush);await p.locator('dialog[open] .paint-paper').tap();await tap(p,'装进书包')}
+
+test('WebKit opens and confirms the bedroom wardrobe when both Pages games share an origin',
+  {skip:!existsSync(webkit.executablePath()) && 'Install Playwright WebKit to run the same-origin check'},async t=>{
+    const mobile=await webkit.launch()
+    t.after(()=>mobile.close())
+    const ctx=await mobile.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
+    const root='https://shelllayer.github.io/tutu-neighborhood/'
+    await ctx.route(root+'**',async route=>{
+      const file=route.request().url().slice(root.length)
+      await route.fulfill({response:await route.fetch({url:new URL(file,site).href})})
+    })
+    await ctx.route('https://shelllayer.github.io/petal-princess-wardrobe/**',route=>route.fulfill({
+      contentType:'text/html',body:`<script>
+        onmessage=event=>{
+          if(event.source!==parent || event.origin!==location.origin)return
+          if(event.data.type==='tutu:open-wardrobe')parent.postMessage({type:'tutu:visit-ready'},event.origin)
+          if(event.data.type==='tutu:wear-here'){
+            const portrait=document.createElement('canvas').toDataURL('image/png')
+            parent.postMessage({type:'tutu:wear-outfit',portrait,stay:true},event.origin)
+          }
+        }
+      </script>`
+    }))
+    const p=await ctx.newPage()
+    p.setDefaultTimeout(15000)
+    await p.goto(root)
+    await tap(p,'确认五个地点');await start(p);await enter(p,'home');await setRoom(p,'home',1)
+    await tap(p,'家庭衣柜');await tap(p,'穿这套')
+    await p.locator('dialog.visiting-game').waitFor({state:'detached'})
+    await room(p,'home',1)
+    assert.match(await p.evaluate(()=>JSON.parse(localStorage.getItem('tutu-neighborhood.outfit.2')).portrait),/^data:image\/png;base64,/)
+  })
 
 test('an old tab starting and two simultaneously active children retain their saved work',async t=>{
   const ctx=await game(t),a=await page(ctx),b=await page(ctx)
