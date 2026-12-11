@@ -1,3 +1,4 @@
+import { cutout } from './tour-art'
 import type { Memories, Place } from './state'
 import { pictureGames, type Tile } from './town-games'
 import type { Cue } from './voice'
@@ -17,13 +18,14 @@ export function saveCreation(t:TownTable,game:keyof typeof pictureGames,pieces:M
   return true
 }
 export function craftMaterial(key:keyof typeof pictureGames,index:number){
+  if(key==='togetherBlocks')return cutout(['blueBlock','archBlock','roofBlock'][index])
   if(key==='mixPaint')return '<b style="color:'+mixColors[index]+'">✿</b>'
   return key==='pinchBuns'?homeArt((['rabbitBun','flowerBun','fishBun'] as const)[index]):tileArt(pictureGames[key].pieces[index][0])
 }
 export function craftPicture(key:keyof typeof pictureGames,picks:readonly number[],slots?:readonly number[]){
   const g=pictureGames[key]
   const bases:Partial<Record<keyof typeof pictureGames,string>>={
-    mixPaint:'',pottery:tileArt('🏺'),trackMedal:tileArt('🏅'),nightSky:'',reefArt:'',woodPrint:'',paintGarden:'',pondArt:''
+    togetherBlocks:'',mixPaint:'',pottery:tileArt('🏺'),trackMedal:tileArt('🏅'),nightSky:'',reefArt:'',woodPrint:'',paintGarden:'',pondArt:''
   }
   const base=bases[key]??(key==='sandCastle'?materialArt('sandBase'):key==='arrangeFlowers'||key==='pickBouquet'?materialArt('vase'):key==='pinchBuns'?homeArt('steamer'):key==='orderFood'?materialArt('noodles'):g.icon)
   return '<div class="crafted" data-craft="'+key+'" role="img" aria-label="'+g.label+'：'+picks.map(i=>g.pieces[i][1]).join('、')+'"><span class="craft-base" aria-hidden="true">'+base+'</span>'+
@@ -39,8 +41,18 @@ export type TownTable={
   listen:(run:(id:string)=>void)=>void
   finish:(title:string,center:string,cue:Cue,apply?:()=>boolean,next?:'dining'|'picnic')=>void
   travel:(place:Place,part:number)=>void
+  backdrop:(src:string)=>void
 }
 
 export function touch(id:string,name:string,art:string,cls='',disabled=false){
   return '<button type="button" data-town="'+id+'" aria-label="'+name+'" class="touch-piece '+cls+'"'+(disabled?' disabled':'')+'>'+art+'</button>'
+}
+
+export function shuffle<T>(items:readonly T[]){
+  const result=[...items]
+  for(let i=result.length-1;i>0;i--){
+    const other=Math.floor(Math.random()*(i+1))
+    const value=result[i];result[i]=result[other];result[other]=value
+  }
+  return result
 }

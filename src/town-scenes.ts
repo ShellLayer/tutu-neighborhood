@@ -1,13 +1,8 @@
 import { tileArt, homeArt } from './picnic-art'
-import { card, craftPicture, craftSlots, craftMaterial, saveCreation, type TownTable } from './town-table'
+import { card, shuffle, craftPicture, craftSlots, craftMaterial, saveCreation, type TownTable } from './town-table'
 import { pictureGames } from './town-games'
 
 type Key=keyof typeof pictureGames
-function shuffle<T>(items:readonly T[]){
-  const copy=[...items]
-  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
-  return copy
-}
 export function makeArt(t:TownTable,key:Key){
   const game=pictureGames[key],pieces=new Map<number,number>()
   const history:Map<number,number>[]=[]
@@ -60,7 +55,6 @@ export function findInScene(t:TownTable,key:Key){
 
 const sequences={
   washHands:[['👐🏻','🫧','👐🏻','🙌🏻'],['🫧','💦','✨']],
-  brushTeeth:[['🪥','🦷','🦷','😁'],['🫧','✨','💦']],
   layQuilt:[['🛏️','🛏️','🧸','🛌'],['🟨','🧸','💤']],
   growGreens:[['🟫','🌱','🪴','🥬'],['🌱','💦','🧺']],
   waterFlowers:[['🪴','🪴','🌱','🌷'],['🌱','💦','🌷']],

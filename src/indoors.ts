@@ -31,11 +31,12 @@ export const interiors: Record<Place, Interior[]> = {
     {
       name:'卧室',
       reference:{floorY:338, topY:251, heightCm:45}, // 床垫上表面
-      choices:[spot('basket','提篮子',83,221), spot('bear','抱小熊',338,211), spot('wardrobe','家庭衣柜',733,171)]
+      choices:[spot('basket','提篮子',83,221), spot('bear','抱小熊',338,211), spot('wardrobe','家庭衣柜',733,171),activity('bedtime',485,186)]
     },
-    setting('浴室卫生间',worktop,activity('washHands',140,224),activity('brushTeeth',365,190)),
-    setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245),activity('jamToast',348,176)),
-    setting('餐厅',bench,activity('serve',495,235,'和爸妈开饭'),activity('breakfast',680,240))
+    setting('浴室卫生间',worktop,activity('washHands',140,224),activity('brushTeeth',365,190),activity('washFace',564,200),activity('bubbleBath',760,255)),
+    setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245),activity('jamToast',348,176),activity('eggKitchen',758,235)),
+    setting('餐厅',bench,activity('serve',495,235,'和爸妈开饭'),activity('breakfast',680,240)),
+    setting('泡泡浴室',bench,activity('bubbleBath',298,246),activity('duckPond',679,226))
   ],
   school: [
     {
@@ -48,8 +49,10 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:324, topY:233, heightCm:60}, // 滑梯踏板
       choices:[spot('band','小乐队',98,282), spot('slide','滑滑梯',759,242),activity('puppetShow',485,231)]
     },
-    setting('午睡室',{floorY:330,topY:260,heightCm:36},activity('layQuilt',193,237),activity('findPillow',680,210)),
-    setting('小菜园',bench,activity('growGreens',540,245),activity('gardenBugs',171,214))
+    setting('午睡室',{floorY:330,topY:260,heightCm:36},activity('layQuilt',193,237),activity('findPillow',680,210),activity('napTime',434,202)),
+    setting('小菜园',bench,activity('growGreens',540,245),activity('gardenBugs',171,214)),
+    setting('小操场',bench,activity('passBall',225,270),activity('hideSeek',702,200)),
+    setting('伙伴小屋',bench,activity('togetherBlocks',190,251),activity('shareToys',685,247))
   ],
   grand: [
     {
@@ -76,7 +79,8 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:309, topY:116, heightCm:120}, // 面包展示柜
       choices:[spot('bun','买面包',144,202), spot('sundae','做冰淇淋',684,155), spot('iceBuy','买冰淇淋',824,217,425)]
     },
-    setting('童书店',lowShelf,activity('findBook',175,226),activity('landscape',406,171),activity('bookmark',689,220))
+    setting('童书店',lowShelf,activity('findBook',175,226),activity('landscape',406,171),activity('bookmark',689,220)),
+    setting('玩具店',lowShelf,activity('toyShop',213,186),activity('toyPairs',721,249))
   ],
   market: [
     {
@@ -89,8 +93,12 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:345, topY:12, heightCm:175}, // 抓娃娃机外框
       choices:[spot('lollipop','买棒棒糖',98,180), spot('clawGame','抓娃娃',806,199)]
     },
-    setting('花果摊',worktop,activity('sortFruit',157,242),activity('pickBouquet',697,190),activity('basketGame',417,185))
+    setting('花果摊',worktop,activity('sortFruit',157,242),activity('pickBouquet',697,190),activity('basketGame',417,185)),
+    setting('早市菜摊',worktop,activity('weighVeg',390,195),activity('fruitShop',119,234))
   ],
+  supermarket:[
+    setting('超市货架',lowShelf,activity('goShopping',169,235),activity('shopList',760,221)),
+    setting('收银台',worktop,activity('cashier',232,165),activity('packing',682,258))],
   stadium:[
     setting('田径场',bench,activity('sprint',205,206),activity('trackMedal',692,229)),
     setting('球类馆',bench,activity('shoot',205,210),activity('football',695,221))],

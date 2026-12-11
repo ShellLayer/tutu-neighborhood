@@ -20,22 +20,38 @@
 .room-tab[aria-pressed="true"] {color:#284d3d;border-color:#456b51;background:#e8f0e1}
 .in-room .play-book {width:min(100%,max(690px,calc((100svh - 364px)*1.8)))}
 dialog.visiting-game {
-  box-sizing:border-box; width:min(1240px,98vw); max-width:98vw;
-  height:94vh; height:94dvh; max-height:98dvh; padding:0; overflow:hidden;
-  border:1px solid #c3c9b5; border-radius:18px; background:#fffaf0;
+  box-sizing:border-box; width:100vw; max-width:100vw; margin:0;
+  height:100vh; height:100dvh; max-height:100dvh; padding:0; overflow:hidden;
+  border:0; border-radius:0; background:#fffaf0;
 }
 dialog.visiting-game[open] {display:flex;flex-direction:column}
 .visit-toolbar,.poem-choices {display:flex;align-items:center;gap:10px;padding:6px 12px;flex:none}
 .visit-toolbar {background:#f4eddd;border-bottom:1px solid #d9d5c6}
-.visit-toolbar strong {font-size:18px}
+.visit-toolbar strong {font-size:clamp(18px,2vw,26px);display:flex;align-items:center;gap:8px}
+.visit-toolbar [data-back-to-room] img {height:34px;width:36px}
+.visit-toolbar .poem-choices {flex:1;padding:0;gap:clamp(6px,2vw,24px)}
+.visit-toolbar .poem-choices button {flex:0 1 166px}
+.visit-toolbar .poem-choices span {font-size:clamp(28px,4vmin,40px);line-height:1.1}
+.visit-toolbar .poem-choices button[aria-pressed=true] {box-shadow:inset 0 0 0 2px #62956d}
 .visit-toolbar .wear-here {margin-left:auto;background:#d9ead8;color:#254b39;border-color:#789678}
 .visit-toolbar .wear-here:disabled {opacity:.55}
 .visit-status button {padding:6px 14px;min-height:44px;border-radius:12px}
-.visit-toolbar button,.poem-choices button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 13px;border:1px solid #b7c5a9;background:#fffdf5;border-radius:12px;font-weight:700}
+.visit-toolbar button,.poem-choices button {font-size:clamp(17px,2.4vmin,23px);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 13px;border:1px solid #b7c5a9;background:#fffdf5;border-radius:12px;font-weight:700}
 .poem-choices {justify-content:center}
 .poem-choices button[aria-pressed="true"] {background:#dcead5;border-color:#71906b}
 .visiting-game iframe {display:block;width:100%;flex:1 1 0;min-height:0;border:0;background:#fffdf7}
-.visit-status {display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}
+@media(max-width:490px){
+  .visit-toolbar .poem-choices b {display:none}
+  .visit-toolbar .poem-choices button {min-width:48px}
+}
+@media(max-height:520px){
+  .visit-toolbar {padding:2px 8px}
+  .visit-toolbar .poem-choices span {font-size:26px}
+}
+.visit-status {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;flex:1;font-size:21px}
+.visit-status img {width:min(24vmin,155px)}
+.visiting-game iframe[inert] {position:absolute;inset:auto 0 0;height:calc(100% - 60px);visibility:hidden}
+.visiting-game .visit-status button {background:#fff4cc;border:2px solid #ab8548;cursor:pointer}
 .visit-status[hidden],.visit-status button[hidden] {display:none}
 @media(orientation:landscape) and (max-height:560px) and (min-width:500px) {
   .in-room .play-book {
@@ -55,5 +71,7 @@ dialog.visiting-game[open] {display:flex;flex-direction:column}
   .room-tab img {width:58px;height:40px}
   dialog.visiting-game {width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;border:0;border-radius:0}
   .visit-toolbar,.poem-choices {gap:5px;padding:4px 6px}
-  .poem-choices button {flex:1}
+  .visit-toolbar .poem-choices button {flex:1;padding:4px 3px}
+  .visit-toolbar [data-back-to-room] img,.visit-toolbar strong {display:none}
+  .visit-toolbar button {padding:4px 7px}
 }

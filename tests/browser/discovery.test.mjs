@@ -41,8 +41,8 @@ async function start(t,{withoutPreviews=false}={}){
 test('each desktop destination shows the actual scene and two activities; map, cards and narration agree',async t=>{
   const p=await start(t)
   const cards=action(p,'go')
-  assert.equal(await cards.count(),18)
-  assert.equal(await p.locator('#map-pins .landmark-example').count(),18)
+  assert.equal(await cards.count(),19)
+  assert.equal(await p.locator('#map-pins .landmark-example').count(),19)
   for(const card of await cards.all()){
     const id=await card.getAttribute('data-place')
     assert.equal(await card.locator('[data-example]').count(),2)
@@ -54,7 +54,7 @@ test('each desktop destination shows the actual scene and two activities; map, c
   }
   assert.equal(await action(p,'place-group').count(),0)
   await p.locator('#map-pins [data-pin=market] .landmark-sign text').click();await inside(p,'market')
-  assert.equal(await p.locator('.room-menu [data-part]').count(),3)
+  assert.equal(await p.locator('.room-menu [data-part]').count(),4)
   const toys=p.locator('.room-menu [data-part="1"]')
   await toys.hover();await clip(p,'room-market1');await toys.click();await inside(p,'market',1)
   await toy(p,'clawGame').hover();await clip(p,'clawGame')

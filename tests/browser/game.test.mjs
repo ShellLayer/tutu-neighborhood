@@ -264,19 +264,25 @@ test('cancel and two parent editors preserve earlier artwork, blocks and indepen
 test('phone street signs, destination cards and room controls stay legible after rotation',async t=>{
   const ctx=await game(t,{viewport:{width:390,height:844}}, {},false)
   const p=await page(ctx)
-  const legibleSigns=()=>p.locator('.landmark-sign text').evaluateAll(labels=>
-    labels.length===18 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
+  // Wait for ResizeObserver to rebuild all the signs, including when rotating to a wider screen.
+  const checkSigns=()=>p.waitForFunction(()=>{
+    const labels=[...document.querySelectorAll('.landmark-sign text')]
+    return labels.length===19 && labels.every(node=>{
+      const scale=node.getScreenCTM().a
+      return Math.abs(scale-1)<.01 && parseFloat(getComputedStyle(node).fontSize)*scale>=15.8
+    })
+  })
   for(const width of [360,390]){
-    await p.setViewportSize({width,height:844});await p.waitForFunction(()=>window.innerWidth===document.body.scrollWidth)
-    assert.ok(await legibleSigns())
+    await p.setViewportSize({width,height:844})
+    await p.waitForFunction(()=>window.innerWidth===document.body.scrollWidth)
+    await checkSigns()
   }
   await tap(p,'用这张地图');await start(p)
   const size=async(sel)=>p.locator(sel).first().evaluate(node=>({w:node.getBoundingClientRect().width,font:parseFloat(getComputedStyle(node).fontSize)}))
   assert.ok((await size('[data-action=go] b')).font>=17)
   assert.ok((await size('[data-action=go] svg')).w>=48)
   await p.setViewportSize({width:844,height:390})
-  await p.waitForFunction(()=>{const n=document.querySelector('.landmark-sign text');return parseFloat(getComputedStyle(n).fontSize)*n.getScreenCTM().a>=15.8})
-  assert.ok(await legibleSigns());await enter(p,'home')
+  await checkSigns();await enter(p,'home')
   assert.ok((await size('.room-tab img')).w>=40);assert.ok((await size('.room-tab span')).font>=16)
   assert.ok((await size('[data-action=play] svg')).w>=44);assert.ok((await size('[data-action=play] b')).font>=16)
 })

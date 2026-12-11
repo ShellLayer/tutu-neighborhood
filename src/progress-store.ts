@@ -31,7 +31,8 @@ async function database():Promise<Access> {
       try{
         const current:Slot=request.result || legacy()
         // Pre-expansion IndexedDB slots already contain the original five pins and the child's artwork.
-        if(!current.save.maps.demo.gallery || !current.save.maps.demo.kidspark || !current.save.life.kitchens || !current.save.life.crafts || !current.save.life.lunches ||
+        if(!current.save.maps.demo.supermarket || current.save.life.kitchens?.home?.friedRice===undefined ||
+          !current.save.maps.demo.gallery || !current.save.maps.demo.kidspark || !current.save.life.kitchens || !current.save.life.crafts || !current.save.life.lunches ||
           !Array.isArray(current.save.life.iceCreams)||!Array.isArray(current.save.life.candies)||current.save.life.bag.lunchbox===undefined){
           current.save=restore(JSON.stringify(current.save))
         }

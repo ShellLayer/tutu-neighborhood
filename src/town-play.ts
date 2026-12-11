@@ -1,3 +1,5 @@
+import { classBlocks } from './friends'
+import { playDay } from './everyday'
 import { tileArt } from './picnic-art'
 import { playTour, colors } from './tour'
 import { playScene } from './town-scenes'
@@ -6,13 +8,13 @@ import { roomImage } from './indoors'
 import { tapNote } from './music'
 import { note, type Place, type Item } from './state'
 import { type StudioActions } from './studio-controls'
-import { isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
+import { isDailyGame, isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
 import { kitchenGame } from './town-food'
 import { card, object, type TownTable } from './town-table'
 
 type Actions=StudioActions & {travel:(place:Place,part:number)=>void}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
-  const repeatable=Object.hasOwn(pictureGames,key)||isTourGame(key)&&!item
+  const repeatable=Object.hasOwn(pictureGames,key)||isDailyGame(key)||isTourGame(key)&&!item
   const entry=isHandsOn(key)?handGames[key]:townGames[key],life=actions.life,controller=new AbortController()
   dialog.classList.add('town-dialog');dialog.setAttribute('aria-label',entry.label)
   dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+tileArt(entry.icon)+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" aria-label="收起来">×</button></div></header>'+
@@ -55,8 +57,11 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
     if(target&&!target.disabled&&!writing)handle(target.dataset.town!)
   },{signal:controller.signal})
   const table:TownTable={life,place,signal:controller.signal,sound:actions.sound,voice:actions.voice,
-    view,listen:fn=>{handle=fn},finish,travel:actions.travel}
+    view,listen:fn=>{handle=fn},finish,travel:actions.travel,
+    backdrop:src=>{board.style.backgroundImage='url("'+src+'")'}}
   function begin(){
+    if(key==='togetherBlocks'){classBlocks(table);return}
+    if(isDailyGame(key)){playDay(table,key);return}
     if(key==='mixPaint'){colors(table);return}
     if(isTourGame(key)){playTour(table,key,item);return}
     if(isHandsOn(key)){handsOn(table,key);return}

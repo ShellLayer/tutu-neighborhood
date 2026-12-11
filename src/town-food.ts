@@ -1,12 +1,14 @@
+import { tutuPortrait } from './art'
 import { packBox, parkPicnic } from './park-picnic'
 import { itemArt, tileArt } from './picnic-art'
 import { breadNames, dishNames, type Bread, type Dish, type Kitchen, type Memories } from './state'
 import { card, object, type TownTable } from './town-table'
 import type { foodGames, Tile } from './town-games'
 
-const vegetables:Record<Dish,Tile>={tomato:['🍅','番茄'],greens:['🥬','青菜'],plain:['🍜','面条']}
+type Noodle='tomato'|'greens'|'plain'
+const vegetables:Record<Noodle,Tile>={tomato:['🍅','番茄'],greens:['🥬','青菜'],plain:['🍜','面条']}
 const loaves:Record<Bread,Tile>={roll:['🥯',breadNames.roll],braid:['🥖',breadNames.braid],toast:['🍞',breadNames.toast]}
-const recipes=Object.keys(dishNames) as Dish[], varieties=Object.keys(loaves) as Bread[]
+const recipes=Object.keys(vegetables) as Noodle[], varieties=Object.keys(loaves) as Bread[]
 
 // Early saves counted buns without recording their shape. They appear as plain rolls.
 function breadCount(life:Memories,kind:Bread){
@@ -21,7 +23,7 @@ export function takeBread(life:Memories,kind:Bread){
 }
 function cook(t:TownTable,house:Kitchen){
   const who=house==='home'?'妈妈':'奶奶'
-  let dish:Dish|undefined,washed=false,inPot=false
+  let dish:Noodle|undefined,washed=false,inPot=false
   const stock=t.life.kitchens[house]
   function worktop(stage:'wash'|'pot'|'stir'|'done'){
     const next=stage==='wash'?'prep':stage==='done'?'cooked':stage
@@ -37,8 +39,8 @@ function cook(t:TownTable,house:Kitchen){
   t.listen(id=>{
     if(id==='market'){t.travel('market',0);return}
     if(!dish){
-      if(!recipes.includes(id as Dish))return
-      dish=id as Dish
+      if(!recipes.includes(id as Noodle))return
+      dish=id as Noodle
       const plain=dish==='plain'
       t.view(plain?'备好面条':'把菜洗一洗',worktop('wash'),'')
       t.voice(plain?'takeSteps':'washCook');return
@@ -58,7 +60,8 @@ function cook(t:TownTable,house:Kitchen){
   })
 }
 function serve(t:TownTable,house:Kitchen){
-  const stock=t.life.kitchens[house],ready=recipes.filter(id=>stock[id]>0)
+  const stock=t.life.kitchens[house],ready=(Object.keys(dishNames) as Dish[]).filter(id=>stock[id]>0)
+  const icon=(id:Dish)=>id==='friedRice'?'🍚':id==='tomatoEgg'?'🍳':vegetables[id][0]
   if(!ready.length){
     t.view('先去厨房做一碗面',object('🍽️'),card('kitchen',['🍳','去厨房']))
     t.voice('guideKitchenEmpty');t.listen(()=>t.travel(house,house==='home'?3:0));return
@@ -66,10 +69,11 @@ function serve(t:TownTable,house:Kitchen){
   let dish:Dish|undefined
   const seated=new Set<string>()
   const guests:Tile[]=house==='home'?[['👧🏻','兔兔'],['👩🏻','妈妈'],['👨🏻','爸爸']]:[['👧🏻','兔兔'],['👵🏻','奶奶'],['👴🏻','爷爷']]
-  t.view('开饭啦，选一锅',object('🍲'),ready.map(id=>card(id,[vegetables[id][0],dishNames[id]],false,stock[id])).join(''))
+  t.view('开饭啦，选一锅',object('🍲'),ready.map(id=>card(id,[icon(id),dishNames[id]],false,stock[id])).join(''))
   t.voice('serveDish')
+  const serving=()=>dish==='friedRice'||dish==='tomatoEgg'?icon(dish):'🍜'
   function seats(){
-    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" aria-label="给'+name+'盛面"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+tileArt(face)+'</b><i>'+(seated.has('seat'+i)?tileArt('🍜'):itemArt('plate'))+'</i></button>').join('')
+    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" aria-label="给'+name+'盛饭"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+(i===0?tutuPortrait():tileArt(face))+'</b><i>'+(seated.has('seat'+i)?tileArt(serving()):itemArt('plate'))+'</i></button>').join('')
     t.view('点餐盘，给每个人盛一碗','<div class="family-supper">'+family+'</div>','',seated.size)
   }
   t.listen(id=>{
@@ -78,7 +82,7 @@ function serve(t:TownTable,house:Kitchen){
     seated.add(id)
     if(seated.size<3){seats();return}
     const selected=dish
-    t.finish('一家人分享了'+dishNames[selected],object('🍜','一家人开饭啦'),'picnicDone',()=>{
+    t.finish('一家人分享了'+dishNames[selected],object(serving(),'一家人开饭啦'),'picnicDone',()=>{
       if(stock[selected]<=0)return false
       stock[selected]--
       if(house==='grand')t.life.meal=dishNames[selected]

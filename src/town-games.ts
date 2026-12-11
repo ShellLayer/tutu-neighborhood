@@ -6,6 +6,7 @@ function game(kind:Pattern,label:string,icon:string,result:string,...pieces:Tile
 }
 
 export const pictureGames = {
+  togetherBlocks:game('make','一起搭积木','🧱','大家一起搭好啦',['🟦','蓝方块'],['🟨','黄色拱门'],['🔺','红屋顶']),
   mixPaint:game('make','调颜色','🎨','调出了自己的颜色',['🟠','橙色'],['🟣','紫色'],['🟢','绿色']),
   trackMedal:game('make','做奖牌','🏅','奖牌做好啦',['🎀','彩带'],['⭐','星星'],['💗','爱心']),
   pineFind:game('find','找森林宝贝','🌰','找到了森林的宝贝',['🌰','橡果'],['🌲','松果'],['🍁','枫叶']),
@@ -24,7 +25,6 @@ export const pictureGames = {
   paintGarden:game('make','画花园','🌻','画好了小花园',['🌻','向日葵'],['🌷','郁金香'],['🦋','蝴蝶']),
   doveSong:game('echo','鸽子唱歌','🕊️','鸽子一起咕咕叫',['🕊️','白鸽'],['🐦‍⬛','灰鸽'],['🪽','飞鸽']),
   washHands:game('steps','洗小手','🧼','小手洗干净啦',['🧼','搓泡泡'],['🚿','冲清水'],['🧺','擦干手']),
-  brushTeeth:game('steps','刷牙','🪥','牙齿亮晶晶',['🪥','挤牙膏'],['🦷','刷一刷'],['🥤','漱口']),
   layQuilt:game('steps','哄小熊午睡','🧸','小熊睡着啦',['🛏️','铺床单'],['🧸','抱小熊'],['🛌','盖被子']),
   findPillow:game('find','找枕头','🌙','找齐三个小枕头',['⭐','星星'],['🌙','月亮'],['☁️','白云']),
   growGreens:game('steps','种青菜','🥬','收了一把青菜',['🌱','种小苗'],['💧','浇浇水'],['🥬','摘青菜']),
@@ -90,8 +90,30 @@ export const tourGames={
 } as const
 export type TourKey=keyof typeof tourGames
 export function isTourGame(key:string):key is TourKey{return Object.hasOwn(tourGames,key)}
-export type TownKey=keyof typeof pictureGames | keyof typeof foodGames | TourKey
-export const townGames={...pictureGames,...foodGames,...tourGames}
+export const dailyGames={
+  goShopping:{label:'推车购物',icon:'🛒'},
+  shopList:{label:'照图买东西',icon:'📝'},
+  cashier:{label:'小小收银员',icon:'🧾'},
+  packing:{label:'帮忙装袋',icon:'🛍️'},
+  weighVeg:{label:'赶早市',icon:'⚖️'},
+  fruitShop:{label:'买水果',icon:'🍎'},
+  toyShop:{label:'挑娃娃',icon:'🎁'},
+  toyPairs:{label:'玩具找朋友',icon:'🐼'},
+  bedtime:{label:'晚安兔兔',icon:'🌙'},
+  napTime:{label:'一起午睡',icon:'🛏️'},
+  washFace:{label:'洗脸',icon:'🧼'},
+  bubbleBath:{label:'洗泡泡澡',icon:'🛁'},
+  duckPond:{label:'小鸭游泳',icon:'🦆'},
+  eggKitchen:{label:'和妈妈炒菜',icon:'🍳'},
+  passBall:{label:'传皮球',icon:'🏐'},
+  hideSeek:{label:'捉迷藏',icon:'🌳'},
+  shareToys:{label:'轮流玩玩具',icon:'🧸'},
+  brushTeeth:{label:'刷牙',icon:'🪥'}
+} as const
+export type DailyKey=keyof typeof dailyGames
+export function isDailyGame(key:string):key is DailyKey{return Object.hasOwn(dailyGames,key)}
+export type TownKey=keyof typeof pictureGames | keyof typeof foodGames | TourKey | DailyKey
+export const townGames={...pictureGames,...foodGames,...tourGames,...dailyGames}
 export const isTownGame=(key:string):key is TownKey=>Object.hasOwn(townGames,key)
 export const placeEmoji:Record<string,string>={hospital:'🏥',restaurant:'🍜',plaza:'🪁',bisha:'🌸',ersha:'🏭',kidspark:'🏰',lunchbox:'🍱'}
 export type Craft = {id:string;game:keyof typeof pictureGames;picks:number[];slots?:number[]}

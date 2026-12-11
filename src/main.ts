@@ -40,6 +40,7 @@ import { carriedArt } from './picnic-art'
 import './picnic.css'
 import './town-scenes.css'
 import './tour.css'
+import './everyday.css'
 import type { RoomHandle } from './room'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
@@ -262,6 +263,16 @@ function paintPins(){
     const example=screen==='world'&&desktopBoard.matches?postcards[id].activities[0]:undefined
     return point?landmark(id,point,id===active,atlasScale,example,drawings.get(id)):''
   }).join('')
+  // Lines lead to saved doors. Keep them behind nearby pictures and labels.
+  const paths=document.createElementNS('http://www.w3.org/2000/svg','g')
+  paths.setAttribute('pointer-events','none')
+  for(const pin of layer.querySelectorAll('.map-landmark')){
+    const marks=document.createElementNS('http://www.w3.org/2000/svg','g')
+    marks.setAttribute('transform',pin.getAttribute('transform')!)
+    marks.append(...pin.querySelectorAll(':scope > path, :scope > .doorstep'))
+    paths.append(marks)
+  }
+  layer.prepend(paths)
 }
 function paintActor(){
   if(screen!=='world')return

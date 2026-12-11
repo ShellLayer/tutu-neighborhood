@@ -1,4 +1,6 @@
 const symbols:Record<string,string>={
+  '🛒':'cart','🛍️':'paperBag','🧾':'register','⚖️':'scale','🎁':'giftBox','🌙':'moon','🛏️':'napPillow',
+  '🛁':'tub','🦆':'duck','🏐':'playBall','🪥':'toothbrush','🍚':'friedRice','🍳':'tomatoEgg',
   '🐦‍⬛':'pigeon','🪽':'flying','🕊️':'dove','🐢':'turtle','🐠':'clownfish','🪼':'jelly','🌟':'starfish',
   '🐿️':'squirrel','🌰':'acorn','🌲':'pinecone','🐦':'bluebird','🦋':'butterfly','🐝':'bee','🐸':'frog','🪷':'lotus',
   '🏀':'basketball','⚽':'ball','🏅':'medal','👟':'shoe','⚱️':'bronze','🏺':'pot','🔔':'bell',
@@ -10,6 +12,10 @@ const symbols:Record<string,string>={
   '🐞':'bug','🐌':'snail','🪺':'nest','🐚':'shell','📚':'book','🥟':'dumpling'
 }
 const icons:Record<string,string>={
+  goShopping:'cart',shopList:'groceryList',cashier:'register',packing:'paperBag',weighVeg:'scale',
+  fruitShop:'fruits',toyShop:'giftBox',toyPairs:'panda',bedtime:'moon',napTime:'napPillow',
+  washFace:'facecloth',bubbleBath:'tub',duckPond:'duck',eggKitchen:'friedRice',
+  passBall:'playBall',hideSeek:'woods',togetherBlocks:'blueBlock',shareToys:'friendBlue',brushTeeth:'toothbrush',
   skate:'skate',skateGame:'skate',sundae:'ice',iceBuy:'ice',sandCastle:'castle',slide:'slide',waterFlowers:'watering',
   wardrobe:'wardrobe',poetry:'poems',classPhoto:'camera',listenMusic:'vinyl',band:'redDrum',bell:'handbell',
   drum:'redDrum',xylophone:'xylophone',picnic:'hamper',parkLunch:'hamper',packLunch:'hamper',cook:'cooking',

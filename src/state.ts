@@ -30,6 +30,7 @@ export const places = {
   ocean:{name:'郑州海洋馆',small:'海洋馆',color:'#287da3',tint:'#d9eff8',seed:outingSeeds.ocean,hint:'海洋馆里有海龟，还有会发光的水母。'},
   museum:{name:'郑州博物馆',small:'博物馆',color:'#936432',tint:'#f8e7cf',seed:outingSeeds.museum,hint:'去博物馆，拼化石，给陶罐画花纹。'},
   theater:{name:'郑州大剧院',small:'大剧院',color:'#9b4660',tint:'#f9e2e8',seed:outingSeeds.theater,hint:'大剧院里，听音乐，还能演木偶戏。'},
+  supermarket:{name:'生活超市',small:'超市',color:'#28897b',tint:'#dcf1ea',seed:outingSeeds.supermarket,hint:'推小车、买东西、当收银员'},
   gallery:{name:'郑州美术馆',small:'美术馆',color:'#7664a0',tint:'#eee4fa',seed:outingSeeds.gallery,hint:'去美术馆，玩拼图，调出喜欢的颜色。'},
 } satisfies Record<Place, { name: string; small: string; color: string; tint: string; seed: Point; hint: string }>
 export type Pin = { point: Point | null; confirmed: boolean }
@@ -39,10 +40,10 @@ export type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' |
 export const itemNames: Record<Item, string> = { lunchbox:'面包便当', basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
 export type Entry = { title: string; place: Place; when: number; sticker?: string }
 export const breadNames = {roll:'圆面包',braid:'辫子面包',toast:'小吐司'} as const
-export const dishNames = {tomato:'番茄面',greens:'青菜面',plain:'家常面'} as const
+export const dishNames = {tomato:'番茄面',greens:'青菜面',plain:'家常面',friedRice:'蛋炒饭',tomatoEgg:'番茄炒蛋'} as const
 export type Dish = keyof typeof dishNames
 export type Kitchen = 'home'|'grand'
-const emptyKitchen=():Record<Dish,number>=>({tomato:0,greens:0,plain:0})
+const emptyKitchen=():Record<Dish,number>=>({tomato:0,greens:0,plain:0,friedRice:0,tomatoEgg:0})
 export type Bread = keyof typeof breadNames
 export const fruitNames={berry:'草莓',orange:'橘子',grapes:'葡萄'} as const
 export type PicnicFruit=keyof typeof fruitNames

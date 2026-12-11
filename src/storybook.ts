@@ -19,7 +19,7 @@ export function keepsakes(id:Place, part:number, life:Memories) {
   }
   if ((id==='home'&&part===4)||(id==='grand'&&part===1)){
     const waiting=life.kitchens[id]
-    if(waiting.tomato+waiting.greens+waiting.plain){
+    if(Object.values(waiting).some(count=>count>0)){
       const x=id==='home'?414:562, y=id==='home'?234:170
       art+=stickerAt('meal',x,y,52)
       if(waiting.tomato||waiting.greens)art+=stickerAt(waiting.tomato?'tomato':'greens',x+32,y+26,22)

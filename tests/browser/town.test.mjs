@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 
-const counts={home:5,school:4,grand:4,mall:3,market:3,hospital:2,restaurant:2,plaza:3,bisha:2,ersha:2,kidspark:2,stadium:2,woods:2,botanic:2,ocean:2,museum:2,theater:2,gallery:2}
+const counts={home:6,school:6,grand:4,mall:4,market:4,supermarket:2,hospital:2,restaurant:2,plaza:3,bisha:2,ersha:2,kidspark:2,stadium:2,woods:2,botanic:2,ocean:2,museum:2,theater:2,gallery:2}
 let server,browser,site=process.env.GAME_TEST_URL
 before(async()=>{
   if(!site){
@@ -113,7 +113,7 @@ test('a bakery purchase can be served for breakfast, shared with grandpa or pack
   assert.equal((await slot(p)).save.life.bag.lunchbox,0)
   await visit(p,'plaza');await game(p,'parkLunch');await town(p,'home');await room(p,'home',3)
 })
-test('all 46 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
+test('all 53 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
   const p=await open(t,{width:844,height:390})
   const backgrounds=new Map()
   p.on('response',response=>{
@@ -274,7 +274,7 @@ test('a child can pick an outing, a room and a kitchen activity on a small phone
       assert.deepEqual(missing,[],JSON.stringify(viewport))
     }
   }
-  assert.equal(await p.locator('#map-pins [data-pin]').count(),18)
+  assert.equal(await p.locator('#map-pins [data-pin]').count(),19)
   await visibleControls('.story-nav button,.toy-dock button,.pocket-tools button')
   await visit(p,'home');await button(p,'选房间').tap()
   await visibleControls('dialog[open] button')
@@ -360,4 +360,84 @@ test('two mixed colors keep their chosen positions after reloading the gallery',
   const stamps=p.locator('.craft-card [data-craft="mixPaint"] i')
   assert.deepEqual(await stamps.evaluateAll(nodes=>nodes.map(n=>[n.style.left,n.style.top,n.firstChild.style.color])),
     [['50%','65%','rgb(255, 150, 62)'],['22%','28%','rgb(89, 184, 119)']])
+})
+
+test('groceries enter the bag only after pickup, then become a dish for the whole family',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await visit(p,'supermarket')
+  await game(p,'goShopping')
+  for(const step of ['buy0','buy1','checkout','scan0','scan1','pay'])await town(p,step)
+  await button(p,'收起来').tap()
+  assert.equal((await slot(p)).save.life.bag.tomato,0)
+  await game(p,'goShopping')
+  for(const step of ['buy0','buy1','undo','buy2','checkout','scan1','scan0','pay','pack'])await town(p,step)
+  await done(p)
+  const groceries=(await slot(p)).save.life
+  assert.deepEqual([groceries.bag.tomato,groceries.bag.greens,groceries.bag.bun],[1,0,1])
+  assert.deepEqual(groceries.breads,['roll'])
+  await visit(p,'home');await select(p,'home',3);await game(p,'eggKitchen')
+  for(const step of ['tomatoEgg','egg','mix','mix','mix','eggs','halfTomato','plate','next'])await town(p,step)
+  await room(p,'home',4)
+  const cooked=(await slot(p)).save.life
+  assert.equal(cooked.bag.tomato,0);assert.equal(cooked.kitchens.home.tomatoEgg,1)
+  await p.reload();await button(p,'出发').tap()
+  await visit(p,'home');await select(p,'home',4);await game(p,'serve')
+  await town(p,'tomatoEgg')
+  assert.ok(await p.locator('.family-supper .tutu-portrait').isVisible())
+  for(const seat of [1,2,0])await town(p,'seat'+seat)
+  await done(p)
+  assert.equal((await slot(p)).save.life.kitchens.home.tomatoEgg,0)
+})
+
+test('a wrapped rabbit comes to school, shared play and building preserve the toy and home blocks',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  const oldBoard=(await slot(p)).save.life.board
+  await visit(p,'mall');await select(p,'mall',3);await game(p,'toyShop')
+  for(const step of ['buy0','wrap1','pay','pack'])await town(p,step)
+  await done(p)
+  await visit(p,'school');await select(p,'school',5);await game(p,'shareToys')
+  await p.locator('dialog[open] [aria-label="书包里的小兔"]').waitFor({state:'visible'})
+  await town(p,'pick1')
+  for(const i of [1,2,0]){await town(p,'friend'+i);await town(p,'return')}
+  await done(p)
+  await game(p,'togetherBlocks')
+  for(const step of ['block0','place0','block1','place1','block2','place1','undo','block2','place0','save'])await town(p,step)
+  await done(p)
+  const {life}=(await slot(p)).save
+  assert.equal(life.bag.bunnyPlush,1);assert.deepEqual(life.board,oldBoard)
+  assert.deepEqual(life.crafts.at(-1).slots,[3,4,0])
+  assert.deepEqual(life.crafts.at(-1).picks,[0,1,2])
+})
+
+test('the saved outfit follows the child through both beds, the mirror, and a reload',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  const look=await p.evaluate(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=236;canvas.height=300
+    const paint=canvas.getContext('2d')
+    paint.fillStyle='#984455';paint.fillRect(90,65,56,135)
+    const portrait=canvas.toDataURL('image/png')
+    localStorage.setItem('tutu-neighborhood.outfit.2',JSON.stringify({portrait}))
+    return portrait
+  })
+  await p.reload();await button(p,'出发').tap()
+  const wearsLook=async()=>{
+    const portrait=p.locator('dialog[open] .tutu-portrait image')
+    assert.equal(await portrait.getAttribute('href'),look)
+    assert.ok((await portrait.boundingBox()).width>60)
+  }
+  await visit(p,'home');await select(p,'home',2);await game(p,'washFace')
+  await town(p,'tool');await wearsLook()
+  for(const id of ['wipe2','wipe1','wipe0','finishWash'])await town(p,id)
+  await wearsLook();await done(p)
+  for(const [place,part,activity,pick] of [['home',1,'bedtime','buddy1'],['school',2,'napTime','pillow2']]){
+    if(place==='school')await visit(p,place)
+    await select(p,place,part);await game(p,activity)
+    for(const id of [pick,'cover1','tuck','dim'])await town(p,id)
+    await wearsLook()
+    for(const id of ['dream','star0','star2','star1','wake'])await town(p,id)
+    await wearsLook();await done(p)
+  }
+  await p.reload();await button(p,'出发').tap()
+  assert.equal(await p.locator('#map-child image').first().getAttribute('href'),look)
 })

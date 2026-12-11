@@ -45,6 +45,16 @@ export function child(held?:'bear'|'basket'|null) {
     '<image href="'+actorImage()+'" x="'+(35-height/2)+'" y="'+(91-height*walkingFigure.sole)+'" width="'+height+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"/>'+
     (held?stickerAt(held,5,held==='basket'?49:43,23):'')
 }
+// The wardrobe exports a transparent 570 × 724 portrait, including hats and hair.
+export function tutuPortrait(sleeping=false){
+  const mask=sleeping?`<g fill="none" stroke-linecap="round">
+    <path d="M210 157h148" stroke="#846d9a" stroke-width="11"/>
+    <path d="M218 153Q218 134 243 133L327 133Q350 134 350 153Q347 185 320 182C300 182 298 163 284 163S265 184 246 182Q222 182 218 153Z" fill="#b6abd9" stroke="#e9e6ff" stroke-width="3"/>
+    <path d="M237 153q13 13 26 0m42 0q13 13 26 0" stroke="#665276" stroke-width="4"/>
+    <path d="M283 138l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#ffedab"/>
+  </g>`:''
+  return '<svg class="tutu-portrait" viewBox="109 0 352 305" role="img" aria-label="兔兔"><image href="'+actorImage()+'" width="570" height="724"/>'+mask+'</svg>'
+}
 export const avatarIcon = (size=66,held?:'bear'|'basket'|null) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" overflow="visible" aria-hidden="true">'+child(held)+'</svg>'
 export function marker(id: Place, active: boolean, done: boolean) {
   const {color,name}=places[id], labelWidth=name.length*15+22
@@ -65,13 +75,13 @@ function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sce
 // Only the drawing moves when two entrances are close. Routes and family saves use the actual door.
 export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale:number){
   // On a narrow map keep a distinct touch target for every sign.
-  if(scale<.52&&entries.length===18){
+  if(scale<.52&&entries.length>=18){
     const layout=new Map<Place,Point>()
     const rows=[...entries].sort((a,b)=>a.point[1]-b.point[1])
-    for(let row=0;row<3;row++){
-      rows.slice(row*6,row*6+6).sort((a,b)=>a.point[0]-b.point[0]).forEach(({id},col)=>{
-        layout.set(id,[84+col*166,124+row*201])
-      })
+    const columns=5,rowCount=Math.ceil(entries.length/columns)
+    for(let row=0;row<rowCount;row++){
+      const line=rows.slice(row*columns,(row+1)*columns).sort((a,b)=>a.point[0]-b.point[0])
+      line.forEach(({id},col)=>layout.set(id,[(col+.5)*1000/line.length,(row+.55)*610/rowCount]))
     }
     return layout
   }
@@ -97,14 +107,14 @@ export function landmark(id:Place,point:Point,active:boolean,screenScale:number,
   const {color,small}=places[id]
   const name=screenScale<.52?shortName[id]??small:small
   // Keep the building and its sign on the paper even at a map edge.
-  const houseScale=screenScale<.52?.41/screenScale:Math.max(1,Math.min(2.3,.68/screenScale))
+  const houseScale=screenScale<.52?.31/screenScale:Math.max(1,Math.min(2.3,.68/screenScale))
   const signScale=Math.max(1,1/screenScale)
   const signWidth=name.length*16+(screenScale<.52?4:16)
   const half=Math.max(48*houseScale,signWidth*signScale/2+4)
   const dx=Math.max(half,Math.min(1000-half,drawing[0]))-point[0]
   const roof=71*houseScale
   const dy=Math.max(roof+8,drawing[1]-8)-point[1]
-  const labelY=point[1]+dy+30*signScale>610?-28*signScale:3
+  const labelY=screenScale<.52?0:point[1]+dy+30*signScale>610?-28*signScale:3
   const badgeY=Math.max(-roof+7*signScale,22*signScale-point[1]-dy)
   const badgeX=point[0]+dx+51*signScale>1000?-28:28
   const badge=example?'<g class="landmark-example" aria-hidden="true" transform="translate('+badgeX*signScale+' '+badgeY+') scale('+(signScale*.8)+')"><circle r="21" fill="#fff8e6" stroke="'+color+'" stroke-width="2"/>'+stickerAt(example,-17,-17,34)+'</g>':''
