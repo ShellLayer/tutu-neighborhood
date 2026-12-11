@@ -70,6 +70,7 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
   window.addEventListener('message',receive)
   if (dress) {
     url.searchParams.set('tutu','wardrobe')
+    url.searchParams.set('sound',sound?'on':'off')
     const look=currentLook()
     url.hash = look ? 'look=' + encodeURIComponent(JSON.stringify(look)) : 'portrait=' + encodeURIComponent(actorImage())
     load()

@@ -43,7 +43,7 @@ export function child(held?:'bear'|'basket'|null) {
   const height = spriteHeight(90,walkingFigure)
   return '<ellipse cx="35" cy="91" rx="18" ry="3" fill="#393122" opacity=".19"/>'+
     '<image href="'+actorImage()+'" x="'+(35-height/2)+'" y="'+(91-height*walkingFigure.sole)+'" width="'+height+'" height="'+height+'" preserveAspectRatio="xMidYMid meet"/>'+
-    (held?stickerAt(held,39,44,23):'')
+    (held?stickerAt(held,5,held==='basket'?49:43,23):'')
 }
 export const avatarIcon = (size=66,held?:'bear'|'basket'|null) => '<svg viewBox="0 0 70 95" width="'+size*.74+'" height="'+size+'" overflow="visible" aria-hidden="true">'+child(held)+'</svg>'
 export function marker(id: Place, active: boolean, done: boolean) {

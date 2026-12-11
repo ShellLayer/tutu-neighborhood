@@ -78,11 +78,16 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
     const facing=actor.flipX ? -1 : 1
     const left=(actor.flipX?sides.right:sides.left)*zoom+3
     const right=(actor.flipX?sides.left:sides.right)*zoom+3
-    const x=Phaser.Math.Clamp(footX,left,900-right)
+    // The wardrobe's prop is on the opposite hand. Reserve room for the toy when turning.
+    const reach=held?h*.33+3:0
+    const x=Phaser.Math.Clamp(footX,Math.max(left,actor.flipX?0:reach),900-Math.max(right,actor.flipX?reach:0))
     const y=floorY-lift-Math.abs(stride)*h*.014
     actor.setPosition(x,y).setScale(zoom).setAngle(stride*.9)
     shadow.setPosition(x,floorY-1).setDisplaySize(h*.34,h*.06).setAlpha(1-Math.min(.8,lift/110))
-    held?.setPosition(x+facing*h*.15,y-h*.41).setDisplaySize(h*.24,h*.24)
+    if(held){
+      const height=held.texture.key==='toy-basket'?.34:.41
+      held.setPosition(x-facing*h*.21,y-h*height).setDisplaySize(h*.24,h*.24)
+    }
     shoes?.setPosition(x,y).setScale(facing*h/100,h/100)
   }
 
