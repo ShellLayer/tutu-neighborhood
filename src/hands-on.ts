@@ -1,7 +1,6 @@
 import { avatarIcon } from './art'
 import { doActivity, fullBagMessage, shareSnack, type Candy, type IceCream } from './state'
-import { sticker } from './stickers'
-import { itemArt, toyArt, type ToyItem } from './picnic-art'
+import { itemArt, tileArt, toyArt, type ToyItem } from './picnic-art'
 import { card, object, type TownTable } from './town-table'
 import type { Cue } from './voice'
 
@@ -123,7 +122,7 @@ export function handsOn(t:TownTable,key:HandKey){
 function tasteSnack(t:TownTable,key:'eatIce'|'shareFruit'){
   const ice=key==='eatIce',eaten=new Set<number>(),fruit=['apple','pear','orange'] as const
   const dessert=t.life.iceCreams[0]??{base:'cup',scoops:['vanillaScoop']}
-  const fruitArt=(i:number)=>fruit[i]==='orange'?itemArt('orange'):sticker(fruit[i],64)
+  const fruitArt=(i:number)=>fruit[i]==='orange'?itemArt('orange'):tileArt(i===0?'🍎':'🍐')
   const plated=[-1,-1]
   let selected=-1
   function scene(){
@@ -131,7 +130,7 @@ function tasteSnack(t:TownTable,key:'eatIce'|'shareFruit'){
       const scoop=dessert.scoops[i%dessert.scoops.length]
       return '<button type="button" class="ice-bite bite-'+i+(scoop==='mintScoop'?' mint':'')+'" data-town="bite'+i+'" aria-label="尝一口冰淇淋"'+(eaten.has(i)?' disabled':'')+'>'+toyArt(scoop==='mintScoop'?'vanillaScoop':scoop)+'</button>'
     }).join('')+(dessert.fruit&&!eaten.size?'<i class="ice-fruit">'+(dessert.fruit==='cherry'?'🍒':itemArt('berry'))+'</i>':'')+'</div>'
-    return '<div class="family-supper">'+['👴🏻','👵🏻'].map((who,i)=>'<button type="button" class="family-seat" data-town="guest'+i+'" aria-label="'+(i?'奶奶':'爷爷')+'的餐盘"'+(selected<0||plated[i]>=0?' disabled':'')+'><b>'+who+'</b><i>'+(plated[i]>=0?fruitArt(plated[i]):itemArt('plate'))+'</i></button>').join('')+'</div>'
+    return '<div class="family-supper">'+['👴🏻','👵🏻'].map((who,i)=>'<button type="button" class="family-seat" data-town="guest'+i+'" aria-label="'+(i?'奶奶':'爷爷')+'的餐盘"'+(selected<0||plated[i]>=0?' disabled':'')+'><b>'+tileArt(who)+'</b><i>'+(plated[i]>=0?fruitArt(plated[i]):itemArt('plate'))+'</i></button>').join('')+'</div>'
   }
   function show(){
     const options=ice?'':fruit.map((_,i)=>choice('fruit'+i,['苹果','梨','橘子'][i],fruitArt(i),plated.includes(i))).join('')

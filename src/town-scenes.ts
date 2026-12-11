@@ -1,6 +1,6 @@
 import { tileArt, homeArt } from './picnic-art'
-import { card, craftPicture, craftSlots, craftMaterial, type TownTable } from './town-table'
-import { pictureGames, type Craft } from './town-games'
+import { card, craftPicture, craftSlots, craftMaterial, saveCreation, type TownTable } from './town-table'
+import { pictureGames } from './town-games'
 
 type Key=keyof typeof pictureGames
 function shuffle<T>(items:readonly T[]){
@@ -29,8 +29,7 @@ export function makeArt(t:TownTable,key:Key){
       history.push(new Map(pieces));pieces.set(index,tool);render();return
     }
     if(id==='keep'&&pieces.size){
-      const design:Craft={id:crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('-'),game:key,picks:[...pieces.values()],slots:[...pieces.keys()]}
-      t.finish(game.result,art(),'playDone',()=>{t.life.crafts.push(design);return true})
+      t.finish(game.result,art(),'playDone',()=>saveCreation(t,key,pieces))
     }
   })
 }
@@ -109,7 +108,7 @@ export function followScene(t:TownTable,key:Key){
   function scene(){
     const buttons=game.pieces.map(([symbol,name],i)=>'<button type="button" class="route-stop'+(visited.includes(i)?' reached':'')+'" aria-label="'+name+'" data-town="'+i+'" style="left:'+stops[i][0]+'%;top:'+stops[i][1]+'%"'+(visited.includes(i)?' disabled':'')+'>'+tileArt(symbol)+'</button>').join('')
     const trace=[[8,82],...visited.map(i=>stops[i])].map(s=>s.join(',')).join(' ')
-    const actor=key==='bubbles'?'🫧':game.icon
+    const actor=tileArt(game.icon)
     return '<div class="route-field route-'+key+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+trace+'" fill="none" stroke="#ffda82" stroke-width="1.6" stroke-dasharray="2 2"/></svg>'+buttons+
       '<div class="route-actor" style="--from-x:'+before[0]+'%;--from-y:'+before[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+actor+'</div></div>'
   }

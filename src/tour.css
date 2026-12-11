@@ -1,0 +1,209 @@
+.door-hit {pointer-events:none}
+.carried-art>.tour-art {clip-path:inset(1% 0 2%)}
+.toy-item:is([data-item-art=pinkPop],[data-item-art=orangePop],[data-item-art=greenPop]) {clip-path:inset(4% 1% 0)}
+.carried-art .carry-top.scoop-0 {inset:8% 45% 41% 1%}
+.carried-art .carry-top.scoop-1 {inset:12% 4% 39% 43%}
+.carried-art .carry-berry,.carry-loaf,.carry-fruit,.carry-drink {position:absolute;display:block}
+.carry-berry {inset:0 26% 68% 42%}
+.carry-berry .tour-art {width:100%;height:100%}
+.carry-loaf {inset:40% 57% 22% 4%}
+.carry-fruit {inset:41% 28% 24% 38%}
+.carry-drink {inset:17% -6% 24% 70%}
+.ice-bite.bite-0 {left:18%;top:24%}
+.ice-bite.bite-1 {right:16%;top:24%}
+.ice-bite.bite-2 {top:4%}
+.ice-fruit {top:4%}
+@media(min-width:1000px) and (min-height:600px){
+  #dialog:has(.bag-items){width:min(880px,90vw);max-width:90vw}
+  #dialog .bag-items {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-height:calc(100dvh - 190px);padding:8px}
+  .bag-items .collect-card {min-width:0;padding:10px 4px;gap:4px;justify-content:center;color:#274236;font-size:18px}
+  .bag-items .collect-card .carried-art {--size:clamp(74px,11vh,94px)!important}
+  .bag-items .snack-card {background:#fff6df;border:2px solid #ddc591;box-shadow:0 3px 0 #d1b37a}
+  .bag-items .snack-card:nth-child(even) {background:#ebf5e0;border-color:#adc699;box-shadow:0 3px 0 #a6b890}
+}
+.editing .door-hit {pointer-events:all}
+.on-street.kid-page {padding-bottom:2px}
+@media(orientation:portrait) and (max-width:560px){
+  .in-room .toy-row:has(.toy-button:nth-child(3)) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .in-room .toy-row.four:has(.toy-button:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .in-room .toy-row:has(.toy-button:nth-child(3)) .toy-button {min-width:0;padding:3px;gap:2px;flex-direction:column}
+  .in-room .toy-row:has(.toy-button:nth-child(3)) .toy-button b {white-space:normal;font-size:16px}
+}
+/* The same illustrations are used on the map, inside the room and on the activity table. */
+.tour-art {display:inline-block;width:1.1em;height:1.1em;object-fit:contain;vertical-align:middle;pointer-events:none}
+.carried-art>.tour-art,.guest-face>.tour-art,.guest-face>.toy-item {width:100%;height:100%}
+.guest-face>.tour-art,.guest-face>.toy-item {max-height:72px;max-width:72px}
+.family-seat .tour-art {height:1em;width:1em}
+.guest-face {min-height:0}
+.echo-jellySong .echo-source:nth-child(2) img {filter:hue-rotate(-95deg)}
+.echo-jellySong .echo-source:nth-child(3) img {filter:hue-rotate(70deg)}
+.echo-jellySong .echo-source.ringing img {scale:1.15}
+.crafted:is([data-craft=reefArt],[data-craft=pondArt]) {background:linear-gradient(#a7eee5,#4888a3 85%,#efdaa3)}
+.crafted[data-craft=nightSky] {background:radial-gradient(ellipse at 60% 40%,#385589,#16203d)}
+.crafted[data-craft=paintGarden] {background:linear-gradient(#caeff6 30%,#c0df81 90%)}
+.crafted:is([data-craft=pottery],[data-craft=trackMedal])>.craft-base {width:98%;height:98%;top:50%;text-align:center}
+.crafted .craft-base>.tour-art {width:100%;height:100%}
+.crafted[data-craft=pottery] i {font-size:clamp(20px,4vmin,36px)}
+.crafted:is([data-craft=pottery],[data-craft=trackMedal]) .craft-base>img {object-fit:fill}
+.crafted[data-craft=nightSky]+.art-slot,.craft-desk:has([data-craft=nightSky]) .art-slot:not(:empty) {border-color:#fcebbb;color:#fff}
+.town-board:has(.outing,.puzzle,.dig-site) {background-blend-mode:multiply}
+.town-stage:has(.outing,.puzzle,.dig-site) {overflow:hidden}
+.outing {position:relative;width:100%;height:100%;overflow:hidden}
+.touch-piece {position:relative;background:#fff7e9e6;border:2px solid #ccaf79;border-radius:20px;padding:5px;min-width:0;touch-action:manipulation;cursor:pointer;color:#604729;font-size:clamp(26px,6vmin,55px);line-height:1}
+.touch-piece:disabled {cursor:default;opacity:1}
+.touch-piece.chosen,.touch-piece:enabled:is(:hover,:focus-visible) {background-color:#fff0b0;outline:4px solid #e29129;outline-offset:-4px}
+.touch-piece:active:enabled {scale:.96}
+.touch-piece>.tour-art,.touch-piece>.picnic-item {width:100%;height:100%;max-height:100%}
+.town-tray>.touch-piece {width:min(17%,103px);height:clamp(55px,13vh,106px);padding:4px}
+.grain-spots {position:absolute;left:4%;top:28%;width:92%;height:72%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));justify-items:center;align-items:center}
+.seed {border:3px dashed #ffedaf;background:#ffe2a23b;box-shadow:0 3px 12px #5339144a;width:59%;height:63%;border-radius:50%;padding:2%}
+.seed img {opacity:.62}
+.seed.fed {background:transparent;border-color:transparent;box-shadow:none}
+.seed.fed img {opacity:1;scale:.72}
+.flock {position:absolute;width:17%;height:28%;pointer-events:none;translate:-50% -50%;scale:var(--face) 1;filter:drop-shadow(0 6px 4px #50392550)}
+.flock img,.collector img,.swim-guide img,.game-ball img {height:100%;width:100%;object-fit:contain}
+.flock.waiting {width:12%;height:19%}
+.flock.landing {animation:landing .74s ease-out}
+.flock.peck {animation:peck .74s ease-in-out 3;transform-origin:60% 80%}
+.flock.farewell {animation:leave-square 1.12s ease-in both}
+.flock-photo {display:flex;align-items:center;justify-content:center;gap:4%}
+.flock-photo img {width:23%;height:68%}
+@keyframes landing {from{left:var(--start);top:10%;rotate:-10deg}55%{translate:-50% -85%}}
+@keyframes peck {50%{rotate:17deg;translate:-50% -44%}}
+@keyframes leave-square {to{top:-25%;left:54%}}
+.goal-row,.gather-row,.on-stage {position:absolute;display:flex;justify-content:space-around;align-items:center;left:4%;width:92%;height:40%;top:12%}
+.goal {display:grid;place-items:center;width:24%;height:90%;background:#fffdf39c;border:6px solid #fffbec;box-shadow:0 4px 10px #56342066}
+.shoot .goal {border-bottom:10px solid #de662a;border-radius:15px 15px 48% 48%}
+.football .goal {background:repeating-linear-gradient(55deg,#fff6 0 3px,#9cc799aa 3px 14px);border-radius:8px}
+.sprint {background:linear-gradient(95deg,transparent 0 34%,#fff9 34% 34.6%,transparent 34.6% 65%,#fff9 65% 65.6%,transparent 65.6%),linear-gradient(transparent,#bd5e40c9 33%)}
+.sprint .goal {box-shadow:none;border:none;background:none}
+.goal-row .goal.lit {background-color:#fff4b4da;box-shadow:0 0 0 5px #ffae29,0 0 27px #ffdf58}
+.game-ball {width:16%;height:30%;position:absolute;top:78%;left:50%;translate:-50% -50%;filter:drop-shadow(0 6px 3px #42261d5e);pointer-events:none}
+.shooting {animation:ball-flight .65s ease forwards}
+.sprint .shooting {top:35%;left:var(--goal);animation:run-to .65s ease-out}
+@keyframes ball-flight {0%{top:78%;left:50%}65%{top:12%;left:var(--goal);scale:.78}100%{top:34%;left:var(--goal);scale:.55;rotate:220deg}}
+@keyframes run-to {from{top:78%;left:50%}30%,70%{rotate:-18deg}}
+.collector {position:absolute;top:8%;left:10%;width:28%;height:45%}
+.collector .wishes,.collector .carrying {position:absolute;top:0;left:83%;display:grid;place-items:center;width:50%;height:65%;padding:6px;background:#fffaf2;border-radius:40%}
+.collector .carrying {top:45%;left:60%;background:transparent}
+.collector .picnic-item {width:100%;height:100%}
+.nest {width:29%;height:44%;position:absolute;right:11%;top:9%;background:radial-gradient(ellipse,#4d2b1a,#6b4328 58%,#b9874e 60%,#e3ac62);border:7px solid #91613a;border-radius:48%;display:flex;align-items:center;justify-content:center}
+.pollinate .nest {background:radial-gradient(ellipse,#f2ba46,#ffde77);border-color:#db8c20}
+.nest:empty:before {content:'＋';color:#fff3c7}
+.nest>.tour-art,.nest>.picnic-item {width:33%;height:64%}
+.gather-row {top:56%}
+.gather-item,.on-stage .touch-piece {width:26%;height:95%}
+.gather-item:disabled {opacity:.28}
+.islet,.swim-guide {position:absolute;width:17%;height:30%;translate:-50% -50%}
+.floating {width:100%;height:100%;border-radius:50%;border:0;background:none}
+.reefSwim .floating {background:radial-gradient(at 20% 15%,white,#e3f9ff61 20%,#54cfed55 65%,#d7fffaae);border:3px solid #cdeeed;box-shadow:inset 0 -5px 13px #8dbafa}
+.floating.passed {opacity:.7}
+.swim-guide {pointer-events:none;animation:move-on-route .6s ease-out;translate:-50% -96%;filter:drop-shadow(0 4px 2px #16351866)}
+.puzzle,.dig-site {height:92%;max-height:365px;aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;border:7px solid #fff5de;border-radius:13px;overflow:hidden;background:#f6ecd7;position:relative;box-shadow:0 6px 14px #30160063}
+.fragment {display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:200% 200%}
+.puzzle .touch-piece {padding:0;border-radius:0;border:0}
+.shadow-piece {outline:1px dashed #b09e79;outline-offset:-1px}
+.shadow-piece .fragment {opacity:.24;filter:grayscale(85%)}
+.pick-fragment:disabled {visibility:hidden}
+.dig-site {background:#edc084}
+.dig-site>img {position:absolute;width:94%;height:94%;top:3%;left:3%}
+.dig-site>div {position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.dust {background:radial-gradient(#fde2a9,#dcac65);border-radius:0;color:#a46229}
+.dust.clean {opacity:0}
+.paint-studio {display:flex;align-items:center;justify-content:center;gap:4%}
+.paint-sheet {width:58%;height:84%;display:grid;grid-template-columns:repeat(3,1fr);background:#fffbe9;padding:1%;border:8px ridge #deaf78;box-shadow:0 6px 14px #45250c4b}
+.paint-sheet>* {display:grid;place-items:center;font-size:clamp(29px,9vmin,82px);background:transparent;border:none}
+.swatch span,.paint-pot i {display:inline-block;width:90%;height:90%;border-radius:50%}
+.paint-pot,.mixed {width:24%;height:44%;border:8px solid #fff8eb;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px #7243246b;background-color:#e2ddd2}
+.paint-pot i {width:48%;height:69%}
+.paint-pot:empty:after {content:'＋'}
+.score {display:flex;justify-content:center;align-items:center;gap:5px;height:22%;margin:auto;background:#fffbe5d9;width:84%;border-radius:17px}
+.score i {width:11%;height:90%;display:grid;place-items:center}
+.score .sounding {border-radius:50%;background:#ffdd6b;scale:1.15}
+.score img,.score .picnic-item {width:90%;height:100%}
+.on-stage {top:32%;height:62%}
+.on-stage .performer {background:#fff9e22b;border:2px dashed #ffecbf;color:white}
+.performer>.toy-item {animation:bow-on-stage .64s ease-out}
+@keyframes bow-on-stage {50%{translate:0 -15%;rotate:10deg}}
+.party-friend,.big-pop {background:#fff8dcac;border-radius:30%;height:89%;width:min(64%,300px);padding:9% 4% 1%;border-width:0}
+.party-friend b,.big-pop b {position:absolute;width:34%;height:35%;left:33%;top:53%}
+.party-friend b img,.party-friend b .picnic-item {width:100%;height:100%}
+.party-friend .wear-hat {top:-4%;left:34%}
+.party-friend .cup {left:71%;top:63%}
+.party-friend .hug-heart {left:6%;top:7%;animation:bow-on-stage 1.2s ease-in-out 2}
+.big-pop {padding:3%;background:none;transition:scale .24s}
+.big-pop b {top:58%;left:31%}
+.big-pop.taste-2 {scale:.75}.big-pop.taste-3 {scale:.49}
+.bread-plate,.wash-board,.shopping {position:relative;width:86%;height:79%;border-radius:35%;background:#fff4d7ef;border:6px solid #fdfcf3;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 15px #52320e5e}
+.bread-slice {width:30%;height:70%;background:none;border:none}
+.bread-slice b {position:absolute;inset:26% 21%;border-radius:50%;background:#db3f37af}
+.bread-slice .jam-1 {background:#ff912f9c}.bread-slice .jam-2 {background:#68398399}
+.bread-slice b .picnic-item {width:90%;height:90%}
+.bread-slice.finished,.rinse:disabled {visibility:hidden}
+.wash-food {background:transparent;border:none;width:57%;height:94%}
+.rinse,.wash-board b {position:absolute;border-radius:50%;background:#c8ecffce}
+.rinse.spot-0 {left:25%;top:22%}.rinse.spot-1 {left:45%;top:45%}.rinse.spot-2 {right:21%;top:12%}
+.wash-board b {top:2%;font-size:48px;color:#b45c31;background:transparent}
+.packed-basket {width:51%;height:86%;position:relative}
+.packed-basket>.picnic-item,.shopping>b .picnic-item {width:100%;height:100%}
+.packed-basket b {display:flex;position:absolute;inset:31% 10% 23%;align-items:center;justify-content:center}
+.packed-basket b .picnic-item {width:36%;height:88%}
+.shopping>b {display:block;width:25%;height:53%}
+@media (prefers-reduced-motion:reduce) {
+  .outing *,.party-friend *,.big-pop {animation:none!important;transition:none!important}
+}
+@media(min-width:1000px) and (min-height:600px) {
+  .kid-page.on-street .play-book {grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}
+  .on-street .toy-dock:has(.all-places) {padding:6px 9px}
+  .on-street .toy-row.all-places {gap:clamp(3px,.65vh,7px)}
+  .on-street .all-places .postcard-picture {height:clamp(30px,calc((100vh - 473px)/6),78px)}
+  .all-places .postcard-picture>svg {height:48px;top:-8px}
+  .kid-page.on-street .stage-wrap .map-window {aspect-ratio:1000/610}
+  .all-places .postcard-name {min-height:26px}
+  .all-places .postcard-toys {bottom:26px}
+  .all-places .postcard-name b {font-size:clamp(16px,1.35vw,21px)}
+  .all-places .postcard-toys svg {width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px)}
+  .on-street:has(.all-places) .story-heading {min-height:44px}
+  .on-street:has(.all-places) .travel-tools {margin-top:3px}
+  .on-street:has(.all-places) .travel-button {min-height:34px}
+  .on-street:has(.all-places) .toy-button.place-postcard {min-height:0}
+  .setup-page .places-list:has(.place-row:nth-child(18)) .place-row {min-height:32px;padding:1px 4px;font-size:14px}
+  .setup-page .places-list:has(.place-row:nth-child(18)) .place-icon {width:29px;height:29px}
+  .collect-card.snack-card {min-width:98px;min-height:110px}
+}
+@media(max-width:999px) and (orientation:portrait){
+  .on-street .toy-dock:has(.all-places) {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kid-page.on-street .all-places .toy-button {min-height:51px;gap:0;padding:0;line-height:1;border-radius:10px}
+  .kid-page.on-street .all-places .toy-button svg {height:33px;width:48px}
+  .kid-page.on-street .all-places .toy-button b {font-size:17px;line-height:1}
+  .kid-page.on-street:has(.all-places) .toy-dock {gap:4px;padding:5px 3px}
+  .on-street:has(.all-places) .travel-tools {margin:0}
+  .on-street:has(.all-places) .travel-button {min-height:35px;padding:2px}
+}
+@media(orientation:landscape) and (max-height:599px){
+  .kid-page.on-street .toy-dock:has(.all-places) {grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;grid-template-rows:repeat(5,minmax(0,1fr));height:calc(100dvh - 102px)}
+  .kid-page.on-street:has(.all-places) .travel-tools {margin:0}
+  .kid-page.on-street .all-places .toy-button {padding:0;gap:0;border-radius:8px;line-height:.95}
+  .kid-page.on-street .all-places .toy-button svg {height:18px}
+  .on-street .toy-dock:has(.all-places) .toy-button {min-height:35px}
+  .on-street .toy-dock:has(.all-places) .toy-button b {font-size:12px;white-space:normal}
+  .on-street .toy-dock:has(.all-places) .toy-button svg {width:22px;height:22px}
+  .touch-piece {padding:2px}
+  .town-tray>.touch-piece {height:48px}
+}
+
+.cook-vessel b>.picnic-item {position:static}
+.cook-vessel b>.tour-art {height:1.5em;width:1.5em}
+.touch-piece:enabled,.snack-card,.town-card:enabled {transition:box-shadow .16s ease,background-color .16s ease,scale .12s ease}
+.snack-card:enabled:hover,.town-card:enabled:hover {box-shadow:inset 0 0 0 3px #c78b43}
+.touch-piece.chosen {box-shadow:0 4px 0 #c68e41}
+.town-work header h2>.tour-art,.town-work header h2>.picnic-item {width:1.15em;height:1.15em}
+.crafted[data-craft=mixPaint] {background:#fff8e4;border:5px solid #ddae74}
+.crafted[data-craft=mixPaint] i {font-size:clamp(29px,7.5vmin,68px)}
+.crafted[data-craft=trackMedal] .craft-base img {object-fit:contain}
+.grain-spots .seed {min-height:0;padding:0}
+.grain-spots .seed.fed img {scale:.62}
+.pigeon-yard:has(.peck:last-child) .seed:not(.fed) {visibility:hidden}
+@media(min-width:1000px) and (min-height:600px){
+  .kid-page.on-street {padding-bottom:2px}
+}

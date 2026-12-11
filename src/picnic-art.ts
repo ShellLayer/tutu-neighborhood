@@ -1,4 +1,5 @@
 import type { Memories } from './state'
+import { artForSymbol, cutout } from './tour-art'
 import { sticker } from './stickers'
 
 const objects=['roll','braid','toast','tomato','greens','berry','orange','grapes','water','milk','box','mat','plate','glassMilk','glassWater','basket'] as const
@@ -30,6 +31,8 @@ export function itemArt(item:PicnicItem){
 const materialSymbols:Record<string,Material>={'🏯':'sandTower','🌉':'sandGate','🚩':'sandFlag','🧱':'brick','🪟':'window','🌿':'ivy','🍜':'noodles','🌷':'tulip','🌼':'daisy','🌻':'sunflower','⚙️':'gear','🍁':'leaf','🌸':'blossom','🌱':'sprout'}
 const homeSymbols:Record<string,HomeItem>={'🧼':'soap','🪥':'brush','🦷':'tooth','🚿':'tap','🚰':'tap','👐🏻':'hands','🙌🏻':'hands','🤲':'hands','🪴':'soil'}
 export function tileArt(symbol:string){
+  const name=artForSymbol(symbol)
+  if(name)return cutout(name)
   if(foodSymbols[symbol])return itemArt(foodSymbols[symbol])
   if(materialSymbols[symbol])return materialArt(materialSymbols[symbol])
   if(homeSymbols[symbol])return homeArt(homeSymbols[symbol])
@@ -39,14 +42,23 @@ export function tileArt(symbol:string){
 export function carriedArt(id:string,life:Memories,size:number){
   let art=''
   if(id==='sundae'){
-    const ice=life.iceCreams[0],scoop=ice?.scoops[0]??'vanillaScoop'
-    art='<i class="carry-base">'+toyArt(ice?.base??'cup')+'</i><i class="carry-top'+(scoop==='mintScoop'?' mint':'')+'">'+toyArt(scoop==='mintScoop'?'vanillaScoop':scoop)+'</i>'
+    const ice=life.iceCreams[0],scoops=ice?.scoops??['vanillaScoop']
+    art='<i class="carry-base">'+toyArt(ice?.base??'cup')+'</i>'
+    art+=scoops.map((scoop,i)=>'<i class="carry-top'+(scoops.length>1?' scoop-'+i:'')+(scoop==='mintScoop'?' mint':'')+'">'+
+      toyArt(scoop==='mintScoop'?'vanillaScoop':scoop)+'</i>').join('')
+    if(ice?.fruit)art+='<i class="carry-berry">'+(ice.fruit==='cherry'?cutout('cherry'):itemArt('berry'))+'</i>'
   }else if(id==='lollipop'){
     const candy=life.candies[0]
     art=toyArt(candy?.flavor??'pinkPop')+(candy?'<i class="carry-ribbon">'+['🎀','🌼','⭐'][candy.ribbon]+'</i>':'')
   }else if(id==='bunnyPlush'||id==='pandaPlush'||id==='bear')art=toyArt(id==='bunnyPlush'?'bunny':id==='pandaPlush'?'panda':'bear')
+  else if(id==='fruitBasket')art=cutout('fruits')
   else if(id==='bun')art=itemArt(life.breads[0]??'roll')
-  else if(id==='lunchbox')art=itemArt('box')
+  else if(id==='lunchbox'){
+    const lunch=life.lunches[0]
+    art=itemArt('box')+'<i class="carry-loaf">'+itemArt(lunch?.bread??'roll')+'</i>'+
+      (lunch?.fruit?'<i class="carry-fruit">'+itemArt(lunch.fruit)+'</i>':'')+
+      '<i class="carry-drink">'+itemArt(lunch?.drink??'water')+'</i>'
+  }
   else if((objects as readonly string[]).includes(id))art=itemArt(id as PicnicItem)
   else return sticker(id,size)
   return '<span class="carried-art" aria-hidden="true" style="--size:'+size+'px">'+art+'</span>'

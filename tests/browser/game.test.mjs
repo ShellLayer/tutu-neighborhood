@@ -265,7 +265,7 @@ test('phone street signs, destination cards and room controls stay legible after
   const ctx=await game(t,{viewport:{width:390,height:844}}, {},false)
   const p=await page(ctx)
   const legibleSigns=()=>p.locator('.landmark-sign text').evaluateAll(labels=>
-    labels.length===11 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
+    labels.length===18 && labels.every(node=>parseFloat(getComputedStyle(node).fontSize)*node.getScreenCTM().a>=15.8))
   for(const width of [360,390]){
     await p.setViewportSize({width,height:844});await p.waitForFunction(()=>window.innerWidth===document.body.scrollWidth)
     assert.ok(await legibleSigns())

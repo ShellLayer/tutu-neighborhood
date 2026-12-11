@@ -20,15 +20,22 @@ export const places = {
   market: { name: '菜市场', small: '菜市场', color: '#61864b', tint: '#e9f0d9', seed: [332, 427], hint: '逛菜摊，称番茄' },
   hospital:{name:'社区医院',small:'医院',color:'#518b89',tint:'#e2f2ee',seed:outingSeeds.hospital,hint:'陪小熊看医生'},
   restaurant:{name:'郑州小饭店',small:'饭店',color:'#ae6949',tint:'#fae6d8',seed:outingSeeds.restaurant,hint:'点餐、做烩面'},
-  plaza:{name:'绿城广场',small:'绿城广场',color:'#668b60',tint:'#e7f1dd',seed:outingSeeds.plaza,hint:'放风筝、听喷泉'},
+  plaza:{name:'绿城广场',small:'绿城广场',color:'#668b60',tint:'#e7f1dd',seed:outingSeeds.plaza,hint:'喂鸽子、放风筝'},
   bisha:{name:'碧沙岗公园',small:'碧沙岗公园',color:'#ac647e',tint:'#f7e5ef',seed:outingSeeds.bisha,hint:'找海棠、听鸟鸣'},
   ersha:{name:'二砂公园',small:'二砂公园',color:'#a56750',tint:'#f2e3d5',seed:outingSeeds.ersha,hint:'看红砖、逛工坊'},
-  kidspark:{name:'儿童公园',small:'儿童公园',color:'#6286a5',tint:'#e5eef6',seed:outingSeeds.kidspark,hint:'堆沙堡、走彩虹桥'}
+  kidspark:{name:'儿童公园',small:'儿童公园',color:'#6286a5',tint:'#e5eef6',seed:outingSeeds.kidspark,hint:'堆沙堡、走彩虹桥'},
+  stadium:{name:'郑州奥体中心',small:'奥体中心',color:'#9f5940',tint:'#ffead6',seed:outingSeeds.stadium,hint:'奥体中心，来跑步、玩投篮吧。'},
+  woods:{name:'郑州树木园',small:'树木园',color:'#5a8041',tint:'#e4eed2',seed:outingSeeds.woods,hint:'树木园里，帮小松鼠藏果子，听小鸟唱歌。'},
+  botanic:{name:'郑州植物园',small:'植物园',color:'#a75c78',tint:'#fbe4e8',seed:outingSeeds.botanic,hint:'去植物园，和蜜蜂采花蜜，陪青蛙跳荷叶。'},
+  ocean:{name:'郑州海洋馆',small:'海洋馆',color:'#287da3',tint:'#d9eff8',seed:outingSeeds.ocean,hint:'海洋馆里有海龟，还有会发光的水母。'},
+  museum:{name:'郑州博物馆',small:'博物馆',color:'#936432',tint:'#f8e7cf',seed:outingSeeds.museum,hint:'去博物馆，拼化石，给陶罐画花纹。'},
+  theater:{name:'郑州大剧院',small:'大剧院',color:'#9b4660',tint:'#f9e2e8',seed:outingSeeds.theater,hint:'大剧院里，听音乐，还能演木偶戏。'},
+  gallery:{name:'郑州美术馆',small:'美术馆',color:'#7664a0',tint:'#eee4fa',seed:outingSeeds.gallery,hint:'去美术馆，玩拼图，调出喜欢的颜色。'},
 } satisfies Record<Place, { name: string; small: string; color: string; tint: string; seed: Point; hint: string }>
 export type Pin = { point: Point | null; confirmed: boolean }
 export type Pins = Record<Place, Pin>
 export type ClawPrize = 'bunnyPlush' | 'pandaPlush' | 'lollipop'
-type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | 'lunchbox' | ClawPrize
+export type Item = 'basket' | 'bear' | 'tomato' | 'greens' | 'drawing' | 'bun' | 'sundae' | 'fruitBasket' | 'lunchbox' | ClawPrize
 export const itemNames: Record<Item, string> = { lunchbox:'面包便当', basket: '小菜篮', bear: '小熊', tomato: '番茄', greens: '青菜', drawing: '彩色画', bun: '小面包', sundae: '冰淇淋', fruitBasket: '水果篮', bunnyPlush:'小兔娃娃', pandaPlush:'熊猫娃娃', lollipop:'棒棒糖' }
 export type Entry = { title: string; place: Place; when: number; sticker?: string }
 export const breadNames = {roll:'圆面包',braid:'辫子面包',toast:'小吐司'} as const
@@ -202,13 +209,13 @@ export function finishRound(life:Memories,round:Round) {
 }
 
 export function shareSnack(life:Memories,place:Place,item:string) {
-  if(place==='home' && item==='sundae' && life.bag.sundae>0){
+  if(item==='sundae' && life.bag.sundae>0){
     life.bag.sundae--
     life.iceCreams.shift()
-    note(life,place,'坐在家里吃了冰淇淋','sundae')
+    note(life,place,place==='home'?'坐在家里吃了冰淇淋':'吃了冰淇淋','sundae')
     return 'eatIce' as const
   }
-  if(place==='grand' && item==='fruitBasket' && life.bag.fruitBasket>0){
+  if(item==='fruitBasket' && life.bag.fruitBasket>0){
     life.bag.fruitBasket--
     life.fruitPlate=true
     note(life,place,'把挑好的水果分给爷爷奶奶','fruitBasket')

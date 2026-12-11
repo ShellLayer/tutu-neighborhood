@@ -12,7 +12,7 @@ const recipes=Object.keys(dishNames) as Dish[], varieties=Object.keys(loaves) as
 function breadCount(life:Memories,kind:Bread){
   return life.breads.filter(v=>v===kind).length+(kind==='roll'?Math.max(0,life.bag.bun-life.breads.length):0)
 }
-function takeBread(life:Memories,kind:Bread){
+export function takeBread(life:Memories,kind:Bread){
   if(life.bag.bun<=0||breadCount(life,kind)<=0)return false
   const at=life.breads.indexOf(kind)
   if(at>=0)life.breads.splice(at,1)
@@ -28,8 +28,8 @@ function cook(t:TownTable,house:Kitchen){
     const tool=stage==='wash'?(dish==='plain'?'🥣':'🚿'):stage==='pot'?'🫴🏻':'🥄'
     const surface=stage==='wash'?'🚰':'🍲'
     return '<div class="cook-surface cook-'+stage+'"><button type="button" class="cook-vessel" data-town="'+next+'" aria-label="'+
-      (stage==='wash'?'准备食材':stage==='pot'?'放进锅里':stage==='stir'?'搅一搅':'面做好啦')+'"'+(stage==='done'?' disabled':'')+'><b>'+surface+'</b>'+
-      '<i>'+tileArt(vegetables[dish!][0])+'</i><span>'+tool+'</span></button></div>'
+      (stage==='wash'?'准备食材':stage==='pot'?'放进锅里':stage==='stir'?'搅一搅':'面做好啦')+'"'+(stage==='done'?' disabled':'')+'><b>'+tileArt(surface)+'</b>'+
+      '<i>'+tileArt(vegetables[dish!][0])+'</i><span>'+tileArt(tool)+'</span></button></div>'
   }
   t.view('挑一样食材',object('🧺'),recipes.map(id=>card(id,vegetables[id],stock[id]>=99||(id!=='plain'&&!t.life.bag[id]),id==='plain'?undefined:t.life.bag[id])).join('')+
     (!t.life.bag.greens&&!t.life.bag.tomato?card('market',['🛒','去买菜']):''))
@@ -69,7 +69,7 @@ function serve(t:TownTable,house:Kitchen){
   t.view('开饭啦，选一锅',object('🍲'),ready.map(id=>card(id,[vegetables[id][0],dishNames[id]],false,stock[id])).join(''))
   t.voice('serveDish')
   function seats(){
-    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" aria-label="给'+name+'盛面"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+face+'</b><i>'+(seated.has('seat'+i)?'🍜':itemArt('plate'))+'</i></button>').join('')
+    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" aria-label="给'+name+'盛面"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+tileArt(face)+'</b><i>'+(seated.has('seat'+i)?tileArt('🍜'):itemArt('plate'))+'</i></button>').join('')
     t.view('点餐盘，给每个人盛一碗','<div class="family-supper">'+family+'</div>','',seated.size)
   }
   t.listen(id=>{

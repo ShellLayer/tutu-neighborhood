@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 
-const counts={home:5,school:4,grand:4,mall:3,market:3,hospital:2,restaurant:2,plaza:2,bisha:2,ersha:2,kidspark:2}
+const counts={home:5,school:4,grand:4,mall:3,market:3,hospital:2,restaurant:2,plaza:3,bisha:2,ersha:2,kidspark:2,stadium:2,woods:2,botanic:2,ocean:2,museum:2,theater:2,gallery:2}
 let server,browser,site=process.env.GAME_TEST_URL
 before(async()=>{
   if(!site){
@@ -113,7 +113,7 @@ test('a bakery purchase can be served for breakfast, shared with grandpa or pack
   assert.equal((await slot(p)).save.life.bag.lunchbox,0)
   await visit(p,'plaza');await game(p,'parkLunch');await town(p,'home');await room(p,'home',3)
 })
-test('all 31 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
+test('all 46 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
   const p=await open(t,{width:844,height:390})
   const backgrounds=new Map()
   p.on('response',response=>{
@@ -274,7 +274,7 @@ test('a child can pick an outing, a room and a kitchen activity on a small phone
       assert.deepEqual(missing,[],JSON.stringify(viewport))
     }
   }
-  assert.equal(await p.locator('#map-pins [data-pin]').count(),11)
+  assert.equal(await p.locator('#map-pins [data-pin]').count(),18)
   await visibleControls('.story-nav button,.toy-dock button,.pocket-tools button')
   await visit(p,'home');await button(p,'选房间').tap()
   await visibleControls('dialog[open] button')
@@ -282,4 +282,82 @@ test('a child can pick an outing, a room and a kitchen activity on a small phone
   await visibleControls('.room-menu button,.toy-dock button,.pocket-tools button')
   await game(p,'cook');await p.locator('.town-work').waitFor()
   await visibleControls('.town-work button')
+})
+
+test('pigeons land by the selected seeds, then fly away and can return',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await visit(p,'plaza');await game(p,'pigeons')
+  for(const index of [4,1,0]){
+    await town(p,'seed'+index)
+    await p.locator('.flock.landing').waitFor({state:'hidden'})
+    assert.equal(await p.locator('.flock.peck').count(),[4,1,0].indexOf(index)+1)
+  }
+  await town(p,'fly');await town(p,'again')
+  assert.equal(await p.locator('.seed:enabled').count(),6)
+  assert.equal((await slot(p)).save.life.diary.filter(e=>e.sticker==='pigeons').length,1)
+})
+
+test('every bag food works from the street, unfinished food stays and the toys remain reusable',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const request=indexedDB.open('tutu-neighborhood.progress')
+    request.onsuccess=()=>{
+      const db=request.result,tx=db.transaction('game','readwrite'),store=tx.objectStore('game'),read=store.get('slot')
+      read.onsuccess=()=>{
+        const record=read.result,life=record.save.life
+        for(const item of Object.keys(life.bag))if(item!=='drawing')life.bag[item]=1
+        life.breads=['braid'];life.candies=[{flavor:'orangePop',ribbon:2}]
+        life.iceCreams=[{base:'cup',scoops:['vanillaScoop']}]
+        life.lunches=[{bread:'toast',drink:'water'}]
+        delete record.save.maps.demo.gallery
+        store.put(record,'slot')
+      }
+      tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)
+    }
+  }))
+  await p.reload();await button(p,'出发').tap()
+  assert.equal(await p.locator('[data-pin=gallery]').count(),1)
+  async function unpack(id){
+    await action(p,'bag').tap()
+    await p.locator('button[data-item="'+id+'"]').tap()
+  }
+  await unpack('lollipop');await town(p,'taste');await action(p,'close').tap()
+  assert.equal((await slot(p)).save.life.bag.lollipop,1)
+  const play={
+    lollipop:['taste','taste','taste','taste'],
+    bun:['spread0','slice0','spread1','slice1','slice2','slice1','slice0','slice2'],
+    sundae:['bite0','bite1','bite2'],
+    fruitBasket:['fruit0','guest0','fruit2','guest1'],
+    lunchbox:['sun','bear','box0','bread','plate0','plate1','drink','plate0','plate1','plate1','plate0','plate1','plate0'],
+    tomato:['wash0','wash1','wash2','cook','serve','eat'],
+    greens:['wash1','wash0','wash2','cook','serve','eat']
+  }
+  for(const [id,steps] of Object.entries(play)){
+    await unpack(id)
+    for(const step of steps)await town(p,step)
+    await done(p)
+    assert.equal((await slot(p)).save.life.bag[id],0,id)
+  }
+  const life=(await slot(p)).save.life
+  for(const field of ['breads','candies','iceCreams','lunches'])assert.deepEqual(life[field],[])
+  for(const toy of ['bear','bunnyPlush','pandaPlush','basket']){
+    await unpack(toy)
+    if(toy==='basket'){
+      for(let i=0;i<3;i++)await p.locator('dialog[open] [data-suggest]').tap()
+    }else{
+      await town(p,'hat');await town(p,'hug');await town(p,'water')
+    }
+    await done(p);assert.equal((await slot(p)).save.life.bag[toy],1)
+  }
+})
+
+test('two mixed colors keep their chosen positions after reloading the gallery',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  await visit(p,'gallery');await select(p,'gallery',1);await game(p,'mixPaint')
+  for(const key of ['color0','color1','mix','stamp4','color1','color2','mix','stamp0','doneArt'])await town(p,key)
+  await done(p)
+  await p.reload();await button(p,'出发').tap();await action(p,'diary').tap();await action(p,'crafts').tap()
+  const stamps=p.locator('.craft-card [data-craft="mixPaint"] i')
+  assert.deepEqual(await stamps.evaluateAll(nodes=>nodes.map(n=>[n.style.left,n.style.top,n.firstChild.style.color])),
+    [['50%','65%','rgb(255, 150, 62)'],['22%','28%','rgb(89, 184, 119)']])
 })

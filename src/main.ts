@@ -16,7 +16,7 @@ import {LayoutDraft, bindLayout, type Target} from './neighborhood-editor'
 import { sticker } from './stickers'
 import { desktopBoard, roomChoices, roomTabs, actionDock, button, destinationDock, playShell, toy, welcome } from './kid-ui'
 import { installChildGuide } from './child-guide'
-import { postcards } from './discovery'
+import { postcards, isCue, roomPreview, activityPreview } from './discovery'
 import { replay, say, stopVoice, type Cue } from './voice'
 import { child, icon, mapArt, landmark, arrangeLandmarks, streetArtwork } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
@@ -29,7 +29,7 @@ import { between, distance, findPath, manualStep, meters, nearest, neighborhood,
 import { cheer, interiors, spotMatches, type RoomAction } from './indoors'
 import { changeBack, outfitIsSaved, takeDeparture } from './travel-outfit'
 import { visitGame } from './visiting-games'
-import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, allPlaces, outingIds, itemNames, note, places, winClawPrize, type Mode, type Place, type Point } from './state'
+import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, allPlaces, outingIds, itemNames, note, places, winClawPrize, type Mode, type Place, type Point, type Item } from './state'
 import { craftPicture } from './town-table'
 import { pictureGames, isTownGame, type TownKey } from './town-games'
 import { openTownPlay } from './town-play'
@@ -39,6 +39,7 @@ import './discovery.css'
 import { carriedArt } from './picnic-art'
 import './picnic.css'
 import './town-scenes.css'
+import './tour.css'
 import type { RoomHandle } from './room'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
@@ -404,7 +405,10 @@ function enter(){
   roomId=nearby;roomPart=arrivalRoom?.place===roomId?arrivalRoom.part:0;arrivalRoom=null;roomStart=446;screen='room';station=-1;roomFeedback='';resetMotion();mount()
   voice(roomPart===0&&roomId==='home'&&save.life.bag.sundae?'homeSnack':roomPart===0&&roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':interiorCue())
 }
-function interiorCue():Cue {return `${roomId}${roomPart}` as Cue}
+function interiorCue():Cue {
+  const cue=roomId+roomPart
+  return isCue(cue)?cue:roomPreview(roomId,roomPart)
+}
 function switchRoom(next:number) {
   if (screen!=='room'||roomPart===next||dialog.open||!Number.isInteger(next)||!interiors[roomId][next]) return
   roomStart=next>roomPart?135:765;roomPart=next;station=-1;roomFeedback=''
@@ -494,14 +498,19 @@ function pickToy(key:string) {
   if(result==='done'&&round.place==='school'&&save.sound)playSong(save.life.melody,450)
   else if(after!==before)voice(after)
 }
-function openTableGame(key:TownKey|HandKey){
+const bagGames={
+  lunchbox:'parkLunch',bun:'jamToast',basket:'basketGame',bear:'teaParty',bunnyPlush:'teaParty',pandaPlush:'teaParty',
+  tomato:'washVeg',greens:'washVeg',lollipop:'snackTime',fruitBasket:'shareFruit',sundae:'eatIce'
+} as const satisfies Partial<Record<Item,TownKey|HandKey>>
+function openTableGame(key:TownKey|HandKey,item?:Item){
   if((key==='iceBuy'&&save.life.bag.sundae>=99)||(key==='lollipop'&&save.life.bag.lollipop>=99)){reward('inventoryFull','bag');return}
   keys.clear();stopVoice()
-  stopActivity=openTownPlay(dialog,key,roomId,roomPart,{
+  const inRoom=screen==='room'
+  stopActivity=openTownPlay(dialog,key,inRoom?roomId:nearby??'home',inRoom?roomPart:0,{
     life:save.life,save:persist,voice,sound:()=>save.sound,enableSound:()=>{save.sound=true;persist();syncSound()},
     done:(cue,art)=>{close();if(key==='skate')room?.skate();else if(isHandsOn(key))room?.animate(key);if(key==='serve'||isHandsOn(key))void room?.refresh();reward(cue,art)},
     travel:travelTo
-  })
+  },item)
 }
 function act(key:string) {
   if(screen!=='room'||station<0||!spotMatches(interiors[roomId][roomPart].choices[station],key))return
@@ -652,18 +661,18 @@ function info(topic:string) {
     voice('bag')
     const contents=(Object.keys(itemNames) as (keyof typeof itemNames)[]).filter(id=>save.life.bag[id]>0)
     const photos=save.life.photos.map((photo,i)=>button('view-photo','<img src="'+photo+'" alt=""><b>兔兔的照片</b>','collect-card photo-card',`data-index="${i}" aria-label="看第${i+1}张照片"`)).join('')
-    pop('小书包',contents.length||photos?'<div class="collection">'+photos+contents.map(id=>{
+    pop('小书包',contents.length||photos?'<div class="collection bag-items">'+contents.map(id=>{
       if(id==='drawing'&&save.life.drawings.length){
         const legacy=save.life.bag.drawing-save.life.drawings.length
         const art=save.life.drawings.map((drawing,index)=>button('view-drawing',sheet(drawing)+'<b>彩色画</b>','collect-card art-card',`data-index="${index}" aria-label="看第${index+1}张画"`)).join('')
         return art+(legacy?'<div class="collect-card">'+sticker('draw',62)+'<b>彩色画</b><span>× '+legacy+'</span></div>':'')
       }
-      const snack=screen==='room'&&((roomId==='grand'&&id==='fruitBasket')||(roomId==='home'&&id==='sundae'))
-      const title=snack?(id==='fruitBasket'?'分水果':'吃冰淇淋'):itemNames[id]
+      const snack=id!=='drawing'
+      const title=id==='fruitBasket'?'分水果':id==='sundae'?'吃冰淇淋':itemNames[id]
       const picture=carriedArt(id,save.life,62)
       const inside=picture+'<b>'+title+'</b><span>× '+save.life.bag[id]+'</span>'
-      return snack?button('snack',inside,'collect-card snack-card',`data-item="${id}" aria-label="${title}"`):'<div class="collect-card">'+inside+'</div>'
-    }).join('')+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p></div>')
+      return snack?button('snack',inside,'collect-card snack-card',`data-item="${id}" aria-label="${title}" data-guide="${activityPreview(bagGames[id],roomId)}"`):'<div class="collect-card">'+inside+'</div>'
+    }).join('')+photos+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p></div>')
   }else{
     voice('album')
     const entries=[...save.life.diary].reverse()
@@ -716,10 +725,9 @@ document.addEventListener('click',event=>{
   else if(action==='cancel-layout' && !savingLayout){draft=null;cover=true;zoom=1;mount()}
   else if(action==='retry-live')mount()
   else if(action==='hear'||action==='guide-hear'){guide.point();replay(true)}
-  else if(action==='snack'&&screen==='room'&&dialog.open){
-    const item=hit.dataset.item
-    if(item==='sundae'&&roomId==='home'&&save.life.bag.sundae)openTableGame('eatIce')
-    if(item==='fruitBasket'&&roomId==='grand'&&save.life.bag.fruitBasket)openTableGame('shareFruit')
+  else if(action==='snack'&&dialog.open){
+    const item=hit.dataset.item as keyof typeof bagGames
+    if(Object.hasOwn(bagGames,item)&&save.life.bag[item])openTableGame(bagGames[item],item)
   }
   else if(action==='round-pick'&&round)pickToy(hit.dataset.toy||'')
   else if(action==='round-hear'&&round)say(cueFor(round),true)

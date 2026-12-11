@@ -1,8 +1,7 @@
 import { breadNames, fruitNames, type Bread, type Lunch, type PicnicFruit } from './state'
-import { itemArt } from './picnic-art'
+import { itemArt, tileArt, toyArt } from './picnic-art'
 import { card, type TownTable } from './town-table'
 import { avatarIcon } from './art'
-import { sticker } from './stickers'
 
 const fruits={berry:'🍓',orange:'🍊',grapes:'🍇'} as const
 const drinks={water:'💧',milk:'🥛'} as const
@@ -43,7 +42,7 @@ export function packBox(t:TownTable,bread:Bread,takeLoaf:()=>boolean){
 }
 
 const guests={bear:['🧸','小熊'],mom:['👩🏻','妈妈'],grandma:['👵🏻','奶奶']} as const
-const face=(who:'tutu'|keyof typeof guests)=>who==='tutu'?avatarIcon(64):who==='bear'?sticker('bear',56):guests[who][0]
+const face=(who:'tutu'|keyof typeof guests)=>who==='tutu'?avatarIcon(64):who==='bear'?toyArt('bear'):tileArt(guests[who][0])
 export function parkPicnic(t:TownTable){
   if(!t.life.bag.lunchbox){
     t.view('回家装一盒野餐便当吧',itemArt('basket'),card('home',['🏠','回家装便当']))

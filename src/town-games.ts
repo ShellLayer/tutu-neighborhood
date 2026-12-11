@@ -6,6 +6,23 @@ function game(kind:Pattern,label:string,icon:string,result:string,...pieces:Tile
 }
 
 export const pictureGames = {
+  mixPaint:game('make','调颜色','🎨','调出了自己的颜色',['🟠','橙色'],['🟣','紫色'],['🟢','绿色']),
+  trackMedal:game('make','做奖牌','🏅','奖牌做好啦',['🎀','彩带'],['⭐','星星'],['💗','爱心']),
+  pineFind:game('find','找森林宝贝','🌰','找到了森林的宝贝',['🌰','橡果'],['🌲','松果'],['🍁','枫叶']),
+  forestSong:game('echo','听鸟声','🐦','唱完一支森林小曲',['🐦','蓝鸟'],['🕊️','白鸽'],['🐦‍⬛','灰鸽']),
+  woodPrint:game('make','树叶贴画','🍁','拼好了森林画',['🍁','枫叶'],['🌲','松果'],['🐦','小鸟']),
+  butterflies:game('find','找蝴蝶','🦋','找到了花园的朋友',['🦋','蝴蝶'],['🐝','蜜蜂'],['🐞','瓢虫']),
+  pondArt:game('make','画小池塘','🪷','池塘里开满了花',['🪷','荷花'],['🐸','青蛙'],['🐟','小鱼']),
+  reefFind:game('find','找海星','⭐','和海洋朋友碰面啦',['🐠','小丑鱼'],['🐢','海龟'],['🌟','海星']),
+  jellySong:game('echo','水母灯','🪼','点亮了水母灯',['🪼','粉水母'],['🪼','蓝水母'],['🪼','金水母']),
+  reefArt:game('make','海底贴画','🐠','我的海底世界',['🐢','海龟'],['🐠','小丑鱼'],['🪼','水母']),
+  pottery:game('make','彩陶花纹','🏺','给陶罐印好了花纹',['🔶','菱形'],['🌀','水纹'],['🌸','小花']),
+  bronzeFind:game('find','寻宝贝','⚱️','发现了三件宝贝',['⚱️','铜鼎'],['🏺','陶罐'],['🔔','编钟']),
+  orchestra:game('echo','小小指挥','🎻','指挥了一支乐队',['🎹','钢琴'],['🥁','鼓'],['🎻','小提琴']),
+  nightSky:game('make','布置舞台','🌙','布置了星月舞台',['🌙','月亮'],['⭐','星星'],['☁️','云朵']),
+  artHunt:game('find','画廊寻宝','🖌️','找齐了画具',['🖌️','画笔'],['🎨','调色盘'],['🖼️','画框']),
+  paintGarden:game('make','画花园','🌻','画好了小花园',['🌻','向日葵'],['🌷','郁金香'],['🦋','蝴蝶']),
+  doveSong:game('echo','鸽子唱歌','🕊️','鸽子一起咕咕叫',['🕊️','白鸽'],['🐦‍⬛','灰鸽'],['🪽','飞鸽']),
   washHands:game('steps','洗小手','🧼','小手洗干净啦',['🧼','搓泡泡'],['🚿','冲清水'],['🧺','擦干手']),
   brushTeeth:game('steps','刷牙','🪥','牙齿亮晶晶',['🪥','挤牙膏'],['🦷','刷一刷'],['🥤','漱口']),
   layQuilt:game('steps','哄小熊午睡','🧸','小熊睡着啦',['🛏️','铺床单'],['🧸','抱小熊'],['🛌','盖被子']),
@@ -41,7 +58,7 @@ export const pictureGames = {
   stampPrint:game('make','做拓印','🎨','印下了二砂的花纹',['⚙️','齿轮纹'],['🍁','叶脉纹'],['🌼','花朵纹']),
   gearTrail:game('trail','转彩色齿轮','⚙️','三个齿轮一起转了',['🔴','红齿轮'],['🟡','黄齿轮'],['🔵','蓝齿轮']),
   sandCastle:game('make','堆沙堡','🏰','沙堡建好啦',['🏯','小塔'],['🌉','拱门'],['🚩','小旗']),
-  sandShells:game('find','寻沙中宝贝','🐚','找到了沙里的宝贝',['🐚','贝壳'],['⭐','海星'],['🪨','小石头']),
+  sandShells:game('find','寻沙中宝贝','🐚','找到了沙里的宝贝',['🐚','贝壳'],['🌟','海星'],['🪨','小石头']),
   rainbowSteps:game('trail','跳彩虹石','🌈','跳过了彩虹小路',['🔴','红石头'],['🟡','黄石头'],['🔵','蓝石头']),
   bubbles:game('trail','追泡泡','🫧','碰到了三颗大泡泡',['🫧','左边的泡泡'],['🫧','上面的泡泡'],['🫧','右边的泡泡'])
 } as const
@@ -51,8 +68,30 @@ export const foodGames = {
   breakfast:{label:'做面包早餐',icon:'🍞'}, packLunch:{label:'装野餐便当',icon:'🧺'},
   shareBread:{label:'分面包',icon:'🥖'}, parkLunch:{label:'打开野餐盒',icon:'🍱'}
 } as const
-export type TownKey=keyof typeof pictureGames | keyof typeof foodGames
-export const townGames={...pictureGames,...foodGames}
+export const tourGames={
+  sprint:{label:'跑步摘星',icon:'👟'},
+  shoot:{label:'投篮',icon:'🏀'},
+  football:{label:'踢球',icon:'⚽'},
+  cacheNuts:{label:'松鼠藏果',icon:'🐿️'},
+  pollinate:{label:'采花蜜',icon:'🐝'},
+  lilyHop:{label:'青蛙跳荷叶',icon:'🐸'},
+  reefSwim:{label:'海龟探险',icon:'🐢'},
+  fossil:{label:'拼化石',icon:'🐚'},
+  digFossil:{label:'考古刷刷',icon:'🖌️'},
+  concert:{label:'编首曲子',icon:'🎹'},
+  puppetShow:{label:'木偶剧场',icon:'🎭'},
+  landscape:{label:'拼风景',icon:'🖼️'},
+  pigeons:{label:'喂鸽子',icon:'🐦‍⬛'},
+  teaParty:{label:'娃娃茶会',icon:'🧸'},
+  snackTime:{label:'尝一尝',icon:'🍭'},
+  washVeg:{label:'洗菜做饭',icon:'🥬'},
+  basketGame:{label:'装菜篮',icon:'🧺'},
+  jamToast:{label:'抹果酱',icon:'🍞'},
+} as const
+export type TourKey=keyof typeof tourGames
+export function isTourGame(key:string):key is TourKey{return Object.hasOwn(tourGames,key)}
+export type TownKey=keyof typeof pictureGames | keyof typeof foodGames | TourKey
+export const townGames={...pictureGames,...foodGames,...tourGames}
 export const isTownGame=(key:string):key is TownKey=>Object.hasOwn(townGames,key)
 export const placeEmoji:Record<string,string>={hospital:'🏥',restaurant:'🍜',plaza:'🪁',bisha:'🌸',ersha:'🏭',kidspark:'🏰',lunchbox:'🍱'}
 export type Craft = {id:string;game:keyof typeof pictureGames;picks:number[];slots?:number[]}

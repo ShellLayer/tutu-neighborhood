@@ -1,3 +1,5 @@
+import { activityImage, tourURL } from './tour-art'
+import { allPlaces, type Place } from './state'
 import { isTownGame, townGames, placeEmoji } from './town-games'
 import { playInk } from './toy-ink'
 const shapes: Record<string, string> = {
@@ -42,9 +44,18 @@ export function stickerInk(key:string) {
   const name=Object.hasOwn(shapes,key)?key:Object.hasOwn(aliases,key)?aliases[key]:'star'
   return '<g stroke="#796448" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</g>'
 }
+
+export function artPath(key:string){
+  const name=allPlaces.includes(key as Place)?key:activityImage(key,isTownGame(key)?townGames[key].icon:undefined)
+  if(name)return tourURL(name)
+}
+function illustratedInk(key:string){
+  const src=artPath(key)
+  return src?'<image width="64" height="64" href="'+src+'"/>':stickerInk(key)
+}
 export function sticker(key:string,size=52) {
-  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 64 64" class="toy-art">'+stickerInk(key)+'</svg>'
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 64 64" class="toy-art">'+illustratedInk(key)+'</svg>'
 }
 export function stickerAt(key:string,left:number,top:number,size:number,rotation=0) {
-  return '<g transform="translate('+left+' '+top+') scale('+size/64+') rotate('+rotation+' 32 32)">'+stickerInk(key)+'</g>'
+  return '<g transform="translate('+left+' '+top+') scale('+size/64+') rotate('+rotation+' 32 32)">'+illustratedInk(key)+'</g>'
 }

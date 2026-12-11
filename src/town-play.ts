@@ -1,23 +1,26 @@
+import { tileArt } from './picnic-art'
+import { playTour, colors } from './tour'
 import { playScene } from './town-scenes'
 import { handGames, isHandsOn, handsOn, type HandKey } from './hands-on'
 import { roomImage } from './indoors'
 import { tapNote } from './music'
-import { note, type Place } from './state'
+import { note, type Place, type Item } from './state'
 import { type StudioActions } from './studio-controls'
-import { pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
+import { isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
 import { kitchenGame } from './town-food'
 import { card, object, type TownTable } from './town-table'
 
 type Actions=StudioActions & {travel:(place:Place,part:number)=>void}
-export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions) {
+export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
+  const repeatable=Object.hasOwn(pictureGames,key)||isTourGame(key)&&!item
   const entry=isHandsOn(key)?handGames[key]:townGames[key],life=actions.life,controller=new AbortController()
   dialog.classList.add('town-dialog');dialog.setAttribute('aria-label',entry.label)
-  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+entry.icon+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" aria-label="收起来">×</button></div></header>'+
+  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+tileArt(entry.icon)+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" aria-label="收起来">×</button></div></header>'+
     '<div class="town-board"><p class="town-hint" role="status"></p><div class="town-stage"></div></div><footer class="town-tray"></footer></section>'
   if(!dialog.open)dialog.showModal()
   const board=dialog.querySelector<HTMLElement>('.town-board')!,stage=dialog.querySelector<HTMLElement>('.town-stage')!
   const tray=dialog.querySelector<HTMLElement>('.town-tray')!,hint=dialog.querySelector<HTMLElement>('.town-hint')!
-  board.style.backgroundImage='linear-gradient(#fff8e87a,#fffae758),url("'+roomImage(place,part)+'")'
+  board.style.backgroundImage='linear-gradient(#fff8e87a,#fffae758),url("'+(key==='pigeons'?roomImage('plaza',2):roomImage(place,part))+'")'
   let handle:(id:string)=>void=()=>{},committed=false,writing=false
   const view:TownTable['view']=(words,center,choices,progress,suggest)=>{
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
@@ -36,12 +39,12 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
       if(controller.signal.aborted)return
       writing=false;tray.inert=false;stage.inert=false
       if(!saved){view('请再保存一次',center,card('retry',['💾','再保存一次']));handle=()=>void write();return}
-      view(title,center,(next==='dining'?card('next',['🍽️','去餐厅']):next==='picnic'?card('next',['🪁','去公园野餐']):'')+(Object.hasOwn(pictureGames,key)?card('again',['↶','再玩一次']):'')+card('done',['✓','好了']))
+      view(title,center,(next==='dining'?card('next',['🍽️','去餐厅']):next==='picnic'?card('next',['🪁','去公园野餐']):'')+(repeatable?card('again',['↶','再玩一次']):'')+card('done',['✓','好了']))
       actions.voice(cue)
       handle=id=>{
         if(id==='next'&&next==='dining')actions.travel(place,place==='home'?4:1)
         else if(id==='next'&&next==='picnic')actions.travel('plaza',0)
-        else if(id==='again'&&Object.hasOwn(pictureGames,key)){committed=false;begin()}
+        else if(id==='again'&&repeatable){committed=false;begin()}
         else if(id==='done')actions.done(cue,key)
       }
     }
@@ -54,6 +57,8 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   const table:TownTable={life,place,signal:controller.signal,sound:actions.sound,voice:actions.voice,
     view,listen:fn=>{handle=fn},finish,travel:actions.travel}
   function begin(){
+    if(key==='mixPaint'){colors(table);return}
+    if(isTourGame(key)){playTour(table,key,item);return}
     if(isHandsOn(key)){handsOn(table,key);return}
     if(Object.hasOwn(foodGames,key)){kitchenGame(table,key as keyof typeof foodGames);return}
     const gameKey=key as keyof typeof pictureGames,game=pictureGames[gameKey]
@@ -70,13 +75,14 @@ function shuffled(){
   return values
 }
 function echoGame(t:TownTable,game:PictureGame,key:string){
-  const melody=shuffled(),tones=['drum','bell','xylophone']
+  const melody=shuffled(),tones=key==='orchestra'?['piano','drum','violin']:
+    ['doveSong','forestSong','birdSong'].includes(key)?['chirp','coo','trill']:['drum','bell','xylophone']
   let round=1, position=0, demonstrating=false, timer=0
   t.signal.addEventListener('abort',()=>window.clearTimeout(timer),{once:true})
   function ring(i:number){if(t.sound())tapNote(tones[i])}
   function board(message:string,sounding=-1){
     const tile=game.pieces[sounding]
-    const figures=game.pieces.map(([symbol,name],i)=>'<button type="button" class="echo-source'+(i===sounding?' ringing':'')+'" data-town="'+i+'" aria-label="'+name+'"'+(demonstrating?' disabled':'')+'><i>'+symbol+'</i><span aria-hidden="true"></span></button>').join('')
+    const figures=game.pieces.map(([symbol,name],i)=>'<button type="button" class="echo-source'+(i===sounding?' ringing':'')+'" data-town="'+i+'" aria-label="'+name+'"'+(demonstrating?' disabled':'')+'><i>'+tileArt(symbol)+'</i><span aria-hidden="true"></span></button>').join('')
     const prompt='<div class="echo-garden echo-'+key+'">'+figures+'</div>'+(tile?'<div class="'+(demonstrating?'town-object ':'')+'echo-caption"><strong>'+tile[1]+'</strong></div>':'')
     t.view(message,prompt,card('listen',['🔊','再听一遍'],demonstrating),round-1,demonstrating?undefined:'listen')
   }

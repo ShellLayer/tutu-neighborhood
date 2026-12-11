@@ -12,10 +12,17 @@ export const postcards:Record<Place,Postcard>={
   market:{room:0,activities:['tomato','clawGame']},
   hospital:{room:1,activities:['ticket','heartbeat']},
   restaurant:{room:1,activities:['stretchNoodles','pinchBuns']},
-  plaza:{room:0,activities:['flyKite','fountain']},
+  plaza:{room:0,activities:['pigeons','flyKite']},
   bisha:{room:0,activities:['findFlower','birdSong']},
   ersha:{room:0,activities:['brickPattern','stampPrint']},
-  kidspark:{room:0,activities:['sandCastle','bubbles']}
+  kidspark:{room:0,activities:['sandCastle','bubbles']},
+  stadium:{room:0,activities:['sprint','shoot']},
+  woods:{room:0,activities:['cacheNuts','forestSong']},
+  botanic:{room:0,activities:['pollinate','lilyHop']},
+  ocean:{room:0,activities:['reefSwim','jellySong']},
+  museum:{room:0,activities:['fossil','pottery']},
+  theater:{room:0,activities:['orchestra','puppetShow']},
+  gallery:{room:0,activities:['landscape','mixPaint']},
 }
 export function isCue(value:string):value is Cue{return Object.hasOwn(lines,value)}
 export const visitCue=(id:Place):Cue=>`visit-${id}`

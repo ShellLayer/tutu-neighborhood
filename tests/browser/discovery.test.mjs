@@ -41,8 +41,8 @@ async function start(t,{withoutPreviews=false}={}){
 test('each desktop destination shows the actual scene and two activities; map, cards and narration agree',async t=>{
   const p=await start(t)
   const cards=action(p,'go')
-  assert.equal(await cards.count(),11)
-  assert.equal(await p.locator('#map-pins .landmark-example').count(),11)
+  assert.equal(await cards.count(),18)
+  assert.equal(await p.locator('#map-pins .landmark-example').count(),18)
   for(const card of await cards.all()){
     const id=await card.getAttribute('data-place')
     assert.equal(await card.locator('[data-example]').count(),2)

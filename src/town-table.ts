@@ -10,12 +10,22 @@ export function object(icon:string,text=''){
   return '<div class="town-object"><i aria-hidden="true">'+tileArt(icon)+'</i>'+(text?'<strong>'+text+'</strong>':'')+'</div>'
 }
 export const craftSlots=[[22,28],[50,22],[78,28],[24,64],[50,65],[76,64]] as const
+export const mixColors=['#ff963e','#9560ba','#59b877']
+export function saveCreation(t:TownTable,game:keyof typeof pictureGames,pieces:Map<number,number>){
+  const id=crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('-')
+  t.life.crafts.push({id,game,picks:[...pieces.values()],slots:[...pieces.keys()]})
+  return true
+}
 export function craftMaterial(key:keyof typeof pictureGames,index:number){
+  if(key==='mixPaint')return '<b style="color:'+mixColors[index]+'">✿</b>'
   return key==='pinchBuns'?homeArt((['rabbitBun','flowerBun','fishBun'] as const)[index]):tileArt(pictureGames[key].pieces[index][0])
 }
 export function craftPicture(key:keyof typeof pictureGames,picks:readonly number[],slots?:readonly number[]){
   const g=pictureGames[key]
-  const base=key==='sandCastle'?materialArt('sandBase'):key==='arrangeFlowers'||key==='pickBouquet'?materialArt('vase'):key==='pinchBuns'?homeArt('steamer'):key==='orderFood'?materialArt('noodles'):g.icon
+  const bases:Partial<Record<keyof typeof pictureGames,string>>={
+    mixPaint:'',pottery:tileArt('🏺'),trackMedal:tileArt('🏅'),nightSky:'',reefArt:'',woodPrint:'',paintGarden:'',pondArt:''
+  }
+  const base=bases[key]??(key==='sandCastle'?materialArt('sandBase'):key==='arrangeFlowers'||key==='pickBouquet'?materialArt('vase'):key==='pinchBuns'?homeArt('steamer'):key==='orderFood'?materialArt('noodles'):g.icon)
   return '<div class="crafted" data-craft="'+key+'" role="img" aria-label="'+g.label+'：'+picks.map(i=>g.pieces[i][1]).join('、')+'"><span class="craft-base" aria-hidden="true">'+base+'</span>'+
     picks.map((i,order)=>{
       const pos=slots?craftSlots[slots[order]]:undefined
@@ -29,4 +39,8 @@ export type TownTable={
   listen:(run:(id:string)=>void)=>void
   finish:(title:string,center:string,cue:Cue,apply?:()=>boolean,next?:'dining'|'picnic')=>void
   travel:(place:Place,part:number)=>void
+}
+
+export function touch(id:string,name:string,art:string,cls='',disabled=false){
+  return '<button type="button" data-town="'+id+'" aria-label="'+name+'" class="touch-piece '+cls+'"'+(disabled?' disabled':'')+'>'+art+'</button>'
 }

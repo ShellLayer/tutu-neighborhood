@@ -34,7 +34,7 @@ export const interiors: Record<Place, Interior[]> = {
       choices:[spot('basket','提篮子',83,221), spot('bear','抱小熊',338,211), spot('wardrobe','家庭衣柜',733,171)]
     },
     setting('浴室卫生间',worktop,activity('washHands',140,224),activity('brushTeeth',365,190)),
-    setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245)),
+    setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245),activity('jamToast',348,176)),
     setting('餐厅',bench,activity('serve',495,235,'和爸妈开饭'),activity('breakfast',680,240))
   ],
   school: [
@@ -46,7 +46,7 @@ export const interiors: Record<Place, Interior[]> = {
     {
       name:'活动室',
       reference:{floorY:324, topY:233, heightCm:60}, // 滑梯踏板
-      choices:[spot('band','小乐队',98,282), spot('slide','滑滑梯',759,242)]
+      choices:[spot('band','小乐队',98,282), spot('slide','滑滑梯',759,242),activity('puppetShow',485,231)]
     },
     setting('午睡室',{floorY:330,topY:260,heightCm:36},activity('layQuilt',193,237),activity('findPillow',680,210)),
     setting('小菜园',bench,activity('growGreens',540,245),activity('gardenBugs',171,214))
@@ -62,7 +62,7 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:384, topY:209, heightCm:75}, // 餐桌前腿与桌面
       choices:[spot('fridge','贴画和照片',447,218), spot('table','摆筷子',734,227),activity('serve',226,235,'陪爷爷奶奶开饭')]
     },
-    setting('起居室',bench,activity('checkers',458,256),activity('oldPhotos',644,170),activity('shareBread',209,251)),
+    setting('起居室',bench,activity('checkers',458,256),activity('oldPhotos',644,170),activity('teaParty',775,272),activity('shareBread',209,251)),
     setting('阳台花房',lowShelf,activity('waterFlowers',174,248),activity('arrangeFlowers',663,224))
   ],
   mall: [
@@ -76,7 +76,7 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:309, topY:116, heightCm:120}, // 面包展示柜
       choices:[spot('bun','买面包',144,202), spot('sundae','做冰淇淋',684,155), spot('iceBuy','买冰淇淋',824,217,425)]
     },
-    setting('童书店',lowShelf,activity('findBook',175,226),activity('bookmark',689,220))
+    setting('童书店',lowShelf,activity('findBook',175,226),activity('landscape',406,171),activity('bookmark',689,220))
   ],
   market: [
     {
@@ -89,25 +89,47 @@ export const interiors: Record<Place, Interior[]> = {
       reference:{floorY:345, topY:12, heightCm:175}, // 抓娃娃机外框
       choices:[spot('lollipop','买棒棒糖',98,180), spot('clawGame','抓娃娃',806,199)]
     },
-    setting('花果摊',worktop,activity('sortFruit',157,242),activity('pickBouquet',697,190))
+    setting('花果摊',worktop,activity('sortFruit',157,242),activity('pickBouquet',697,190),activity('basketGame',417,185))
   ],
+  stadium:[
+    setting('田径场',bench,activity('sprint',205,206),activity('trackMedal',692,229)),
+    setting('球类馆',bench,activity('shoot',205,210),activity('football',695,221))],
+  woods:[
+    setting('杉树林',bench,activity('cacheNuts',205,206),activity('pineFind',692,229)),
+    setting('观鸟台',bench,activity('forestSong',205,210),activity('woodPrint',695,221))],
+  botanic:[
+    setting('花海小径',bench,activity('pollinate',205,206),activity('butterflies',692,229)),
+    setting('热带温室',bench,activity('lilyHop',205,210),activity('pondArt',695,221))],
+  ocean:[
+    setting('海底隧道',bench,activity('reefSwim',205,206),activity('reefFind',692,229)),
+    setting('水母宫',bench,activity('jellySong',205,210),activity('reefArt',695,221))],
+  museum:[
+    setting('化石探秘展',bench,activity('fossil',205,206),activity('digFossil',692,229)),
+    setting('陶器与青铜',bench,activity('pottery',205,210),activity('bronzeFind',695,221))],
+  theater:[
+    setting('音乐厅',bench,activity('orchestra',205,206),activity('concert',692,229)),
+    setting('星月舞台',bench,activity('puppetShow',205,210),activity('nightSky',695,221))],
+  gallery:[
+    setting('风景展厅',bench,activity('landscape',205,206),activity('artHunt',692,229)),
+    setting('创作画室',bench,activity('mixPaint',205,210),activity('paintGarden',695,221))],
   hospital:[
     setting('候诊厅',bench,activity('ticket',168,220),activity('findClinic',705,192)),
-    setting('儿童诊室',worktop,activity('heartbeat',594,210),activity('height',193,162))],
+    setting('儿童诊室',worktop,activity('heartbeat',594,210),activity('height',193,162),activity('teaParty',411,260,'安慰小熊'))],
   restaurant:[
-    setting('点餐大厅',bench,activity('orderFood',243,236),activity('carryTray',696,231)),
+    setting('点餐大厅',bench,activity('orderFood',243,236),activity('carryTray',696,231),activity('washVeg',428,189)),
     setting('面点厨房',worktop,activity('stretchNoodles',373,215),activity('pinchBuns',704,243))],
   plaza:[
-    setting('风筝草坪',bench,activity('flyKite',206,158),activity('findKite',697,135),activity('parkLunch',480,300)),
-    setting('音乐广场',bench,activity('fountain',411,194),activity('dance',706,299))],
+    setting('风筝草坪',bench,activity('flyKite',206,158),activity('findKite',697,135),activity('pigeons',787,302),activity('parkLunch',480,300)),
+    setting('音乐广场',bench,activity('fountain',411,194),activity('dance',706,299)),
+    setting('鸽子广场',bench,activity('pigeons',293,276),activity('doveSong',674,204))],
   bisha:[
     setting('海棠花径',bench,activity('findFlower',194,180),activity('petalPrint',636,230),activity('parkLunch',460,305)),
-    setting('听鸟林',bench,activity('birdSong',198,139),activity('spotNest',690,166))],
+    setting('听鸟林',bench,activity('birdSong',198,139),activity('spotNest',690,166),activity('woodPrint',412,265))],
   ersha:[
     setting('红砖厂房',worktop,activity('roofShapes',233,150),activity('brickPattern',640,231)),
-    setting('手作工坊',worktop,activity('stampPrint',201,237),activity('gearTrail',646,205))],
+    setting('手作工坊',worktop,activity('stampPrint',201,237),activity('gearTrail',646,205),activity('mixPaint',440,258))],
   kidspark:[
-    setting('沙池乐园',bench,activity('sandCastle',224,270),activity('sandShells',690,285)),
+    setting('沙池乐园',bench,activity('sandCastle',224,270),activity('sandShells',690,285),activity('digFossil',449,219)),
     setting('彩虹游戏场',bench,activity('rainbowSteps',203,249),activity('bubbles',658,174),activity('parkLunch',485,302))]
 }
 export const roomImage = (id:Place, part:number, size:'full'|'thumbnail'='full') =>

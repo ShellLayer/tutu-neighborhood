@@ -1,7 +1,8 @@
 import {readRoads} from './neighborhood.mjs'
 
 export const placeIds = ['home','school','grand','mall','market']
-export const outingSeeds = {hospital:[152,164],restaurant:[462,128],plaza:[799,164],bisha:[170,438],ersha:[493,430],kidspark:[814,445]}
+export const outingSeeds = {hospital:[152,164],restaurant:[462,128],plaza:[799,164],bisha:[170,438],ersha:[493,430],kidspark:[814,445],
+  stadium:[916,293],woods:[106,296],botanic:[632,151],ocean:[287,302],museum:[457,300],theater:[621,312],gallery:[916,140]}
 export const outingIds = Object.keys(outingSeeds)
 
 export function validPoint(value, mode) {

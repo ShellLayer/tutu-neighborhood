@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { interiors, roomImage, type RoomAction } from './indoors'
 import { keepsakes } from './storybook'
-import { stickerInk } from './stickers'
+import { artPath, stickerInk } from './stickers'
 import { actorImage } from './travel-outfit'
 import { childHeightAt, spriteHeight, walkingFigure as figure } from './room-scale'
 import { between, distance } from './roads'
@@ -48,7 +48,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   const toyKeys = [...new Set([...choices.map(c=>c.key), 'basket', 'bear', 'star'])]
   const [backdrop, person, ...toys] = await Promise.all([
     imageFrom(roomImage(id,part)), imageFrom(actorImage()),
-    ...toyKeys.map(key => imageFrom(svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
+    ...toyKeys.map(key => imageFrom(artPath(key)??svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
   ])
   if (!element.isConnected) throw Error('房间已切换')
   const sides = visibleSides(person)
@@ -131,7 +131,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
         for (const choice of choices) {
           const [x,y]=choice.object
           this.add.circle(x,y,28,0xfffae8,.97).setStrokeStyle(3,0x816442)
-          this.add.image(x,y,'toy-'+choice.key).setDisplaySize(45,45)
+          this.add.image(x,y,'toy-'+choice.key).setDisplaySize(53,53)
         }
         halo=this.add.circle(0,0,36,0xffffdd,.08).setStrokeStyle(5,0xffc44f).setDepth(5).setVisible(false)
         shadow=this.add.ellipse(...pos,46,10,0x352c24,.22).setDepth(2)

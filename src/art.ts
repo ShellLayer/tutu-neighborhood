@@ -1,4 +1,4 @@
-import { placeEmoji } from './town-games'
+import { tourURL } from './tour-art'
 import { places, type Place, type Point } from './state'
 import { streetEdges } from './roads'
 import { actorImage } from './travel-outfit'
@@ -64,12 +64,23 @@ function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
 function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
 // Only the drawing moves when two entrances are close. Routes and family saves use the actual door.
 export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale:number){
+  // On a narrow map keep a distinct touch target for every sign.
+  if(scale<.52&&entries.length===18){
+    const layout=new Map<Place,Point>()
+    const rows=[...entries].sort((a,b)=>a.point[1]-b.point[1])
+    for(let row=0;row<3;row++){
+      rows.slice(row*6,row*6+6).sort((a,b)=>a.point[0]-b.point[0]).forEach(({id},col)=>{
+        layout.set(id,[84+col*166,124+row*201])
+      })
+    }
+    return layout
+  }
   const occupied:{x:number;y:number;width:number}[]=[],drawings=new Map<Place,Point>()
-  const step=(scale<.52?14:24)/scale,height=scale<.52?31/scale:Math.max(62/scale,78),margin=(scale<.52?2:4)/scale
+  const step=12/scale,height=Math.max(58/scale,77),margin=3/scale
   for(const {id,point} of entries){
-    const width=Math.max(scale<.52?42:83,places[id].small.length*16+18)/scale
+    const width=Math.max(86,places[id].small.length*16+18)/scale
     let best:Point=point,bestCost=Infinity
-    for(let row=-8;row<=8;row++)for(let col=-8;col<=8;col++){
+    for(let row=-15;row<=15;row++)for(let col=-15;col<=15;col++){
       const x=Math.max(width/2+margin,Math.min(1000-width/2-margin,point[0]+col*step))
       const y=Math.max(height+margin,Math.min(610-25/scale-margin,point[1]+row*step))
       const overlap=occupied.reduce((sum,other)=>sum+Math.max(0,(width+other.width)/2+margin-Math.abs(x-other.x))*
@@ -81,37 +92,26 @@ export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale
   }
   return drawings
 }
+const shortName:Partial<Record<Place,string>>={grand:'爷奶',school:'幼儿园',bisha:'碧沙岗',ersha:'二砂',kidspark:'乐园',market:'菜场',plaza:'广场',stadium:'奥体'}
 export function landmark(id:Place,point:Point,active:boolean,screenScale:number,example?:string,drawing:Point=point) {
-  const {color,small:name}=places[id]
-  const buildings:Partial<Record<Place,()=>string>>={
-    home:()=>building(0,0,1.13,'#d88c68','#f3d9ab'),
-    school:()=>building(0,0,1.26,'#dfa859','#f5dda6')+'<path d="M1-60v-16l17 4-17 5" fill="#e58267" stroke="#9c7556" stroke-width="2"/>',
-    grand:()=>building(0,0,1.09,'#b59bae','#eee2cb'),
-    mall:()=>building(0,0,1.2,'#83aab1','#dfded0',2),
-    market:()=>building(-22,-3,.78,'#a6b777','#f4e4bd',2)+building(12,1,.92,'#9ab172','#ede0b5',2),
-    hospital:()=>building(0,0,1.08,'#88b8ae','#f4e5c9')+'<path d="M-8-39h5v-5h6v5h5v6H3v5h-6v-5h-5z" fill="#be6654"/>',
-    restaurant:()=>building(0,0,1.04,'#bc8164','#f3d1a5',2)+'<path d="M-32-29h62l5 12h-72z" fill="#bb6557"/><path d="m-19-28-4 10m20-10-1 10m19-10 3 10" stroke="#f5deb4" stroke-width="6"/>',
-    plaza:()=>'<ellipse cy="-6" rx="38" ry="11" fill="#abc9ad"/><ellipse cy="-12" rx="28" ry="8" fill="#81b7bd"/><path d="M-20-15q8-30 17 0M0-15v-33m3 33q9-29 18-4" fill="none" stroke="#71aebb" stroke-width="4"/><path d="m14-52 11-10 8 15-13 7z" fill="#eca863"/><path d="M20-40q-11 6-6 13" fill="none" stroke="#937652" stroke-width="2"/>',
-    bisha:()=>'<ellipse cy="-4" rx="37" ry="8" fill="#b5c78e"/><path d="M-4-4 0-49m-1 28-13-11m15 8 15-12" fill="none" stroke="#937156" stroke-width="6"/><g fill="#dea1ad" stroke="#c58b99" stroke-width="2"><circle cx="-16" cy="-37" r="14"/><circle cx="0" cy="-49" r="17"/><circle cx="18" cy="-38" r="14"/></g><g fill="#f9d5cc"><circle cx="-19" cy="-41" r="5"/><circle cx="4" cy="-51" r="6"/><circle cx="18" cy="-35" r="4"/></g>',
-    ersha:()=>'<g stroke="#966850" stroke-width="2"><path d="M-30-5v-25l16-12v10l17-11v12l18-12v38z" fill="#c58369"/><path d="m22-7 3-53h9l2 53z" fill="#b37661"/></g><path d="M-23-23h8v9h-8zm17 0h8v9h-8zm17 0h7v9h-7z" fill="#adcccb"/>',
-    kidspark:()=>'<ellipse cy="-5" rx="39" ry="9" fill="#d9c995"/><path d="M-21-9v-29h22v30" fill="#e7bd75" stroke="#a78455" stroke-width="2"/><path d="m-27-38 17-18 17 18z" fill="#cc8267"/><path d="M1-29q13 0 16 12t18 10" fill="none" stroke="#77a9a4" stroke-width="8"/><path d="M-27-6v-24m-6 24v-24m0 6h7m-7 8h7" fill="none" stroke="#99825c" stroke-width="3"/>'
-  }
+  const {color,small}=places[id]
+  const name=screenScale<.52?shortName[id]??small:small
   // Keep the building and its sign on the paper even at a map edge.
   const houseScale=screenScale<.52?.41/screenScale:Math.max(1,Math.min(2.3,.68/screenScale))
   const signScale=Math.max(1,1/screenScale)
-  const signWidth=name.length*16+16
+  const signWidth=name.length*16+(screenScale<.52?4:16)
   const half=Math.max(48*houseScale,signWidth*signScale/2+4)
   const dx=Math.max(half,Math.min(1000-half,drawing[0]))-point[0]
-  const roof=(id==='school'?77:58)*houseScale
+  const roof=71*houseScale
   const dy=Math.max(roof+8,drawing[1]-8)-point[1]
   const labelY=point[1]+dy+30*signScale>610?-28*signScale:3
   const badgeY=Math.max(-roof+7*signScale,22*signScale-point[1]-dy)
-  const badgeX=point[0]+dx+65*signScale>1000?-35:35
-  const badge=example?'<g class="landmark-example" aria-hidden="true" transform="translate('+badgeX*signScale+' '+badgeY+') scale('+signScale+')"><circle r="21" fill="#fff8e6" stroke="'+color+'" stroke-width="2"/>'+stickerAt(example,-17,-17,34)+'</g>':''
+  const badgeX=point[0]+dx+51*signScale>1000?-28:28
+  const badge=example?'<g class="landmark-example" aria-hidden="true" transform="translate('+badgeX*signScale+' '+badgeY+') scale('+(signScale*.8)+')"><circle r="21" fill="#fff8e6" stroke="'+color+'" stroke-width="2"/>'+stickerAt(example,-17,-17,34)+'</g>':''
   return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
-    '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="6" stroke-linecap="round"/>'+
-    '<circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
-    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+(buildings[id]?.()??'<ellipse cy="-5" rx="34" ry="10" fill="'+color+'" opacity=".23"/><text y="-9" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" font-size="54">'+placeEmoji[id]+'</text>')+'</g>'+
+    '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="4" pointer-events="none" stroke-linecap="round"/>'+
+    '<circle class="door-hit" r="26" fill="transparent"/><circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
+    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+'<image x="-39" y="-71" width="78" height="76" href="'+tourURL(id)+'"/></g>'+
     badge+'<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
     '<text y="18" text-anchor="middle" font-size="16" font-weight="700" fill="#253c2c">'+name+'</text></g></g></g>'
 }
