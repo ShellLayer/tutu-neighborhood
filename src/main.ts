@@ -530,11 +530,17 @@ function act(key:string) {
     return
   }
   if(key==='wardrobe'||key==='poetry'){
-    keys.clear();stopVoice();radio.pause();voice(key)
+    keys.clear();stopVoice();radio.pause()
+    if(key==='wardrobe')voice(key)
     stopActivity=visitGame(dialog,key,save.sound,close,stay=>{
       if(stay){roomStart=interiors.home[1].choices.find(spot=>spot.key==='wardrobe')!.point[0];mount();voice('dressed')}
       else leaveRoom()
       if(!outfitIsSaved())toast('衣服穿好啦。这次只在本页保留，请大人检查浏览器空间。')
+    },enabled=>{
+      save.sound=enabled
+      persist()
+      syncSound()
+      stopVoice()
     })
     return
   }

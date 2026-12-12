@@ -3,71 +3,145 @@ import { actorImage, currentLook, wearOutfit } from './travel-outfit'
 
 const wardrobe = new URL('https://shelllayer.github.io/petal-princess-wardrobe/')
 const poetry = new URL('https://shelllayer.github.io/gushi-toybox/')
-const poems = [
-  {id:'yonge', title:'咏鹅', icon:'🪿'},
-  {id:'chunxiao', title:'春晓', icon:'🌸'},
-  {id:'jiangnan', title:'江南', icon:'🪷'},
-]
+const lessons = [
+  {id:'yonge', title:'咏鹅', picture:'yonge-cover', fallback:'🪿'},
+  {id:'chunxiao', title:'春晓', picture:'chunxiao-cover', fallback:'🌸'},
+  {id:'jiangnan', title:'江南', picture:'jiangnan-cover', fallback:'🪷'},
+  {id:'books', title:'更多古诗', picture:'book', fallback:'📚'},
+  {id:'garden', title:'百宝园', picture:'sunflower', fallback:'🌻'},
+] as const
+type Lesson = typeof lessons[number]['id']
+let lastPoem:Lesson = 'yonge'
 
-export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', sound:boolean, close:()=>void, dressed:(stay:boolean)=>void) {
+function classroomTools() {
+  const buttons = lessons.map(item => {
+    const src = item.id === 'books' || item.id === 'garden'
+      ? import.meta.env.BASE_URL+'tour/'+item.picture+'.webp'
+      : new URL('art/'+item.picture+'.webp',poetry).href
+    return `<button type="button" aria-label="${item.title}" data-poem="${item.id}">
+      <img alt="" src="${src}"><b>${item.title}</b>
+    </button>`
+  })
+  return '<div class="poem-choices" role="group" aria-label="选一首诗">' + buttons.join('') +
+    '</div><button type="button" class="classroom-sound" disabled></button>'
+}
+
+type VisitMessage =
+  | {type:'tutu:open-wardrobe'|'tutu:open-classroom';controls:'parent';classroomBack:boolean}
+  | {type:'tutu:wear-here'}
+  | {type:'tutu:classroom-go';section:Lesson}
+  | {type:'tutu:classroom-sound';enabled:boolean}
+
+export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', sound:boolean, close:()=>void,
+  dressed:(stay:boolean)=>void, changeSound:(enabled:boolean)=>void) {
   const dress = kind === 'wardrobe'
   const title = dress ? '家庭衣柜' : '背古诗'
   dialog.classList.add('visiting-game')
   dialog.setAttribute('aria-label', title)
-  dialog.innerHTML = '<div class="visit-toolbar"><button type="button" data-back-to-room data-guide="'+(dress?'backBedroom':'backSchool')+'">' +
+  dialog.innerHTML = '<div class="visit-toolbar'+(dress?'':' classroom-tools')+'"><button type="button" data-back-to-room aria-label="'+(dress?'取消试穿':'回教室')+'"'+(dress?' data-guide="backBedroom"':'')+'>' +
     icon('back',25) + '<img alt="" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'home':'school')+'.webp"><span>' + (dress ? '取消试穿' : '回教室') + '</span></button>' +
-    (dress ? '<strong>'+title+'</strong><button type="button" class="wear-here" data-guide="keepDress" disabled>'+icon('check',30)+'穿这套</button>' :
-      '<div class="poem-choices" role="group" aria-label="选一首诗">' +
-      poems.map(poem => '<button type="button" aria-label="'+poem.title+'" data-poem="' + poem.id + '" data-guide="poem-'+poem.id+'"><span aria-hidden="true">' +
-        poem.icon + '</span><b>' + poem.title + '</b></button>').join('') + '</div>') + '</div>' +
+    (dress ? '<strong>'+title+'</strong><button type="button" class="wear-here" data-guide="keepDress" disabled>'+icon('check',30)+'穿这套</button>' : classroomTools()) + '</div>' +
     '<div class="visit-status" role="status"><img alt="" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'wardrobe':'poems')+'.webp"><span>正在打开…</span><button type="button" hidden>'+icon('replay',22)+'再试一次</button></div>'
   let frame:HTMLIFrameElement
   const status=dialog.querySelector<HTMLElement>('.visit-status')!
   const retry=status.querySelector('button')!, message=status.querySelector('span')!
   const wear=dialog.querySelector<HTMLButtonElement>('.wear-here')
-  let url=new URL(dress ? wardrobe : poetry), timer=0
-  let active = true
-  function tellVisitor(target:HTMLIFrameElement, message:{type:string;controls?:'parent';classroomBack?:boolean}) {
+  const volume=dialog.querySelector<HTMLButtonElement>('.classroom-sound')
+  const tabs=dialog.querySelectorAll<HTMLButtonElement>('[data-poem]')
+  const url=new URL(dress ? wardrobe : poetry)
+  let timer=0
+  let active=true, connected=false, resting=false
+  let current=''
+  function tellVisitor(target:HTMLIFrameElement, message:VisitMessage) {
     const origin=url.origin
-    // Dispatch from the host's window task. Same-origin WebKit can report the iframe
-    // as the sender when postMessage runs directly inside a load or click handler.
+    // Post from the host task: same-origin WebKit can otherwise attribute the message to the frame.
     window.setTimeout(()=>{
       if(active && target===frame)target.contentWindow?.postMessage(message,origin)
     },0)
   }
+  function greet(target:HTMLIFrameElement) {
+    tellVisitor(target,{type:dress?'tutu:open-wardrobe':'tutu:open-classroom',controls:'parent',classroomBack:!dress})
+  }
+  function updateVolume(){
+    if(!volume)return
+    volume.setAttribute('aria-label',sound?'关闭古诗声音':'开启古诗声音')
+    volume.setAttribute('aria-pressed',String(sound))
+    volume.innerHTML=icon(sound?'sound':'mute',25)
+    volume.disabled=!connected || resting
+  }
+  function setSound(enabled:boolean) {
+    if(!connected || resting || sound===enabled)return
+    sound=enabled
+    url.searchParams.set('sound',sound?'on':'off')
+    changeSound(sound)
+    updateVolume()
+    tellVisitor(frame,{type:'tutu:classroom-sound',enabled})
+  }
+  function markPage(section:string) {
+    current=section
+    const label=lessons.some(item=>item.id===section)?section:'books'
+    for(const tab of tabs){
+      tab.setAttribute('aria-pressed',String(tab.dataset.poem===label))
+      tab.disabled=resting
+    }
+    if(section==='yonge' || section==='chunxiao' || section==='jiangnan')lastPoem=section
+  }
   function load(){
     frame?.remove();clearTimeout(timer)
+    connected=false
+    updateVolume()
     if(wear)wear.disabled=true
     retry.hidden=true;status.hidden=false;message.textContent='正在打开…'
     frame=document.createElement('iframe')
     frame.title=dress ? '花间小公主衣橱' : '古诗小乐园'
     frame.referrerPolicy='origin'
     frame.inert=true
-    if(!dress)frame.allow=sound?'microphone; autoplay':'microphone'
+    if(!dress)frame.allow='microphone; autoplay'
     const visitingFrame=frame
-    frame.onload=()=>tellVisitor(visitingFrame,{type:dress?'tutu:open-wardrobe':'tutu:open-classroom',controls:'parent',classroomBack:!dress})
+    frame.onload=()=>greet(visitingFrame)
     frame.src=url.href;dialog.append(frame)
     timer=window.setTimeout(()=>{message.textContent=dress?'衣柜还没打开':'古诗还没打开';retry.hidden=false},8500)
   }
   retry.onclick=load
   if(wear)wear.onclick=()=>tellVisitor(frame,{type:'tutu:wear-here'})
+  if(volume)volume.onclick=()=>setSound(!sound)
   const back = dialog.querySelector<HTMLButtonElement>('[data-back-to-room]')!
   back.onclick = close
-  function selectPoem(id:string) {
-    url=new URL(poetry);url.searchParams.set('tutu','classroom');url.searchParams.set('sound',sound?'on':'off')
-    url.searchParams.set('poem',id);load()
-    for (const tab of dialog.querySelectorAll<HTMLButtonElement>('[data-poem]')) {
-      tab.setAttribute('aria-pressed', String(tab.dataset.poem === id))
-    }
+  function select(section:Lesson) {
+    if(resting || (section===current && !frame?.inert))return
+    markPage(section)
+    url.search=''
+    url.searchParams.set('tutu','classroom')
+    url.searchParams.set('sound',sound?'on':'off')
+    if(section==='garden')url.searchParams.set('view','garden')
+    else if(section!=='books')url.searchParams.set('poem',section)
+    // A live page keeps audio authorization, the eye-care timer and local progress across lessons.
+    if(connected)tellVisitor(frame,{type:'tutu:classroom-go',section})
+    else load()
   }
   async function receive(event:MessageEvent) {
     if (!active || event.source!==frame.contentWindow || event.origin!==url.origin)return
-    if(event.data?.type==='tutu:visit-ready'){
-      clearTimeout(timer);status.hidden=true;frame.inert=false;if(wear)wear.disabled=false;return
+    const data=event.data
+    if(!dress && data?.type==='tutu:classroom-online'){greet(frame);return}
+    if(data?.type==='tutu:visit-ready'){
+      clearTimeout(timer)
+      status.hidden=true
+      frame.inert=false
+      if(wear)wear.disabled=false
+      connected=!dress && data.classroomNavigation===true
+      updateVolume()
+      return
     }
-    if(!dress&&event.data?.type==='tutu:back-to-class'){close();return}
-    if(!dress || event.data?.type!=='tutu:wear-outfit')return
-    if (await wearOutfit(event.data.portrait,event.data.look,()=>active)) { close(); dressed(event.data.stay === true) }
+    if(!dress && data?.type==='tutu:back-to-class'){close();return}
+    if(connected && data?.type==='tutu:classroom-state' && typeof data.section==='string'){
+      resting=data.resting===true
+      markPage(data.section)
+      updateVolume()
+      return
+    }
+    if(connected && data?.type==='tutu:enable-sound'){setSound(true);return}
+    if(!dress || data?.type!=='tutu:wear-outfit')return
+    if (await wearOutfit(data.portrait,data.look,()=>active)) { close(); dressed(data.stay === true) }
   }
   window.addEventListener('message',receive)
   if (dress) {
@@ -77,10 +151,18 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
     url.hash = look ? 'look=' + encodeURIComponent(JSON.stringify(look)) : 'portrait=' + encodeURIComponent(actorImage())
     load()
   } else {
-    for (const tab of dialog.querySelectorAll<HTMLButtonElement>('[data-poem]')) {
-      tab.onclick = () => selectPoem(tab.dataset.poem!)
+    for (const tab of tabs) {
+      const item=lessons.find(item=>item.id===tab.dataset.poem)!
+      const picture=tab.querySelector('img')!
+      picture.onerror=()=>{
+        const fallback=document.createElement('span')
+        fallback.setAttribute('aria-hidden','true')
+        fallback.textContent=item.fallback
+        picture.replaceWith(fallback)
+      }
+      tab.onclick=()=>select(item.id)
     }
-    selectPoem(poems[0].id)
+    select(lastPoem)
   }
   dialog.showModal()
   back.focus({preventScroll:true})
