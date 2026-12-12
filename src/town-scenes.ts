@@ -13,7 +13,7 @@ export function makeArt(t:TownTable,key:Key){
     const tools=game.pieces.map((v,i)=>'<button type="button" class="town-card'+(i===tool?' in-hand':'')+'" aria-pressed="'+(i===tool)+'" data-town="'+i+'" aria-label="'+v[1]+'"><i>'+craftMaterial(key,i)+'</i><b>'+v[1]+'</b></button>').join('')
     t.view('选材料，点画面放下','<div class="craft-desk">'+art()+targets+'</div>',tools+card('undo',['↶','退一步'],!history.length)+card('keep',['📒','收进作品盒'],!pieces.size),undefined,pieces.size>=3?'keep':'slot'+(craftSlots.findIndex((_,i)=>!pieces.has(i))))
   }
-  render();t.voice('putHere')
+  render();t.voice(key==='braveSticker'?'try-braveSticker':'putHere')
   t.listen(id=>{
     if(/^[012]$/.test(id)){tool=Number(id);render();return}
     if(id==='undo'&&history.length){
@@ -24,7 +24,7 @@ export function makeArt(t:TownTable,key:Key){
       history.push(new Map(pieces));pieces.set(index,tool);render();return
     }
     if(id==='keep'&&pieces.size){
-      t.finish(game.result,art(),'playDone',()=>saveCreation(t,key,pieces))
+      t.finish(game.result,art(),key==='braveSticker'?'starAward':'playDone',()=>saveCreation(t,key,pieces))
     }
   })
 }

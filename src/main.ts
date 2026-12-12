@@ -41,6 +41,8 @@ import './picnic.css'
 import './town-scenes.css'
 import './tour.css'
 import './everyday.css'
+import './school-clinic.css'
+import { tourURL } from './tour-art'
 import type { RoomHandle } from './room'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
@@ -54,7 +56,7 @@ let progress:Awaited<ReturnType<typeof openProgress>>
 let mode:Mode=save.last, screen:'setup'|'world'|'room'='setup', active:Place=ids.find(id=>!save.maps[mode][id].confirmed)||'home'
 let roomId:Place='home', station=-1,room:RoomHandle|undefined,street:Street|undefined, epoch=0, request=0
 let roomPart=0, roomStart=446
-let arrivalRoom:{place:Place;part:number}|null=null, fieldTripFrom:Place|null=null
+let arrivalRoom:{place:Place;part:number;play?:TownKey}|null=null, fieldTripFrom:Place|null=null
 const displayedPlaces=():readonly Place[]=>mode==='demo'?allPlaces:ids
 let liveStatus='', busy=false, loadingStreet:Street|undefined, officialMap=false
 let round:Round|null=null
@@ -87,7 +89,10 @@ desktopBoard.addEventListener('change',()=>{
   renderPanel();guide.reset()
 })
 function suggestedRoom(){
-  const {bag,kitchens}=save.life
+  const {bag,kitchens,schoolTrip,clinic}=save.life
+  if(roomId==='school'&&schoolTrip?.stage==='outbound')return {part:6,key:'schoolHello'}
+  if(roomId==='home'&&schoolTrip?.stage==='inbound')return {part:6,key:'dayStory'}
+  if(roomId==='hospital'&&clinic)return clinic.stage==='rest'?{part:3,key:'clinicRest'}:{part:2,key:'doctorVisit'}
   if(roomId==='home'||roomId==='grand'){
     if(Object.values(kitchens[roomId]).some(n=>n>0))return {part:roomId==='home'?4:1,key:'serve'}
     if(roomId==='grand'&&(bag.drawing||save.life.photos.length))return {part:1,key:'fridge'}
@@ -109,8 +114,8 @@ function suggestPicture(scope:Element):Element|null{
   }
   if(cover)return find('[data-action=start]')
   if(screen==='world'){
-    const {bag,photos}=save.life
-    const id=bag.lunchbox&&mode==='demo'?'plaza':bag.drawing||photos.length?'grand':bag.tomato||bag.greens||bag.bun?'home':'market'
+    const {bag,photos,schoolTrip}=save.life
+    const id=schoolTrip?.stage==='outbound'?'school':schoolTrip?.stage==='inbound'?'home':bag.lunchbox&&mode==='demo'?'plaza':bag.drawing||photos.length?'grand':bag.tomato||bag.greens||bag.bun?'home':'market'
     return find('[data-action=go][data-place="'+id+'"]:enabled')
   }
   if(next&&next.part!==roomPart)return find('.room-menu [data-part="'+next.part+'"]')||find('[data-action=rooms]')
@@ -156,7 +161,7 @@ function parentPage(){
     (real?'<form id="coordinate-form" class="coordinate-entry" hidden><a class="btn secondary" href="'+pickerUrl+'" target="_blank" rel="noopener noreferrer">去高德选点 ↗</a><label>粘贴高德复制的经纬度<input id="pin-coordinate" aria-label="高德经纬度" placeholder="经度,纬度" maxlength="350" autocomplete="off"></label><button class="btn primary" type="submit">预览入口</button><small id="coordinate-note" role="status"></small></form>':'')+
     stageCard()+'<div class="map-caption">'+icon('point',16)+'<span id="caption"></span></div></article><aside class="card side" id="side" aria-label="确认地点"></aside></div><footer class="page-footer">'+button('privacy',icon('lock',15)+'隐私与本机存档','text-btn')+'</footer></div>'
 }
-function mount(){
+function mount(firstGame?:TownKey){
   guide.reset()
   atlasObserver?.disconnect();atlasObserver=undefined
   if(screen!=='room'||roomId!=='home')radio.stop()
@@ -165,7 +170,7 @@ function mount(){
   if(screen==='setup' && mode==='demo')draft??=new LayoutDraft(save.maps.demo,save.demoRoads)
   app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart)
   renderPanel()
-  if(screen==='room'){void startRoom(epoch);return}
+  if(screen==='room'){void startRoom(epoch,firstGame);return}
   if(mode==='demo'){setupDemo();paintNeighborhood();paintActor();drawTrail()}
   else void startStreet(epoch)
 }
@@ -278,7 +283,17 @@ function paintActor(){
   if(screen!=='world')return
   if(street){street.child(position,save.life.held);return}
   const layer=document.getElementById('map-child')
-  if(layer){if(!layer.firstChild)layer.innerHTML='<g transform="'+mapFigureTransform()+'">'+child(save.life.held)+'</g>';layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')}
+  if(!layer)return
+  const trip=save.life.schoolTrip
+  const onTrip=trip&&((trip.stage==='outbound'&&autoDoor==='school')||(trip.stage==='inbound'&&autoDoor==='home'))
+  const partner=onTrip?(trip.transport==='bus'?'bus':trip.adult):''
+  if(!layer.firstChild||layer.dataset.companion!==partner){
+    layer.dataset.companion=partner
+    const companion=partner==='bus'?'<image x="-56" y="19" width="76" height="76" href="'+tourURL('bus')+'"/>':
+      partner?'<image x="-42" y="-59" width="61" height="152" href="'+tourURL('walk-'+partner)+'"/>':''
+    layer.innerHTML='<g transform="'+mapFigureTransform()+'">'+child(save.life.held)+companion+'</g>'
+  }
+  layer.setAttribute('transform','translate('+position.join(' ')+') scale('+(facingLeft?-1:1)+' 1)')
   if(zoom>1){viewCenter=position;updateView()}
 }
 function drawTrail(){
@@ -413,17 +428,25 @@ async function go(id:Place){
 }
 function enter(){
   if(screen!=='world'||!nearby)return
-  roomId=nearby;roomPart=arrivalRoom?.place===roomId?arrivalRoom.part:0;arrivalRoom=null;roomStart=446;screen='room';station=-1;roomFeedback='';resetMotion();mount()
+  roomId=nearby
+  const trip=save.life.schoolTrip
+  let arrival=arrivalRoom?.place===roomId?arrivalRoom:null
+  if(!arrival&&roomId==='school'&&trip?.stage==='outbound')arrival={place:'school',part:6,play:'schoolHello'}
+  if(!arrival&&roomId==='home'&&trip?.stage==='inbound')arrival={place:'home',part:6,play:'dayStory'}
+  roomPart=arrival?.part??0
+  arrivalRoom=null;roomStart=446;screen='room';station=-1;roomFeedback='';resetMotion()
+  mount(arrival?.play)
+  if(arrival?.play)return
   voice(roomPart===0&&roomId==='home'&&save.life.bag.sundae?'homeSnack':roomPart===0&&roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':interiorCue())
 }
 function interiorCue():Cue {
   const cue=roomId+roomPart
   return isCue(cue)?cue:roomPreview(roomId,roomPart)
 }
-function switchRoom(next:number) {
+function switchRoom(next:number,firstGame?:TownKey) {
   if (screen!=='room'||roomPart===next||dialog.open||!Number.isInteger(next)||!interiors[roomId][next]) return
   roomStart=next>roomPart?135:765;roomPart=next;station=-1;roomFeedback=''
-  mount();voice(interiorCue())
+  mount(firstGame);if(!firstGame)voice(interiorCue())
 }
 function reward(cue:Cue,art:string=cue){
   roomFeedback=cheer[cue]||''
@@ -436,7 +459,7 @@ function reward(cue:Cue,art:string=cue){
   }
   voice(cue);renderPanel()
 }
-async function startRoom(version:number){
+async function startRoom(version:number,firstGame?:TownKey){
   try{
     const {openRoom}=await import('./room');if(version!==epoch)return
     const surface=el('room-surface');surface.replaceChildren()
@@ -446,7 +469,9 @@ async function startRoom(version:number){
       cross:step=>{if(version===epoch)switchRoom(roomPart+step)},
       choose:key=>{if(version===epoch)play(key)},finished:()=>{if(version===epoch){note(save.life,'mall','滑过了三只路锥！','skated');persist();reward('skated')}}
     })
-    if(version!==epoch)opened.destroy();else{room=opened;renderPanel()}
+    if(version!==epoch){opened.destroy();return}
+    room=opened;renderPanel()
+    if(firstGame&&!dialog.open)play(firstGame)
   }catch{if(version===epoch)el('room-surface').innerHTML='<div class="map-empty">'+sticker('home',65)+button('retry-room','再开门','btn primary compact')+'</div>'}
 }
 function leaveRoom(){
@@ -454,14 +479,18 @@ function leaveRoom(){
   const door=fieldTripFrom??roomId;fieldTripFrom=null
   screen='world';active=door;position=[...entrance(door)];nearby=door;arrived=door;resetMotion();mount();voice('world')
 }
-function travelTo(target:Place,part:number){
+function travelTo(target:Place,part:number,firstGame?:TownKey){
   close()
-  if(roomId===target){switchRoom(part);return}
+  if(roomId===target){
+    if(roomPart===part&&firstGame)play(firstGame)
+    else switchRoom(part,firstGame)
+    return
+  }
   if(mode==='amap'&&!ids.some(id=>id===target)){
-    fieldTripFrom??=roomId;roomId=target;roomPart=part;roomStart=446;station=-1;mount();voice(interiorCue());return
+    fieldTripFrom??=roomId;roomId=target;roomPart=part;roomStart=446;station=-1;mount(firstGame);if(!firstGame)voice(interiorCue());return
   }
   leaveRoom()
-  arrivalRoom={place:target,part};void go(target)
+  arrivalRoom={place:target,part,play:firstGame};void go(target)
 }
 function play(choice:RoomAction){
   if(!room||screen!=='room')return

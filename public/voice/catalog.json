@@ -124,6 +124,18 @@
       "seconds": 1.68,
       "seed": 48
     },
+    "beatTap": {
+      "textSha256": "788e9c77c586d50cf8a0f946903a669f13739fa90a9fa7c55b56056a6127da8d",
+      "audioSha256": "69eadbaea1621786d539d732e50a8cfc6efd3129b5a060ae7d0d628462d46038",
+      "seconds": 4.4,
+      "seed": 48
+    },
+    "bigHug": {
+      "textSha256": "582ddd20b5ae346c5727b49392808fc37fd60de6857d10b6369e5779ee9b14b4",
+      "audioSha256": "0bb1995a1c26e64b83faf7b15427f9f27f26897b90d1bf05dde16404ab661097",
+      "seconds": 2.24,
+      "seed": 48
+    },
     "bisha0": {
       "textSha256": "65e0bc309c311013cc8d6b959f6e3d7b90a36f545f4728eae660bf3e5dcd48c3",
       "audioSha256": "8b0f01d320c692a677d9dc37932040bb82143ca25a05caf892145fd62763391e",
@@ -142,6 +154,12 @@
       "seconds": 2.56,
       "seed": 48
     },
+    "boardBus": {
+      "textSha256": "6567e53e24d22948431c4dfc014227d0314d445d516a1036c8b9797e8bde04a5",
+      "audioSha256": "7600c9a1918df99bd90472111ff2df1dd6d339112403392623d2311bf1c5bca5",
+      "seconds": 3.04,
+      "seed": 48
+    },
     "boughtGoods": {
       "textSha256": "9b7cb3d3c666dce603dba285295b35e728a8f532c3728fb13222514b4757b5b1",
       "audioSha256": "4a6e3045dcf9e731643868f79cd2192b462ec0cf19b7b420360ef011803ad8fa",
@@ -158,6 +176,18 @@
       "textSha256": "da4b4d3293734c54773089531e82524066933f0f1e9fa047608a4abf5b606fa1",
       "audioSha256": "be407ba8ffe94218e916ff1d7d5a95277cfc346b4c57192177ebbb2ebc77c136",
       "seconds": 1.76,
+      "seed": 48
+    },
+    "busStop": {
+      "textSha256": "c86875a1749e08cdb06bda3d8dc15ba9fc054e3ad40ed5f0a000dc78b640b2ac",
+      "audioSha256": "08ecec7189fbc3ba58879db4b47bb47e9f2580c78b5c1de4ffdc11763369b7bb",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "checkAgain": {
+      "textSha256": "5742e369b36daf2b33c4abbc5bbe12a44ded4b55e56f85deb63d73897a6b6df2",
+      "audioSha256": "8ed22b2a0793bbfb1f26876624e3bf49b3e44cb1315fae898fb8ebaac5c3a2aa",
+      "seconds": 3.28,
       "seed": 48
     },
     "chooseBread": {
@@ -226,10 +256,28 @@
       "seconds": 1.36,
       "seed": 48
     },
+    "clinicComfort": {
+      "textSha256": "c617b86742378c7c743113cdde75bcd97b23f7f44168029bdc5045f050806980",
+      "audioSha256": "4705f92085110f54e0fac7122bf326abc8c436e43a3d98fffd7336a38f491401",
+      "seconds": 3.44,
+      "seed": 48
+    },
+    "clinicContinue": {
+      "textSha256": "17099866c2faa74722ae70ad8251bf31e3d0817d28fee0a81f83967008bff0d7",
+      "audioSha256": "e7d4208d0ef13f869e8de1490407b5bb2bce4a6f75caffbaead88baba2c63af4",
+      "seconds": 3.6,
+      "seed": 48
+    },
     "closeLunch": {
       "textSha256": "1e26955ef0006f28d7c7c9f2f97e7a036849a006b2b935bede398dce30ee8816",
       "audioSha256": "e1fcf01a22590e4d55da2b084ebd5dd15375ed38c500ee592c54f45cd5e40f7a",
       "seconds": 3.36,
+      "seed": 48
+    },
+    "comfortPlay": {
+      "textSha256": "4d22d64bb949080b997a441c680a4e23c0ef62d1ff738091766ff9e7e0963881",
+      "audioSha256": "3ebed002b96f102061cfe33f6c1ba937af9def8b1ca68c865c833795772ddfa9",
+      "seconds": 2.24,
       "seed": 48
     },
     "comicChoice": {
@@ -370,6 +418,18 @@
       "seconds": 2.48,
       "seed": 48
     },
+    "eyeAgain": {
+      "textSha256": "cbc0a5b816bbac8fd99a68c4c870729fa36cce8c9321e6f5d8b314fe328cd68e",
+      "audioSha256": "e266fab3c8ef79322df67b5c3d1ff94c6947f372f3aff0fc2e2985fba148d02a",
+      "seconds": 2.24,
+      "seed": 48
+    },
+    "eyeDone": {
+      "textSha256": "096b014304ac0d105136febfe90e96451e4ae019476f5449319908a8d3782f3e",
+      "audioSha256": "fdb05d3fbb6f542ac2cd005d969627add2ddf3a02549e06883221f78c19d376f",
+      "seconds": 1.68,
+      "seed": 48
+    },
     "findAgain": {
       "textSha256": "7d6bca2adc2cd2db8cdf66e8ce2f770784e249c25283e5a3ca931e4f3a685bf8",
       "audioSha256": "392096031cbdf907674082854593764f56b8a463e935e5f133e881e94b32cb87",
@@ -454,6 +514,12 @@
       "seconds": 1.44,
       "seed": 48
     },
+    "getPack": {
+      "textSha256": "f99708b121a66ed42905be6d037d30e835560c2539e618c63d35c2e5da7e4353",
+      "audioSha256": "c7c9bbe935bba9af18aa645e445538b723b2e60fd1b42ad8313be67c202fffb7",
+      "seconds": 2.72,
+      "seed": 48
+    },
     "giftPick": {
       "textSha256": "f6003a3404fe22c1eac29ee6d0c29e3500c5c689417bc7305269123daef6154b",
       "audioSha256": "9c8f83641cbd3c883611d493c734a2aff6dd1e8c0cad25d4b8941a7fe2a1fcfa",
@@ -464,6 +530,12 @@
       "textSha256": "c79a635fe707abf73e0e080e04ad0403a4a1b584735ae8c5dd4c2cfa0e675398",
       "audioSha256": "648d9a504df0dfb03e1392c89d9a7c8297f3500b5eaebcdc4d05630ab597c824",
       "seconds": 1.6,
+      "seed": 48
+    },
+    "goClass": {
+      "textSha256": "9def133381984274bfc3337cb118fb60483291e52b14d2a14240e0fa73c0e076",
+      "audioSha256": "8d36a5a0070eb94809863354d446ef1053676359a9a642ce03a7b43e89d603cb",
+      "seconds": 2.48,
       "seed": 48
     },
     "grand": {
@@ -506,6 +578,12 @@
       "textSha256": "94d1a65d19263e4d8cbce405d599443ddee6c660b960a9739c344906d0ecfb37",
       "audioSha256": "42e4391331b381952ed2f311288de70343a9dd6ddfd3aae3c21b58985aaae98d",
       "seconds": 1.6,
+      "seed": 48
+    },
+    "greenWalk": {
+      "textSha256": "242952b959ef70cdfc30a5c225d49c0889d38227bc42ef7a941c1203565465d6",
+      "audioSha256": "fe5be85263eec093c0d95450b046d62dbc1d9252b9ca21d3602ab60b2fd9e1d3",
+      "seconds": 2.8,
       "seed": 48
     },
     "greens": {
@@ -616,6 +694,24 @@
       "seconds": 2,
       "seed": 48
     },
+    "hangPack": {
+      "textSha256": "35438d5241d127f0011fb288a3f73420319315bb5bb721200fe549a2ba45f43c",
+      "audioSha256": "5e7b6c48f54d53bcf3bb0e05a12ab0213ba18f0189b0abb93fe69195cb445bb6",
+      "seconds": 3.6,
+      "seed": 48
+    },
+    "happyDay": {
+      "textSha256": "6c75e17fcc7bb6f3ab9da53b0d36e9af2ebc46edcc05d8e551f46dd3ce82269f",
+      "audioSha256": "e39a96d6769b80cac39f56d25bcc55e6c1c23c663cdd6be92ebd5b516510404d",
+      "seconds": 2.88,
+      "seed": 48
+    },
+    "holdMe": {
+      "textSha256": "ed33dfde58475df3cd7b0f968f93c7dd185a047bec8c2eae7d577873a8cef080",
+      "audioSha256": "45123c633a71df73abff8a478c9d9312c4207c4dfc242779e92e2bf140536649",
+      "seconds": 1.84,
+      "seed": 48
+    },
     "home": {
       "textSha256": "8ec9385ae1fa5224083b665a65104a3d1df87c04a7af0c560ecaab92bb6f44c1",
       "audioSha256": "6322c1a86226e2f1bfd0fdece35dafe41930bce2d702a38f8e1cf4553629fc6a",
@@ -623,9 +719,9 @@
       "seed": 48
     },
     "home0": {
-      "textSha256": "243fada53603105b513159b9e657e10b2cd468fb4fc752080d5b51c116c531eb",
-      "audioSha256": "513717774bd5e4f0fb00100c4d3c01e475983d527427a2c02ca79c75cedbd74f",
-      "seconds": 3.36,
+      "textSha256": "716cc5860f10fc21a6b1dd3116ee8b2d46f18caebe55121ee49f7919cecf6435",
+      "audioSha256": "5feddc689c6cd4a56c257841ef924b4a1b9488074122832c2d43648ac393c5a7",
+      "seconds": 2.72,
       "seed": 73
     },
     "home1": {
@@ -652,6 +748,12 @@
       "seconds": 2,
       "seed": 48
     },
+    "homeAgain": {
+      "textSha256": "98ef9e7f8d1cfad45e1b95f9d7e5c81fe865c7ef83c321fa851f34da1f85fdcb",
+      "audioSha256": "6f051f767e04ef016ace7b5901a7e88c3093fc74f8fa686ca2108b037e2246a0",
+      "seconds": 2.08,
+      "seed": 48
+    },
     "homeSnack": {
       "textSha256": "ff4f546ccef1bf6c2cb9d5b6d3da591f94f4bbedeadba8366610148e2a342d2d",
       "audioSha256": "38a0cb0e267da2f17e6d483be52ed40ee6475befab0d752dd0c2662cad4f0ccb",
@@ -659,8 +761,8 @@
       "seed": 48
     },
     "hospital0": {
-      "textSha256": "b2c1051da6a980eff7c5c8b496ff756832b249c980bafea73d412481630aceef",
-      "audioSha256": "8e2f5a20f7e5195a43b660c1bd2bb914b3c4a173fa655077e1ed392a823f3c74",
+      "textSha256": "04e208554a2431aa5cf0c99147e3143aa895f90fa3cba8da1f00c479aed2d9cc",
+      "audioSha256": "2fdd1e8fb36cccd2c4d28bc302c7dd86966649bb18f4a515161e6c1269bafd27",
       "seconds": 2.56,
       "seed": 48
     },
@@ -728,6 +830,12 @@
       "textSha256": "932abea0a0527b55e8c8aa275303f3c28443a5fb5e27cdce4c83d821268e8b2f",
       "audioSha256": "2a68775b8e70bd9380d8b827ffef91c7eba80be6509ab82eb29cd6c335e03e7d",
       "seconds": 2.32,
+      "seed": 48
+    },
+    "makeBrave": {
+      "textSha256": "290afef54107acd8738978b3287bf7b781b60ef0409cc21c228b62c6341c21d8",
+      "audioSha256": "c89fe0f954897ce5eca0c6e3eb5637336c0d9360d4a37d39f3208e570e06c48e",
+      "seconds": 2.48,
       "seed": 48
     },
     "makePicture": {
@@ -838,6 +946,18 @@
       "seconds": 2.08,
       "seed": 48
     },
+    "packMark": {
+      "textSha256": "9c5f0ee7ccd1423d16dac1ee8c223237df2c542f7e9265b674bbf992d31718a8",
+      "audioSha256": "0f0edcbc0c1c018b4db478e4f0a4877d363ce710c3b59a1b4f4cf6efd3a28c02",
+      "seconds": 2.48,
+      "seed": 48
+    },
+    "packSchool": {
+      "textSha256": "58910e9a5c30c3202452f5a3eeae5b02604b5466f7f1d9da1501cc12708fafbe",
+      "audioSha256": "dad0179d4c8b4c7f864570055f7c7dcc24bbba2e4a4ca51c3cff10dc473fd6e4",
+      "seconds": 4.08,
+      "seed": 48
+    },
     "paintStart": {
       "textSha256": "b1739839312c011c9762a1b8491850735478810c208a13756f9533cb962feccf",
       "audioSha256": "ce1ac35e9afce20f4b6150992d8cf2b7a340efdc56c16aa008f774e60c6fd689",
@@ -848,6 +968,24 @@
       "textSha256": "adf7e987d4528a129250aeedca5c5b93b72696d229e2917876a08e4167adb3d6",
       "audioSha256": "5478cc1db24c5e8f979bef7513845b7301f1baa69b8d243c162648ecb086a311",
       "seconds": 2.56,
+      "seed": 48
+    },
+    "patientGreet": {
+      "textSha256": "4debf8d211736f89dda3f290f215b2f61d2ccfae608c753c098e1c8232ad7024",
+      "audioSha256": "054f6843f3a1265c750f2b2b8ad6e6d5c634a9d2b9590fd63ec149fea78ae76f",
+      "seconds": 1.36,
+      "seed": 48
+    },
+    "patientListen": {
+      "textSha256": "1205ba2e18927da319d25b49106bb00fac851d37b05fcd644ec276d8131ae8c2",
+      "audioSha256": "fd5dbd05f225c4c3a9b7eee47f8c8f5fd9809a13221e25f8b09a7ca92f2e47cc",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "patientTemp": {
+      "textSha256": "ec4acd5b5f502c189799d0afd1fc717c5ed43b14f4c7ff4ed9163b5e86e2ef75",
+      "audioSha256": "30db9a7b006f79df1efb222af7965434e4e1225703063829c843c109db9e39cc",
+      "seconds": 1.28,
       "seed": 48
     },
     "photoFull": {
@@ -884,6 +1022,12 @@
       "textSha256": "305ac3f5e1327ca130c63b4452b58dd93589614650d1e23505588ffb836c55ed",
       "audioSha256": "23b1183299ef7fbd947992b5e3769d155c32238350765e0ee5c4e06fcec3f56c",
       "seconds": 2.64,
+      "seed": 48
+    },
+    "pickupWho": {
+      "textSha256": "d9e5d701f81733b2f67a6b73df15586c6a5bf90d276123cb6e44b654e6318ef1",
+      "audioSha256": "2eddd7b6b6eea1c5094a8c41709e9ebb5b8e19b1e29d6f48761c145d7685ad66",
+      "seconds": 2.0,
       "seed": 48
     },
     "picnic": {
@@ -1042,10 +1186,22 @@
       "seconds": 2.32,
       "seed": 48
     },
+    "redWait": {
+      "textSha256": "d1db99b1e25b295d3e47c0812bc24155b3f2917e1ab3cfc7d8d32e0fa50cacf6",
+      "audioSha256": "06df1bfa048b615f1d1194e5d5f8158450e107b5b0a2c4ff77adeb5b35d19eca",
+      "seconds": 2.8,
+      "seed": 48
+    },
     "restBlanket": {
       "textSha256": "ca346462e13c2dc59358a9fb0b61411ca597dc8d2d121756f7df06b646084235",
       "audioSha256": "d462611f436f165004745b9d08d7c38cb206075aecab22c91b9c8582a1749e2d",
       "seconds": 2,
+      "seed": 48
+    },
+    "restBook": {
+      "textSha256": "bfe47e492ca42296617bbf2bcf8462d59810431ae983fdc76442fd5879eea1b0",
+      "audioSha256": "b538230f27ffda54b3cead8263d3faf161cd6e88e996bd1f99c9ea6d740fb49f",
+      "seconds": 2.8,
       "seed": 48
     },
     "restCurtain": {
@@ -1070,6 +1226,12 @@
       "textSha256": "12c4b8b50945bc617a57a76ac8b2e155e34d80be6448b3929bcc2262b405a373",
       "audioSha256": "05923da298ac630b73336a310f37005f2ad85d4e723852bdefd4c3d292a66428",
       "seconds": 1.6,
+      "seed": 48
+    },
+    "restPillow": {
+      "textSha256": "2a91353e717c1e2067bc1553cfda0ed8db43a1b06479bba70c1f08b08a7f11b1",
+      "audioSha256": "9fa19d6058315ee573d0552787acc13a017ca1cae8d2fd2f225bf7b269d0904a",
+      "seconds": 2.0,
       "seed": 48
     },
     "restQuiet": {
@@ -1100,6 +1262,18 @@
       "textSha256": "c6e7864a8757f09a4ce07b50e173b25f40a980841740f978e8d452e2bcb1cddc",
       "audioSha256": "84958bf29158a6677c6f60890a5302479353225eadc33cbbde5f71376cb4323a",
       "seconds": 3.36,
+      "seed": 48
+    },
+    "resumePickup": {
+      "textSha256": "b7a3aa7250a6e20a2e315faf756519ed11e759662ea196528e6dc54bda92ce88",
+      "audioSha256": "0ac563d903aab596903deb801fbe69792e69dd9eaeaa7a3aa602d771518d5c5d",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "resumeSchool": {
+      "textSha256": "1d8f1253a08d5b78d9867d838b98ddd205863dc8a2c5adc8a167056344a96a47",
+      "audioSha256": "401ac334ed0c3236ea73216ea1a86eaa000ff0d7796a5a0df87fe415e811c0a2",
+      "seconds": 3.12,
       "seed": 48
     },
     "riceChoose": {
@@ -1193,9 +1367,9 @@
       "seed": 48
     },
     "room-home0": {
-      "textSha256": "ee87eb75e22a17efd8f2f64ea153efb57ce04d28d7341ab4fa5a21e50bd0c1de",
-      "audioSha256": "21be5a44cabfecc59073b90c3788fe6c316d10465a1ef3c7bfa27a1f93afaabe",
-      "seconds": 3.28,
+      "textSha256": "c3c1f87059b9a8cf4b01e1dc6d767e3d25160275beedc8ce2706525fdb31a08c",
+      "audioSha256": "1b87fe5289c09876b195e425989e36f3ddbe1516ccfe9eb3cc8f8d7ce1231cb1",
+      "seconds": 3.44,
       "seed": 48
     },
     "room-home1": {
@@ -1228,9 +1402,15 @@
       "seconds": 5.52,
       "seed": 48
     },
+    "room-home6": {
+      "textSha256": "d005901147fc5db90e12992bc3d4db6b7526e1a740432f6705729d6617844ba4",
+      "audioSha256": "d3d30342ba8caf14efeabb0361a6b5b60f2758bf13618abd827e68c5edb146e1",
+      "seconds": 5.04,
+      "seed": 48
+    },
     "room-hospital0": {
-      "textSha256": "8007b131f0ecdca51f8e19184fe99c79c2a13a339fdbba02913fe1f33b862d33",
-      "audioSha256": "de0fb598cb8c372e5d28920a705fbd40414676a0bfce6625cfdc231897d2d248",
+      "textSha256": "42da2de913a5cc9fdab664a1b3f7804fcddad98e143a715af9b752e791604a7a",
+      "audioSha256": "e0105c2a0b4eefb1b610a5ece18e28259b94886d6c70f6d5a7a156f8e664878f",
       "seconds": 3.68,
       "seed": 48
     },
@@ -1238,6 +1418,18 @@
       "textSha256": "877572dcda135a4677cc9e2fda28427f4fd92fcc10ff87749815d272ac66e9d6",
       "audioSha256": "9a6396c192d6dd125650e313ffb69cdf445f7684300d22b71a94112bc379e3af",
       "seconds": 2.16,
+      "seed": 48
+    },
+    "room-hospital2": {
+      "textSha256": "1e54adb53b42b85ac9746b87eefa7a7d6354f2d65127935b70a0b7304cf150fe",
+      "audioSha256": "c8340a050db9ea9ed20f676702feb5df17e6ba962a173a58ca8af271c70b018c",
+      "seconds": 5.12,
+      "seed": 48
+    },
+    "room-hospital3": {
+      "textSha256": "bff62bb73b7fba24bae08fa05ae436afb4856e5c7a9b55dd1a5ed2d73317c4cd",
+      "audioSha256": "39036dfe3d0b3c8ed2a4f0969199fec86ccfc68c9f8f3c827d7a909a15263bae",
+      "seconds": 3.92,
       "seed": 48
     },
     "room-kidspark0": {
@@ -1355,9 +1547,9 @@
       "seed": 63
     },
     "room-school0": {
-      "textSha256": "f7aeaeaa8a5b5f00545b5ce89bcbe4aff0a989ab1c27118537e83e45459fd391",
-      "audioSha256": "211062256fa78a20d742667e27be54b8819127a3bfbf13e33fb992f293e80a6c",
-      "seconds": 2.56,
+      "textSha256": "54f609726a99199aade95a3b0fc2792a2ff21e83fdc5de5eb7db0dfee36e1d58",
+      "audioSha256": "7ea01e5c620f75231ce7ee8f8a4cc03895139d4a6e677ff92ddd2af615a454bc",
+      "seconds": 3.92,
       "seed": 48
     },
     "room-school1": {
@@ -1388,6 +1580,12 @@
       "textSha256": "af2f8e61a419fe58ae4a1e68694b88071f8b5339fb23d110f41d6ababaa8c98d",
       "audioSha256": "6047d39ee1b8c2a3bc883c3ac77ec2c976eff6d6a7b3e896fc784913d971049d",
       "seconds": 3.2,
+      "seed": 48
+    },
+    "room-school6": {
+      "textSha256": "e6d0aef54ddcfc122bc76413647321dd89d664fb65232e02fd05f96dabccef93",
+      "audioSha256": "d2cdb25809f4797d77ba2d207adf20fdddd7b81c1c1de243334319624983e613",
+      "seconds": 3.92,
       "seed": 48
     },
     "room-stadium0": {
@@ -1438,6 +1636,12 @@
       "seconds": 2.56,
       "seed": 48
     },
+    "sayBye": {
+      "textSha256": "7c655d1d271a74c1a976760d0ee675677e20d90871646a2332fca585708bab25",
+      "audioSha256": "99309ab4482853e4d515566892849f5daf822df32e4c3c1ec0feb85990ad729a",
+      "seconds": 4.56,
+      "seed": 48
+    },
     "scanGoods": {
       "textSha256": "805273ab41119607eeb6e413309f935ab21218b79173f0dc7e8c1d3193001606",
       "audioSha256": "e5b784387ee1f08478d49ff54ffc74e6d1a37c78b306248682934238de82d19a",
@@ -1451,9 +1655,9 @@
       "seed": 48
     },
     "school0": {
-      "textSha256": "e32bb2752925456c7a39f24e2c9e201377f321abc778b3c0db885d759679a08b",
-      "audioSha256": "6f5680ef4cffe7daa8b2b379aa9a97928316503f72329cf2f5149515320739e7",
-      "seconds": 3.28,
+      "textSha256": "1ea48ce7d7ebc6f3d24fb616735bdfa4887330ec84e64019aca8548d9a7ef440",
+      "audioSha256": "bbecd1c09a5687cf14b05c5267b83f3e706e7e966cca18024d0db51e3aeae903",
+      "seconds": 6.08,
       "seed": 48
     },
     "school1": {
@@ -1474,10 +1678,40 @@
       "seconds": 2.8,
       "seed": 48
     },
+    "schoolRide": {
+      "textSha256": "4fa106ae5d810edf7f79b63e1858c6583003ffa37b3402819d771b8a7bb00eb2",
+      "audioSha256": "60615c1be3acf168c2bef237aec4ba63510b4a28c19e649e8b67799705b1af4e",
+      "seconds": 2.72,
+      "seed": 48
+    },
+    "schoolShoes": {
+      "textSha256": "28db31441829695ebbc420739dab20df02f517efe8c9407404edefa54e104e24",
+      "audioSha256": "9ba5c3aec32665c959cbee65355ca0a980e52291fb681ecedad7c9c2d5ba8887",
+      "seconds": 2.24,
+      "seed": 48
+    },
+    "schoolStory": {
+      "textSha256": "30fca77bb7e79150e956a517aa26fb178ae9a52e472845c9d19e8afc9e63765c",
+      "audioSha256": "46c0a1ba2e00581fc0e05db6294775d403de872c0788c3d7de1616832c0c9e86",
+      "seconds": 4.08,
+      "seed": 48
+    },
+    "seatBelt": {
+      "textSha256": "c5d323be7f51ae660f320f02c062bd3b07d4d4b91598f244238a236e171264de",
+      "audioSha256": "6793278e24015d777bd4049299ba2e5a4aefe4abb3312ac379e0117687680d2d",
+      "seconds": 3.12,
+      "seed": 48
+    },
     "seePic": {
       "textSha256": "481ae85eddb7c1bff63fa8b728ad320bf4969e475408e9b3baa7b187a2303d1c",
       "audioSha256": "123307fd34d5818c1805aa743d7742829fc829f14ae50a577aa53e25f5b17dca",
       "seconds": 3.12,
+      "seed": 48
+    },
+    "seeTeacher": {
+      "textSha256": "192d2bf96304f525f0c11b2aa917137182de8202517b11468e75ca6e937eca05",
+      "audioSha256": "544605df7d8f6d880c29655b35266e4557ee4dd17100832736c3672dc1db0dad",
+      "seconds": 3.44,
       "seed": 48
     },
     "serveDish": {
@@ -1528,6 +1762,18 @@
       "seconds": 2.4,
       "seed": 48
     },
+    "showDay": {
+      "textSha256": "3638aaa451cf6793a0b94fe23cf3bd9849d2935a1eeb775f478b6480f0a8278c",
+      "audioSha256": "681b179fdbe6cdd9cf3e2fd77860bbad31c6e24dc21f787c8ac7f392457a323f",
+      "seconds": 2.96,
+      "seed": 48
+    },
+    "showGrownUp": {
+      "textSha256": "d4e582833fb118e1ba3f307052838c54d3b92e36916fadac16608cc369359809",
+      "audioSha256": "d50285c66c7cb16543a03fb16cc6457c7119dbe9d41b015acb0286850aa0b17c",
+      "seconds": 2.32,
+      "seed": 48
+    },
     "skate": {
       "textSha256": "190a4a01084d3302ccaf79418b02914890e991a9ac5387e7fff06a4881a4a1ce",
       "audioSha256": "c9758c1e8d3cce02e7251ef945853349e7c96e0027f9de4d32d485ab9ebfc726",
@@ -1562,6 +1808,12 @@
       "textSha256": "a07571c301b703eec8f5611e01c121982c303099687cdef894f568dba904acc5",
       "audioSha256": "149a6247295ceaf6726c8ef535bf7421fa885f6d496989875b23aab9c6ca1304",
       "seconds": 1.28,
+      "seed": 48
+    },
+    "starAward": {
+      "textSha256": "7e8cc584ecb53d4ec1be4381ba531460b0c4e4682062d819e23822f7d95d2d00",
+      "audioSha256": "2d028c18aa987947a08e1bb0ebebfdce07938a528480e55d79d6abb83fd90a15",
+      "seconds": 3.36,
       "seed": 48
     },
     "steamDough": {
@@ -1600,10 +1852,28 @@
       "seconds": 3.04,
       "seed": 48
     },
+    "teacherHello": {
+      "textSha256": "c18378f09d401364227dde85b7056ef4daa9eb54cc709d1a8db2c082a7ddf4ed",
+      "audioSha256": "caad65750c202c01e3f30ee28270a06872f26b00900b9acb5bf28b0460911dcb",
+      "seconds": 2.24,
+      "seed": 48
+    },
     "tieShoes": {
       "textSha256": "227768fd2e5a68b21bdd19f4f8b475bddd504f1a8a59e113603bb647089ca48b",
       "audioSha256": "a013c0c44b8241df60fe7f4e3b28a203ff328ccf3499931679a998b00fe74508",
       "seconds": 3.12,
+      "seed": 48
+    },
+    "toGate": {
+      "textSha256": "3b1d676310d4f3ec745bd9fa20ee19bac526f7abfc013e0fb01fd896bc31e231",
+      "audioSha256": "71172585f92e9e51e0f72d63d75ab871e6bf4fe08a326c142da45c2122a6af7a",
+      "seconds": 2.32,
+      "seed": 48
+    },
+    "toHouse": {
+      "textSha256": "f2247030c154aded9fe80d941755cecb1df42e83869f5c9df9120eb3024c7aa5",
+      "audioSha256": "8381102476926ab2a727a7af4f974790f02d4f78855e9f7d4f4c02c9c81c005a",
+      "seconds": 2.32,
       "seed": 48
     },
     "tomato": {
@@ -1664,6 +1934,12 @@
       "textSha256": "2c83ac895ada4b54b8e17a9980cc8adef2319e9bb9b7abf2eb2c9538fd9e7e88",
       "audioSha256": "fe33dbdb6d253a2f7d7eaa611ea266da52b8107015fc80b67427c405321eaf2e",
       "seconds": 2.64,
+      "seed": 48
+    },
+    "try-braveSticker": {
+      "textSha256": "f52f0c55640aedcc4734c4a2b3e819ee862533e92851df33829c31e87499945d",
+      "audioSha256": "8eb62e81f2fd05d4bc11b2a123af81c84193d4ad6ef79d47077c5920b0f6eb99",
+      "seconds": 3.52,
       "seed": 48
     },
     "try-breakfast": {
@@ -1732,10 +2008,22 @@
       "seconds": 2.96,
       "seed": 48
     },
+    "try-checkIn": {
+      "textSha256": "e2cba196970671e495d78349bc7b37f973ccce3b9cd13de4522e022b52af9bea",
+      "audioSha256": "01dbac7ab8c67ea229ea288a9656cd438aabef3a3c5e5958db3cd82cf69ce4a9",
+      "seconds": 3.92,
+      "seed": 48
+    },
     "try-checkers": {
       "textSha256": "31241106e5474f140c27809a5f2ea6857448b6291005e3260593f1e22dc6907c",
       "audioSha256": "6f14c649f7b6b94906290619c1d237c58d6042c5d4166799f17f91fbb03ab26c",
       "seconds": 3.12,
+      "seed": 48
+    },
+    "try-clinicRest": {
+      "textSha256": "c07dec602ccc13c7c1e42e16a0cfdf6661c0fe862d25e20483738fa10b01cdf1",
+      "audioSha256": "37841ba7deae1b42f515d205e6de6872c559cfb3023f7938669794a0b5d06054",
+      "seconds": 2.72,
       "seed": 48
     },
     "try-concert": {
@@ -1762,10 +2050,22 @@
       "seconds": 1.92,
       "seed": 48
     },
+    "try-dayStory": {
+      "textSha256": "1f5262332c628d613967ae6457fc4ab74126af4a4c396d0245195b9aff422ecc",
+      "audioSha256": "83b818f9409f2a1e348c4bd0d8cb5657c71c7d2ec8b7b2a8749d95cb75edee82",
+      "seconds": 3.36,
+      "seed": 48
+    },
     "try-digFossil": {
       "textSha256": "694baeb72a1d963ae2291a49e9ce7e529773618896eee4608f9ace57c27919af",
       "audioSha256": "d86017c0bbab2ec91ac3889e824fd13b43b1935bfeed393f4a15b90caeff1968",
       "seconds": 3.44,
+      "seed": 48
+    },
+    "try-doctorVisit": {
+      "textSha256": "47de8955733632e43ae25644020c66e87a1cbded62953fc85d8b0c661390f67a",
+      "audioSha256": "c1dc535cfb8d53d842370934a0b9106153ee688482ec0351c5bec2de8928e44a",
+      "seconds": 2.64,
       "seed": 48
     },
     "try-doveSong": {
@@ -1790,6 +2090,12 @@
       "textSha256": "2509301997a765558c9be9846621e8f9dff9b3b07cd7be883d5501f908ae8afc",
       "audioSha256": "0b992e88b8dbdf3f2ef9ba427a1aad9292998a6cb9fcca94f3fca97edf692545",
       "seconds": 3.12,
+      "seed": 48
+    },
+    "try-eyeMatch": {
+      "textSha256": "868f6ebc4e68c6e1eb93eb66d05afd0beff6dd2f657d312f8694ba75b40505c6",
+      "audioSha256": "7ad4f54d85e25aec97ecc500039b88ab02fd546cc55f8232bf241b2665d5efff",
+      "seconds": 2.48,
       "seed": 48
     },
     "try-findBook": {
@@ -2134,6 +2440,24 @@
       "seconds": 1.84,
       "seed": 48
     },
+    "try-schoolHello": {
+      "textSha256": "fab13bb2d89cb19970ea43a7fd2834f34c441b1d2110393411d639dd8de67cc2",
+      "audioSha256": "5accdb60787e9021ef354ee5cf861f8b95bbe51684e2cc1f6df0d9bb22ee717d",
+      "seconds": 2.72,
+      "seed": 48
+    },
+    "try-schoolPickup": {
+      "textSha256": "fef060262ed6f485a1465a8d8140ec73e24591806b3d505c6b142471ad89f7f2",
+      "audioSha256": "b87f373408ec566bdee69e1430959630fa06bdddab1f49086fe6bede4e5679ab",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "try-schoolRun": {
+      "textSha256": "23cb2fc7d60dfd555b6b40a47616710c287a3d20cf3a301e8070683ef6348e8d",
+      "audioSha256": "9f71fabaacff7110f778238e6b235b16382e8e8a422c37003bee7bbe59f2e785",
+      "seconds": 3.12,
+      "seed": 48
+    },
     "try-shareBread": {
       "textSha256": "9c263d4f0b3b9831564bc0969be8184741120131fd2b5bc61bcb3b2672c4d134",
       "audioSha256": "6a927450fc8d59b62f9176b59c31f1819cba653944246c9c2716aa5b3776843e",
@@ -2315,15 +2639,15 @@
       "seed": 48
     },
     "visit-home": {
-      "textSha256": "71e2dde074a7b304a2ef7e61aaaa836534b3d553ab6bb2893173973a186143c0",
-      "audioSha256": "5a2b555bd411084f368dc88b0f325f069c5b796a0f910b3aa31476281b96e158",
-      "seconds": 4,
+      "textSha256": "9a4bfd7d9f64de1c9f660e6c43eed5c0ce12289197e24030e6b596fa2757adef",
+      "audioSha256": "4b8438561192892a4e38109fea54141f5d8de812f9b2f7df384cc46811d812f4",
+      "seconds": 4.0,
       "seed": 48
     },
     "visit-hospital": {
-      "textSha256": "d98ece641088bf20d761254df5a8598e8b693fa5e0415c14a45e680e824361c6",
-      "audioSha256": "51b6ef46bb718d4430c2092deca02f1e2c3e6c4ca3201f761304722a49597ffa",
-      "seconds": 2.8,
+      "textSha256": "8071defcace65f8ac91fb76d87632358d06690608cc826a6921bdabd170b5a38",
+      "audioSha256": "52e670e196dffa1a891c260550620c160c9004281169d2210c13e5c35d10a6e3",
+      "seconds": 3.04,
       "seed": 48
     },
     "visit-kidspark": {
@@ -2369,8 +2693,8 @@
       "seed": 48
     },
     "visit-school": {
-      "textSha256": "8b6f95de06ac07226e658040e82131aca59ca4afcb4a516c0ba4e0a01889b3d8",
-      "audioSha256": "a7549f581bc8883c49f899861caf7721777f4b1b217e2da842d0fa2f13ca2797",
+      "textSha256": "71c702b8dfd9b396dd3f5bdb48a11562ee53c52c9750ade283f73e5dbee152ec",
+      "audioSha256": "3704d57461abc181aed501c3afadb0ad312a70ffc9ae64d8d1baeb77bf6c82cb",
       "seconds": 3.2,
       "seed": 48
     },
@@ -2398,10 +2722,58 @@
       "seconds": 4.08,
       "seed": 48
     },
+    "visitBook": {
+      "textSha256": "6f6c1dcee5035a1d85a7ad74f4fdb5b3e6380eaa5811f83d18d369794c27f7da",
+      "audioSha256": "03a58748a778bedb9c191201d82e6c4f8092c563b16c3c0dc906f58b4dc52e67",
+      "seconds": 1.76,
+      "seed": 48
+    },
+    "visitDoor": {
+      "textSha256": "f6a829094ece36f7f15718e15aa57f8aa9b6d10aa7daa319974583768895fc10",
+      "audioSha256": "3c1e7ea4a759178663222920948ce686f3d53bc0059703af02a69ee512706073",
+      "seconds": 2.48,
+      "seed": 48
+    },
+    "visitFinished": {
+      "textSha256": "825a85a3b715520ced9b7fcb83a6fa668cbbc44ecaee437c33f953e2a40a5f3a",
+      "audioSha256": "16f34a1bfd26f7dbf85e313454ddeebcc779f6839a4562e0f0731ef3ef735951",
+      "seconds": 2.88,
+      "seed": 48
+    },
+    "visitReason": {
+      "textSha256": "2e50a1f39eaf9a593ce9a2c6a43dd45256ed15ed31238c7791dc8365a6a2255a",
+      "audioSha256": "b7d719c589b24db41fffa5315af1853ec19c11638a48be9ed26228495a21e892",
+      "seconds": 3.6,
+      "seed": 48
+    },
+    "visitWait": {
+      "textSha256": "7da684c338b7ea80a5b3623734a47d4531d63b866701fc09cfa40d58075ec871",
+      "audioSha256": "892ab2fe329509f2c9c2c40d4e8cc3e5c6c82a9e246185001b43e186187403e5",
+      "seconds": 4.64,
+      "seed": 48
+    },
+    "visitWrong": {
+      "textSha256": "e1a4e7e7af337f6a08622d7e9dbdb808fee68ef2cef7a0497fd40013893ff59b",
+      "audioSha256": "4de1e1bb649ca83e839ad0ca538fcc154a1eb65fe1225a8db1937d6f37ed13fa",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "waitAdult": {
+      "textSha256": "187324e122b05d7f0c9ccb5754de909b461301895a4a77dc73c8dde6cc9f763d",
+      "audioSha256": "88332bd6f98b9b9a075dad135e1243f1f4b0a6ea88491b8be4f399ed53da370c",
+      "seconds": 4.08,
+      "seed": 48
+    },
     "walk": {
       "textSha256": "4863b1e8e4ab2b1da37d7906544c75acf24f54d2609abd932bf8e92670109c24",
       "audioSha256": "f59846bf53668c8e38ae69cb7e22619931b938c00362cfb42ecfc2b40ccc0d44",
       "seconds": 1.28,
+      "seed": 48
+    },
+    "walkSteps": {
+      "textSha256": "9b4bfb33c2ca495f25fe0b33e3eedcafcf73da7319f7e1e07268192eb942ba38",
+      "audioSha256": "f2c63eb7094a0c9c7209844eadbdd41244df8659f80ec775f887019f08a4a24b",
+      "seconds": 2.48,
       "seed": 48
     },
     "wardrobe": {

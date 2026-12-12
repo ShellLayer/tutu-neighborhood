@@ -63,3 +63,14 @@ test('parallel picnic boxes and dessert choices stay paired with inventory and c
   assert.throws(()=>mergeProgress(merged,ate,ate))
   assert.deepEqual(ate.life.lunches,a.life.lunches)
 })
+
+test('school trips and clinic cards merge independently without mixing two handoffs',()=>{
+  const before={life:{schoolTrip:null,clinic:null}}
+  const school=structuredClone(before),clinic=structuredClone(before),other=structuredClone(before)
+  school.life.schoolTrip={stage:'outbound',adult:'mother',transport:'walk',story:'ball',badge:2}
+  other.life.schoolTrip={stage:'outbound',adult:'father',transport:'bus',story:'band',badge:1}
+  clinic.life.clinic={stage:'waiting',patient:'bear',reason:'paw',badge:1}
+  assert.deepEqual(mergeProgress(before,school,clinic).life,{...school.life,clinic:clinic.life.clinic})
+  assert.throws(()=>mergeProgress(before,other,school))
+  assert.throws(()=>mergeProgress(before,clinic,clinic))
+})

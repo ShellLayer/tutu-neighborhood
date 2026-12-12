@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 
-const counts={home:6,school:6,grand:4,mall:4,market:4,supermarket:2,hospital:2,restaurant:2,plaza:3,bisha:2,ersha:2,kidspark:2,stadium:2,woods:2,botanic:2,ocean:2,museum:2,theater:2,gallery:2}
+const counts={home:7,school:7,grand:4,mall:4,market:4,supermarket:2,hospital:4,restaurant:2,plaza:3,bisha:2,ersha:2,kidspark:2,stadium:2,woods:2,botanic:2,ocean:2,museum:2,theater:2,gallery:2}
 let server,browser,site=process.env.GAME_TEST_URL
 before(async()=>{
   if(!site){
@@ -113,7 +113,7 @@ test('a bakery purchase can be served for breakfast, shared with grandpa or pack
   assert.equal((await slot(p)).save.life.bag.lunchbox,0)
   await visit(p,'plaza');await game(p,'parkLunch');await town(p,'home');await room(p,'home',3)
 })
-test('all 53 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
+test('all 57 rooms have backgrounds and two or more playable choices; park artwork keeps its chosen motifs',async t=>{
   const p=await open(t,{width:844,height:390})
   const backgrounds=new Map()
   p.on('response',response=>{
@@ -466,4 +466,70 @@ test('the saved outfit follows the child through both beds, the mirror, and a re
   }
   await p.reload();await button(p,'出发').tap()
   assert.equal(await p.locator('#map-child image').first().getAttribute('href'),look)
+})
+
+test('a school trip keeps the backpack and adult through arrival, pickup and homecoming',async t=>{
+  const p=await open(t,{width:1366,height:768})
+  const play=async(...steps)=>{for(const key of steps)await town(p,key)}
+  await visit(p,'home')
+  const before=(await slot(p)).save.life.bag
+  await game(p,'schoolRun')
+  await play('father','water','book','lunch','badge2','boots','walk','hold')
+  assert.ok(await p.locator('[data-town=foot0]').isDisabled())
+  await play('foot0','foot1','foot2','next')
+  await p.locator('#map-child[data-companion=father]').waitFor()
+  await room(p,'school',6)
+  await play('teacher','wave','hook0')
+  assert.ok(await p.locator('[data-town=hook2]').isVisible())
+  await play('hook2')
+  await p.locator('[data-town=next]').waitFor()
+  assert.equal(await p.locator('.arrival-shelf>*').count(),5)
+  const trip=(await slot(p)).save.life.schoolTrip
+  assert.equal(trip.stage,'school')
+  assert.deepEqual(trip.packed,['water','book','lunch'])
+  assert.equal(trip.spare,'boots')
+  await town(p,'next');await room(p,'school',0)
+  await game(p,'schoolPickup')
+  await play('grandma','ball','pack1','pack2','grandpa')
+  assert.ok(await p.locator('[data-town=grandma]').isVisible())
+  await play('grandma','wave','bus','seat1','buckle','leaveBus')
+  await p.locator('[data-town=next]').waitFor()
+  assert.equal((await slot(p)).save.life.schoolTrip.stage,'inbound')
+  await p.reload();await button(p,'出发').tap()
+  await p.locator('[data-action=go][data-place=home]').tap()
+  await room(p,'home',6)
+  await play('hang','show')
+  assert.equal(await p.locator('.memory-frame img[src$="playBall.webp"]').count(),1)
+  await play('hug');await done(p)
+  const life=(await slot(p)).save.life
+  assert.equal(life.schoolTrip,null)
+  assert.deepEqual(life.bag,before)
+  assert.ok(life.diary.some(item=>item.title.includes('奶奶')&&item.title.includes('传皮球')))
+})
+
+test('the same patient returns after reload, finishes the visit and keeps the decorated badge',async t=>{
+  const p=await open(t,{width:1280,height:720})
+  const play=async(...ids)=>{for(const id of ids)await town(p,id)}
+  await visit(p,'hospital');await game(p,'checkIn')
+  await play('tutu','tissue','book')
+  const match=await p.locator('.town-tray [data-suggest]').getAttribute('data-town')
+  await p.locator('.town-tray [data-town]:not([data-suggest])').first().tap()
+  assert.equal((await slot(p)).save.life.clinic,null)
+  await town(p,match)
+  await p.locator('[data-town=next]').waitFor()
+  await p.reload();await button(p,'出发').tap()
+  await visit(p,'hospital');await game(p,'checkIn');await town(p,'resume')
+  await room(p,'hospital',2)
+  await p.locator('.patient-picture .tutu-portrait').waitFor()
+  assert.ok(await p.locator('.patient-picture img[src$="tissue.webp"]').isVisible())
+  await play('greet','temp','listen','pulse','pulse','pulse','comfort','next')
+  await room(p,'hospital',3)
+  assert.equal((await slot(p)).save.life.clinic.stage,'rest')
+  await play('moonPillow','panda','music','water','next','1','slot3','0','slot2','keep')
+  await done(p)
+  const {life}=(await slot(p)).save
+  assert.equal(life.clinic,null)
+  assert.equal(life.crafts.at(-1).game,'braveSticker')
+  await p.reload();await button(p,'出发').tap();await action(p,'diary').tap();await action(p,'crafts').tap()
+  await p.locator('[data-craft=braveSticker] img[src$="cloudStamp.webp"]').waitFor()
 })

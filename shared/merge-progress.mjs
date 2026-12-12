@@ -31,6 +31,9 @@ function mergeList(before, after, current, path) {
 function merge(before, after, current, path) {
   if (equal(before, after)) return current
   if (equal(before, current)) return after
+  if (path === 'life.schoolTrip' || path === 'life.clinic') {
+    throw Error('另一页已经继续了这段游戏，请重新进入。')
+  }
   if (path.startsWith('life.bag.') || /^life\.kitchens\.(home|grand)\./.test(path)) {
     const count = current + after - before
     if (count < 0 || count > 99) throw Error('另一页刚用过书包，请再看一下。')

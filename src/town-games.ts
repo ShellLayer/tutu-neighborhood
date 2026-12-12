@@ -6,6 +6,7 @@ function game(kind:Pattern,label:string,icon:string,result:string,...pieces:Tile
 }
 
 export const pictureGames = {
+  braveSticker:game('make','勇气奖章','🏅','勇气奖章做好了',['💗','爱心'],['☁️','白云'],['🌻','向日葵']),
   togetherBlocks:game('make','一起搭积木','🧱','大家一起搭好啦',['🟦','蓝方块'],['🟨','黄色拱门'],['🔺','红屋顶']),
   mixPaint:game('make','调颜色','🎨','调出了自己的颜色',['🟠','橙色'],['🟣','紫色'],['🟢','绿色']),
   trackMedal:game('make','做奖牌','🏅','奖牌做好啦',['🎀','彩带'],['⭐','星星'],['💗','爱心']),
@@ -112,8 +113,20 @@ export const dailyGames={
 } as const
 export type DailyKey=keyof typeof dailyGames
 export function isDailyGame(key:string):key is DailyKey{return Object.hasOwn(dailyGames,key)}
-export type TownKey=keyof typeof pictureGames | keyof typeof foodGames | TourKey | DailyKey
-export const townGames={...pictureGames,...foodGames,...tourGames,...dailyGames}
+export const outingGames={
+  schoolRun:{label:'上幼儿园',icon:'🎒'},
+  schoolHello:{label:'入园问好',icon:'👋'},
+  schoolPickup:{label:'放学接我',icon:'🏡'},
+  dayStory:{label:'分享今天',icon:'💌'},
+  checkIn:{label:'去看医生',icon:'📒'},
+  doctorVisit:{label:'医生听诊',icon:'🩺'},
+  eyeMatch:{label:'看图找一找',icon:'👀'},
+  clinicRest:{label:'陪我休息',icon:'🛋️'},
+} as const
+export type OutingGame=keyof typeof outingGames
+export function isOutingGame(key:string):key is OutingGame{return Object.hasOwn(outingGames,key)}
+export type TownKey=keyof typeof pictureGames | keyof typeof foodGames | TourKey | DailyKey | OutingGame
+export const townGames={...pictureGames,...foodGames,...tourGames,...dailyGames,...outingGames}
 export const isTownGame=(key:string):key is TownKey=>Object.hasOwn(townGames,key)
 export const placeEmoji:Record<string,string>={hospital:'🏥',restaurant:'🍜',plaza:'🪁',bisha:'🌸',ersha:'🏭',kidspark:'🏰',lunchbox:'🍱'}
 export type Craft = {id:string;game:keyof typeof pictureGames;picks:number[];slots?:number[]}

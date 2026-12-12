@@ -1,4 +1,5 @@
 const symbols:Record<string,string>={
+  '🎒':'backpack','🏡':'home','📒':'patientBook','🚌':'bus','🏫':'kindergarten','👋':'handHold','🛋️':'moonPillow',
   '🛒':'cart','🛍️':'paperBag','🧾':'register','⚖️':'scale','🎁':'giftBox','🌙':'moon','🛏️':'napPillow',
   '🛁':'tub','🦆':'duck','🏐':'playBall','🪥':'toothbrush','🍚':'friedRice','🍳':'tomatoEgg',
   '🐦‍⬛':'pigeon','🪽':'flying','🕊️':'dove','🐢':'turtle','🐠':'clownfish','🪼':'jelly','🌟':'starfish',
@@ -12,6 +13,8 @@ const symbols:Record<string,string>={
   '🐞':'bug','🐌':'snail','🪺':'nest','🐚':'shell','📚':'book','🥟':'dumpling'
 }
 const icons:Record<string,string>={
+  schoolRun:'backpack',schoolHello:'teacher',schoolPickup:'handHold',dayStory:'lunchBag',
+  checkIn:'patientBook',doctorVisit:'doctor',eyeMatch:'nurse',clinicRest:'moonPillow',braveSticker:'courage',
   goShopping:'cart',shopList:'groceryList',cashier:'register',packing:'paperBag',weighVeg:'scale',
   fruitShop:'fruits',toyShop:'giftBox',toyPairs:'panda',bedtime:'moon',napTime:'napPillow',
   washFace:'facecloth',bubbleBath:'tub',duckPond:'duck',eggKitchen:'friedRice',

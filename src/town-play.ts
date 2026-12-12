@@ -1,4 +1,5 @@
 import { classBlocks } from './friends'
+import { playOuting } from './school-clinic'
 import { playDay } from './everyday'
 import { tileArt } from './picnic-art'
 import { playTour, colors } from './tour'
@@ -8,11 +9,11 @@ import { roomImage } from './indoors'
 import { tapNote } from './music'
 import { note, type Place, type Item } from './state'
 import { type StudioActions } from './studio-controls'
-import { isDailyGame, isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
+import { isOutingGame, isDailyGame, isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
 import { kitchenGame } from './town-food'
 import { card, object, type TownTable } from './town-table'
 
-type Actions=StudioActions & {travel:(place:Place,part:number)=>void}
+type Actions=StudioActions & {travel:TownTable['travel']}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
   const repeatable=Object.hasOwn(pictureGames,key)||isDailyGame(key)||isTourGame(key)&&!item
   const entry=isHandsOn(key)?handGames[key]:townGames[key],life=actions.life,controller=new AbortController()
@@ -41,11 +42,15 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
       if(controller.signal.aborted)return
       writing=false;tray.inert=false;stage.inert=false
       if(!saved){view('请再保存一次',center,card('retry',['💾','再保存一次']));handle=()=>void write();return}
-      view(title,center,(next==='dining'?card('next',['🍽️','去餐厅']):next==='picnic'?card('next',['🪁','去公园野餐']):'')+(repeatable?card('again',['↶','再玩一次']):'')+card('done',['✓','好了']))
+      const destination=next==='dining'?['🍽️','去餐厅'] as const:next==='picnic'?['🪁','去公园野餐'] as const:next?.tile
+      const onward=destination?card('next',destination):''
+      const replay=repeatable?card('again',['↶','再玩一次']):''
+      view(title,center,onward+replay+card('done',['✓','好了']))
       actions.voice(cue)
       handle=id=>{
         if(id==='next'&&next==='dining')actions.travel(place,place==='home'?4:1)
         else if(id==='next'&&next==='picnic')actions.travel('plaza',0)
+        else if(id==='next'&&typeof next==='object')actions.travel(next.place,next.part,next.play)
         else if(id==='again'&&repeatable){committed=false;begin()}
         else if(id==='done')actions.done(cue,key)
       }
@@ -58,8 +63,9 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   },{signal:controller.signal})
   const table:TownTable={life,place,signal:controller.signal,sound:actions.sound,voice:actions.voice,
     view,listen:fn=>{handle=fn},finish,travel:actions.travel,
-    backdrop:src=>{board.style.backgroundImage='url("'+src+'")'}}
+    backdrop:src=>{board.style.backgroundImage='url("'+src+'"),url("'+roomImage(place,part)+'")'}}
   function begin(){
+    if(isOutingGame(key)){playOuting(table,key);return}
     if(key==='togetherBlocks'){classBlocks(table);return}
     if(isDailyGame(key)){playDay(table,key);return}
     if(key==='mixPaint'){colors(table);return}

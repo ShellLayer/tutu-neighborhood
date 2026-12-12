@@ -5,13 +5,13 @@ import type { Cue } from './voice'
 
 type Postcard={room:number;activities:readonly [RoomAction,RoomAction]}
 export const postcards:Record<Place,Postcard>={
-  home:{room:0,activities:['eggKitchen','bedtime']},
-  school:{room:4,activities:['passBall','draw']},
+  home:{room:6,activities:['schoolRun','eggKitchen']},
+  school:{room:6,activities:['schoolPickup','draw']},
   grand:{room:0,activities:['dumplings','waterFlowers']},
   mall:{room:3,activities:['toyShop','skate']},
   market:{room:3,activities:['weighVeg','clawGame']},
   supermarket:{room:0,activities:['goShopping','cashier']},
-  hospital:{room:1,activities:['ticket','heartbeat']},
+  hospital:{room:2,activities:['checkIn','doctorVisit']},
   restaurant:{room:1,activities:['stretchNoodles','pinchBuns']},
   plaza:{room:0,activities:['pigeons','flyKite']},
   bisha:{room:0,activities:['findFlower','birdSong']},

@@ -26,7 +26,7 @@ export const interiors: Record<Place, Interior[]> = {
     {
       name:'客厅',
       reference:{floorY:325, topY:177, heightCm:82}, // 沙发靠背
-      choices:[spot('blocks','搭积木',66,326), spot('read','看漫画',776,249), spot('listenMusic','听音乐',761,145,411), spot('picnic','和小熊野餐',415,315,425)]
+      choices:[spot('blocks','搭积木',66,326), spot('read','看漫画',776,249), spot('listenMusic','听音乐',761,145,411), spot('picnic','和小熊野餐',415,315,425),activity('schoolRun',195,173)]
     },
     {
       name:'卧室',
@@ -36,13 +36,14 @@ export const interiors: Record<Place, Interior[]> = {
     setting('浴室卫生间',worktop,activity('washHands',140,224),activity('brushTeeth',365,190),activity('washFace',564,200),activity('bubbleBath',760,255)),
     setting('厨房',worktop,activity('cook',595,214,'和妈妈做饭'),activity('packLunch',125,245),activity('jamToast',348,176),activity('eggKitchen',758,235)),
     setting('餐厅',bench,activity('serve',495,235,'和爸妈开饭'),activity('breakfast',680,240)),
-    setting('泡泡浴室',bench,activity('bubbleBath',298,246),activity('duckPond',679,226))
+    setting('泡泡浴室',bench,activity('bubbleBath',298,246),activity('duckPond',679,226)),
+    setting('家门口',bench,activity('schoolRun',701,155),activity('dayStory',216,218))
   ],
   school: [
     {
       name:'教室',
       reference:{floorY:328, topY:198, heightCm:72}, // 绘本架
-      choices:[spot('draw','画画',54,267), spot('poetry','背古诗',582,238), spot('classPhoto','拍照片',744,284)]
+      choices:[spot('draw','画画',54,267), spot('poetry','背古诗',582,238), spot('classPhoto','拍照片',744,284),activity('schoolPickup',285,190)]
     },
     {
       name:'活动室',
@@ -52,7 +53,8 @@ export const interiors: Record<Place, Interior[]> = {
     setting('午睡室',{floorY:330,topY:260,heightCm:36},activity('layQuilt',193,237),activity('findPillow',680,210),activity('napTime',434,202)),
     setting('小菜园',bench,activity('growGreens',540,245),activity('gardenBugs',171,214)),
     setting('小操场',bench,activity('passBall',225,270),activity('hideSeek',702,200)),
-    setting('伙伴小屋',bench,activity('togetherBlocks',190,251),activity('shareToys',685,247))
+    setting('伙伴小屋',bench,activity('togetherBlocks',190,251),activity('shareToys',685,247)),
+    setting('幼儿园门口',bench,activity('schoolHello',690,196),activity('schoolPickup',235,231))
   ],
   grand: [
     {
@@ -121,8 +123,10 @@ export const interiors: Record<Place, Interior[]> = {
     setting('风景展厅',bench,activity('landscape',205,206),activity('artHunt',692,229)),
     setting('创作画室',bench,activity('mixPaint',205,210),activity('paintGarden',695,221))],
   hospital:[
-    setting('候诊厅',bench,activity('ticket',168,220),activity('findClinic',705,192)),
-    setting('儿童诊室',worktop,activity('heartbeat',594,210),activity('height',193,162),activity('teaParty',411,260,'安慰小熊'))],
+    setting('候诊厅',bench,activity('checkIn',360,181),activity('ticket',168,220),activity('findClinic',705,192)),
+    setting('儿童诊室',worktop,activity('heartbeat',594,210),activity('height',193,162),activity('teaParty',411,260,'安慰小熊'),activity('doctorVisit',342,140)),
+    setting('儿科门诊',bench,activity('doctorVisit',251,228),activity('eyeMatch',685,157)),
+    setting('安心小屋',bench,activity('clinicRest',560,271),activity('braveSticker',201,186))],
   restaurant:[
     setting('点餐大厅',bench,activity('orderFood',243,236),activity('carryTray',696,231),activity('washVeg',428,189)),
     setting('面点厨房',worktop,activity('stretchNoodles',373,215),activity('pinchBuns',704,243))],

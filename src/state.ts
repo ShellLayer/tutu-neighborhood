@@ -54,7 +54,41 @@ export type Candy={flavor:'pinkPop'|'orangePop'|'greenPop';ribbon:number}
 export const photoLimit = 6
 export type Gift = {kind:'drawing'; art:Drawing|null} | {kind:'photo'; art:string}
 export type Paper = {id:string; marks:Drawing}
+export const caregivers={mother:'妈妈',father:'爸爸',grandma:'奶奶',grandpa:'爷爷'} as const
+export type Caregiver=keyof typeof caregivers
+export const schoolStories={draw:'画画',band:'小乐队',ball:'传皮球'} as const
+export const schoolSupplies={water:'水壶',towel:'小毛巾',book:'绘本',lunch:'饭袋',bear:'小熊'} as const
+export type SchoolSupply=keyof typeof schoolSupplies
+export type SchoolTrip={
+  stage:'outbound'|'school'|'inbound'
+  adult:Caregiver
+  transport:'walk'|'bus'
+  story:keyof typeof schoolStories
+  badge:number
+  packed?:SchoolSupply[]
+  spare?:'boots'|'schoolShoes'
+}
+export type ClinicCard={stage:'waiting'|'rest';patient:'tutu'|'bear';reason:'tissue'|'tummy'|'paw';badge:number}
+
+function readTrip(v?:SchoolTrip):SchoolTrip|null {
+  if(!v||!['outbound','school','inbound'].includes(v.stage)||typeof v.adult!=='string'||!Object.hasOwn(caregivers,v.adult)||
+    !['walk','bus'].includes(v.transport)||typeof v.story!=='string'||!Object.hasOwn(schoolStories,v.story)||![0,1,2].includes(v.badge))return null
+  const trip:SchoolTrip={stage:v.stage,adult:v.adult,transport:v.transport,story:v.story,badge:v.badge}
+  if(Array.isArray(v.packed)&&v.packed.length===3&&new Set(v.packed).size===3&&
+    v.packed.every(id=>typeof id==='string'&&Object.hasOwn(schoolSupplies,id)))trip.packed=[...v.packed]
+  if(v.spare==='boots'||v.spare==='schoolShoes')trip.spare=v.spare
+  return trip
+}
+
+function readClinic(v?:ClinicCard):ClinicCard|null {
+  if(!v||!['waiting','rest'].includes(v.stage)||!['tutu','bear'].includes(v.patient)||
+    !['tissue','tummy','paw'].includes(v.reason)||![0,1,2].includes(v.badge))return null
+  return {stage:v.stage,patient:v.patient,reason:v.reason,badge:v.badge}
+}
+
 export type Memories = {
+  schoolTrip:SchoolTrip|null
+  clinic:ClinicCard|null
   crafts:Craft[]; lunches:Lunch[]; iceCreams:IceCream[]; candies:Candy[]
   kitchens:Record<Kitchen,Record<Dish,number>>
   bag:Record<Item,number>; diary:Entry[]; fridge:boolean; meal:string; tower:string[]; board:string[]|null
@@ -71,6 +105,7 @@ export function fresh(): Save {
   return {
     version:1, last:'demo', maps:{demo:newPins('demo'),amap:newPins('amap')}, sound:true,
     life:{
+      schoolTrip:null,clinic:null,
       bag:{basket:0,bear:0,tomato:0,greens:0,drawing:0,bun:0,sundae:0,fruitBasket:0,bunnyPlush:0,pandaPlush:0,lollipop:0,lunchbox:0},
       kitchens:{home:emptyKitchen(),grand:emptyKitchen()},crafts:[],lunches:[],iceCreams:[],candies:[],
       diary:[], fridge:false, meal:'', tower:[], board:null, drawings:[], pinned:null, album:[], papers:[], melody:[], fruitPlate:false,
@@ -88,6 +123,8 @@ export function restore(raw: string | null): Save {
       const pin = saved.maps?.[mode]?.[id]
       if (validPoint(pin?.point, mode)) clean.maps[mode][id] = { point: pin.point, confirmed: pin.confirmed === true }
     }
+    clean.life.schoolTrip=readTrip(saved.life?.schoolTrip)
+    clean.life.clinic=readClinic(saved.life?.clinic)
     clean.last = saved.last === 'amap' ? 'amap' : 'demo'
     clean.demoRoads = readRoads(saved.demoRoads) ?? {}
     clean.sound = saved.sound !== false
