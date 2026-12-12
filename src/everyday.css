@@ -25,7 +25,7 @@
 .day-cart,.counter-scale,.wrap-toy,.day-takeaway {position:relative;width:min(50%,310px);height:94%;display:grid;place-items:center}
 .day-cart,.counter-scale,.wrap-toy,.day-takeaway,.day-store,.day-bowl,.tuck,.bed-switch {min-height:0;min-width:0;grid-template-columns:minmax(0,1fr)}
 .day-cart,.wrap-toy,.counter-scale,.day-takeaway,.tuck,.bed-switch {grid-template-rows:minmax(0,1fr)}
-.town-stage:has(.day-bowl,.day-store,.day-takeaway,.scanner-scene,.day-checkout,.wash-view,.sleep-view,.friends-cheer,.friends-build,.peek-game,.day-dishes) {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.town-stage:has(.day-bowl,.day-store,.day-takeaway,.scanner-scene,.day-checkout,.wash-view,.sleep-view,.friends-cheer,.friends-build,.peek-game,.toy-memory,.day-dishes) {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .day-cart>img,.counter-scale>img,.wrap-toy>img,.day-bowl>img,.sharing-toy>.tour-art,.order-note img,.sleep-friend img,.playmate>.tour-art,.sharing-toy button,.duck-pond img,.block-friend img,.block-friend b img {width:100%;height:100%;object-fit:contain}
 .day-cart.cart>div {inset:12% 25% 42%}
 .day-cart.cart>div>.tour-art {width:35%;height:96%}
@@ -58,6 +58,8 @@
 .toy-memory,.peek-game {width:88%;height:96%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
 .toy-memory .paired {background:#e7ffd6;border:4px solid #699e60}
 .toy-memory .touch-piece,.peek-game .touch-piece {min-height:0}
+.toy-memory .touch-piece {overflow:hidden;padding:0}
+.toy-memory .touch-piece img {position:absolute;inset:4%;width:92%;height:92%}
 @keyframes to-bag {from{translate:0 -35%;opacity:.46}to{translate:0 0;opacity:1}}
 
 /* Quiet scenes use the illustrated room itself as the play surface. */

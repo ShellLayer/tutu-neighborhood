@@ -28,10 +28,11 @@ function cook(t:TownTable,house:Kitchen){
   function worktop(stage:'wash'|'pot'|'stir'|'done'){
     const next=stage==='wash'?'prep':stage==='done'?'cooked':stage
     const tool=stage==='wash'?(dish==='plain'?'🥣':'🚿'):stage==='pot'?'🫴🏻':'🥄'
-    const surface=stage==='wash'?'🚰':'🍲'
+    const surface=stage==='wash'?'🚰':stage==='done'?'🍜':'🍲'
     return '<div class="cook-surface cook-'+stage+'"><button type="button" class="cook-vessel" data-town="'+next+'" aria-label="'+
       (stage==='wash'?'准备食材':stage==='pot'?'放进锅里':stage==='stir'?'搅一搅':'面做好啦')+'"'+(stage==='done'?' disabled':'')+'><b>'+tileArt(surface)+'</b>'+
-      '<i>'+tileArt(vegetables[dish!][0])+'</i><span>'+tileArt(tool)+'</span></button></div>'
+      (stage==='done'&&dish==='plain'?'':'<i>'+tileArt(vegetables[dish!][0])+'</i>')+
+      (stage==='done'?'':'<span>'+tileArt(tool)+'</span>')+'</button></div>'
   }
   t.view('挑一样食材',object('🧺'),recipes.map(id=>card(id,vegetables[id],stock[id]>=99||(id!=='plain'&&!t.life.bag[id]),id==='plain'?undefined:t.life.bag[id])).join('')+
     (!t.life.bag.greens&&!t.life.bag.tomato?card('market',['🛒','去买菜']):''))
@@ -118,7 +119,7 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
     const selected=bread
     const title=key==='shareBread'?breadNames[selected]+tile[1]:'用'+breadNames[selected]+tile[1]+'做了早餐'
     const guest=key==='shareBread'?tile[0]:'🍽️'
-    const plate=object(loaves[selected][0],tile[0])
+    const plate='<div class="breakfast-plate">'+tileArt(loaves[selected][0])+tileArt(tile[0])+'</div>'
     t.view(key==='shareBread'?'递给家人尝一尝':'为面包配好早餐',plate,card('serve',[guest,key==='shareBread'?'分一半':'装盘']))
     t.voice(key==='shareBread'?'guideSeats':'serveDish')
     t.listen(command=>{if(command==='serve')t.finish(title,plate,'picnicDone',()=>takeBread(t.life,selected))})

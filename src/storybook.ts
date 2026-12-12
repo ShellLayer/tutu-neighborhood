@@ -1,10 +1,14 @@
 import { columns, initialBoard, sheet, woodBlock } from './creations'
-import { stickerAt } from './stickers'
+import { tourURL } from './tour-art'
 import type { Memories, Place } from './state'
 
 // Keep the child's own creations visible in the room where they were left.
 export function keepsakes(id:Place, part:number, life:Memories) {
   let art = ''
+  const pictures:{src:string;x:number;y:number;size:number}[]=[]
+  function sticker(image:string,x:number,y:number,size:number){
+    pictures.push({src:tourURL(image),x,y,size})
+  }
   if (id === 'home' && part === 0) {
     const board = life.board || initialBoard(life.tower)
     art = board.map((piece, i) => piece ? woodBlock(piece,
@@ -12,18 +16,20 @@ export function keepsakes(id:Place, part:number, life:Memories) {
   }
   if (id === 'grand' && part === 1) {
     if (life.pinned) art += sheet(life.pinned, 'x="414" y="106" width="56" height="34" transform="rotate(-3 442 123)"')
-    else if (life.fridge) art += stickerAt('draw',420,106,37)
+    else if (life.fridge) sticker('palette',420,106,37)
     if (life.fridgePhoto) art += '<image href="'+life.fridgePhoto+'" x="408" y="153" width="69" height="46" transform="rotate(3 443 176)"/>'
-    if (life.fruitPlate) art += stickerAt('fruitBasket',645,177,46)
-    if (life.meal) art += stickerAt('meal',722,184,42)
+    if (life.fruitPlate) sticker('fruits',764,158,46)
+    if (life.meal) sticker(life.meal.endsWith('饺子')?'dumpling':'noodles',706,154,42)
   }
   if ((id==='home'&&part===4)||(id==='grand'&&part===1)){
     const waiting=life.kitchens[id]
     if(Object.values(waiting).some(count=>count>0)){
-      const x=id==='home'?414:562, y=id==='home'?234:170
-      art+=stickerAt('meal',x,y,52)
-      if(waiting.tomato||waiting.greens)art+=stickerAt(waiting.tomato?'tomato':'greens',x+32,y+26,22)
+      const x=id==='home'?376:624, y=id==='home'?174:149
+      const dish=waiting.friedRice?'friedRice':waiting.tomatoEgg?'tomatoEgg':'noodles'
+      sticker(dish,x,y,60)
+      if(dish==='noodles'&&(waiting.tomato||waiting.greens))sticker(waiting.tomato?'tomato':'cabbage',x+36,y+28,24)
     }
   }
-  return art ? '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">'+art+'</svg>' : ''
+  const svg=art ? '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">'+art+'</svg>' : ''
+  return {svg,pictures}
 }

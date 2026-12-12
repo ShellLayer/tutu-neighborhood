@@ -1,6 +1,6 @@
 import { roomImage } from './indoors'
 import { note, photoLimit } from './state'
-import { sticker, stickerInk } from './stickers'
+import { artPath, sticker, stickerInk } from './stickers'
 import { control, saveCreation, type Table } from './studio-controls'
 import { actorImage } from './travel-outfit'
 
@@ -23,7 +23,7 @@ export function classPhoto(t:Table) {
   const canvas=t.body.querySelector('canvas')!, ctx=canvas.getContext('2d')!
   const shutter=t.body.querySelector<HTMLButtonElement>('[data-studio="shutter"]')!
   const notice=t.body.querySelector<HTMLElement>('.studio-notice')!
-  const assets=Promise.all([loadImage(roomImage('school',0)),loadImage(actorImage()),...keys.map(key=>loadImage(
+  const assets=Promise.all([loadImage(roomImage('school',0)),loadImage(actorImage()),...keys.map(key=>loadImage(artPath(key)??
     'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))])
   function paint(images:HTMLImageElement[]) {
     const [room,child]=images

@@ -174,9 +174,35 @@ test('a previous IndexedDB slot keeps its family map, artwork, bread and generat
   assert.equal((await slot(p)).save.life.bag.bun,0)
 })
 
+async function checkCenters(p,selector){
+  const targets=p.locator(selector)
+  await targets.first().waitFor()
+  const misses=await targets.evaluateAll(nodes=>nodes.filter(node=>{
+    const frame=node.offsetParent.getBoundingClientRect()
+    const box=node.getBoundingClientRect()
+    const x=frame.x+node.offsetParent.clientLeft+node.offsetParent.clientWidth*parseFloat(node.style.left)/100
+    const y=frame.y+node.offsetParent.clientTop+node.offsetParent.clientHeight*parseFloat(node.style.top)/100
+    return Math.abs(box.x+box.width/2-x)>1||Math.abs(box.y+box.height/2-y)>1||
+      document.elementFromPoint(x,y)?.closest('button')!==node
+  }).map(node=>node.getAttribute('aria-label')))
+  assert.deepEqual(misses,[])
+}
+
+test('route stops and hidden items are centered on their playable coordinates',async t=>{
+  const p=await open(t,{width:1024,height:600})
+  await visit(p,'ersha');await game(p,'roofShapes')
+  await checkCenters(p,'.find-object')
+  await button(p,'收起来').tap();await select(p,'ersha',1);await game(p,'gearTrail')
+  await checkCenters(p,'.route-stop')
+  for(const n of [1,2,0])await town(p,n)
+  assert.equal(await p.locator('.route-stop.reached [data-item-art=gear]').count(),3)
+  await done(p)
+})
+
 test('fish move to selected food, wrapped sweets keep their appearance, and a park craft keeps its chosen positions',async t=>{
   const p=await open(t,{width:1366,height:768})
   await visit(p,'market');await game(p,'fish')
+  await checkCenters(p,'.feed-spot')
   const before=await p.locator('.swimmer').first().getAttribute('style')
   await town(p,'feed2')
   assert.notEqual(await p.locator('.swimmer').first().getAttribute('style'),before)

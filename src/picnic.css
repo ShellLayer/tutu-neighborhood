@@ -10,6 +10,11 @@
 .cook-surface,.family-supper {display:flex;align-items:center;justify-content:space-evenly;position:relative;width:min(92%,520px);height:85%;border-radius:25px;background:linear-gradient(175deg,#efdfbaaf 0 65%,#c5a17c 67%,#a77c58);box-shadow:0 5px 16px #533f252b}
 .cook-vessel {border:0;background:transparent;width:80%;height:97%;position:relative;cursor:pointer}
 .cook-vessel:disabled,.family-seat:disabled {opacity:1}
+.cook-done .cook-vessel b>.picnic-item {width:1.65em;height:1.5em}
+.cook-done .cook-vessel i {left:48%;top:30%}
+.breakfast-plate {display:flex;justify-content:center;align-items:center;gap:6%;width:min(85%,470px);height:73%;background:#fff6d9;border:8px double #c29c6d;border-radius:48%;box-shadow:0 5px 15px #673f2254}
+.breakfast-plate>.tour-art,.breakfast-plate>.picnic-item {width:38%;height:75%;max-width:150px;max-height:150px}
+.breakfast-plate>.picnic-item {aspect-ratio:1;height:auto}
 .cook-vessel b {position:absolute;inset:0;display:grid;place-items:center;font:clamp(75px,17vmin,150px)/1 "Segoe UI Emoji",sans-serif}
 .cook-vessel i {position:absolute;left:30%;top:33%;font-size:clamp(33px,7vmin,68px);line-height:1}
 .cook-vessel span:not(.picnic-item) {position:absolute;left:59%;top:19%;font-size:clamp(35px,8vmin,80px)}

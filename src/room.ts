@@ -94,13 +94,26 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   async function refresh() {
     if (!scene || disposed) return
     const serial = ++revision
-    const svg = keepsakes(id,part,life)
-    const img = svg ? await imageFrom(svgUrl(svg)) : null
+    // An SVG loaded as an image cannot fetch its linked WebP files. Composite
+    // the artwork and the individual table pictures into one room texture.
+    const {svg,pictures}=keepsakes(id,part,life)
+    const [drawing, ...images]=await Promise.all([
+      svg?imageFrom(svgUrl(svg)):null,
+      ...pictures.map(({src})=>imageFrom(src).catch(()=>null))
+    ])
     if (serial !== revision || disposed || !scene) return
     if (display) { const old=display.texture.key; display.destroy(); scene.textures.remove(old); display=undefined }
-    if (img) {
+    if (drawing||images.some(Boolean)) {
+      const canvas=document.createElement('canvas')
+      canvas.width=900;canvas.height=500
+      const context=canvas.getContext('2d')!
+      if(drawing)context.drawImage(drawing,0,0)
+      pictures.forEach(({x,y,size},index)=>{
+        const image=images[index]
+        if(image)context.drawImage(image,x,y,size,size)
+      })
       const key = 'keepsake-'+serial
-      scene.textures.addImage(key,img)
+      scene.textures.addCanvas(key,canvas)
       display=scene.add.image(0,0,key).setOrigin(0).setDepth(1)
     }
   }
