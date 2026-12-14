@@ -2,6 +2,7 @@ import { tapNote } from './music'
 import { touch, card, object, saveCreation, craftPicture, mixColors, type TownTable } from './town-table'
 import { tourGames, type TourKey } from './town-games'
 import { cutout, tourURL } from './tour-art'
+import { bindScrubSurface } from './tactile'
 import { tileArt, toyArt } from './picnic-art'
 import { type Item } from './state'
 import { playWithBag } from './use-bag'
@@ -174,14 +175,39 @@ function dig(t:TownTable){
     const sand=Array.from({length:9},(_,i)=>touch('dust'+i,'扫开沙子',i%3===0?'·':'','dust '+(cleared.has(i)?'clean':''),!ready||cleared.has(i))).join('')
     return '<div class="dig-site">'+cutout(treasure)+'<div>'+sand+'</div></div>'
   }
-  function show(){t.view(ready?'扫开沙子':'拿起小刷子',surface(),ready?'':card('brush',['🖌️','刷一刷']),undefined,ready?'dust'+[4,1,7,2,3,5,6,0,8].find(i=>!cleared.has(i)):'brush')}
+  function sweep(id:string){
+    if(!ready||!/^dust[0-8]$/.test(id))return
+    const idx=Number(id.slice(-1))
+    if(cleared.has(idx))return
+    cleared.add(idx);t.foley('brush');sound(t,1)
+    const btn=t.stage.querySelector<HTMLButtonElement>('button[data-town="'+id+'"]')
+    if(btn){btn.disabled=true;btn.classList.add('clean');btn.removeAttribute('data-suggest')}
+    if(cleared.size===9){
+      t.finish('发现了'+({fossil:'化石',pot:'陶罐',bronze:'铜鼎'}[treasure]??'宝贝'),surface(),'playDone')
+      return
+    }
+    const next=[4,1,7,2,3,5,6,0,8].find(i=>!cleared.has(i))
+    if(next!==undefined)t.stage.querySelector('button[data-town="dust'+next+'"]')?.setAttribute('data-suggest','')
+  }
+  function show(){
+    t.view(ready?'按住小刷子，来回扫开沙子':'拿起小刷子',surface(),ready?'':card('brush',['🖌️','刷一刷']),undefined,ready?'dust'+[4,1,7,2,3,5,6,0,8].find(i=>!cleared.has(i)):'brush')
+    if(!ready)return
+    const site=t.stage.querySelector<HTMLElement>('.dig-site')
+    if(site)bindScrubSurface({
+      surface:site,
+      targetSelector:'button[data-town^="dust"]',
+      toolHtml:cutout('brush'),
+      burstKind:'sand',
+      foleyKind:'brush',
+      signal:t.stepSignal(),
+      foley:t.foley,
+      onHit:id=>sweep(id),
+    })
+  }
   show()
   t.listen(id=>{
-    if(id==='brush'){ready=true;t.voice('wipeDust');show();return}
-    if(!ready||!/^dust[0-8]$/.test(id))return
-    cleared.add(Number(id.slice(-1)));sound(t,1)
-    if(cleared.size===9)t.finish('发现了'+({fossil:'化石',pot:'陶罐',bronze:'铜鼎'}[treasure]??'宝贝'),surface(),'playDone')
-    else show()
+    if(id==='brush'){ready=true;t.foley('wood');t.voice('wipeDust');show();return}
+    sweep(id)
   })
 }
 

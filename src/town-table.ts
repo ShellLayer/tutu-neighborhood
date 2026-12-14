@@ -1,4 +1,6 @@
 import { cutout } from './tour-art'
+import type { FoleyKind } from './foley'
+import type { BurstKind } from './tactile'
 import type { Memories, Place } from './state'
 import { pictureGames, type Tile, type TownKey } from './town-games'
 import type { Cue } from './voice'
@@ -44,6 +46,11 @@ export type TownTable={
   finish:(title:string,center:string,cue:Cue,apply?:()=>boolean,next?:'dining'|'picnic'|NextStop)=>void
   travel:(place:Place,part:number,play?:TownKey)=>void
   backdrop:(src:string)=>void
+  root:HTMLElement
+  stage:HTMLElement
+  stepSignal:()=>AbortSignal
+  foley:(kind:FoleyKind)=>void
+  burst:(clientX:number,clientY:number,kind?:BurstKind)=>void
 }
 
 export function touch(id:string,name:string,art:string,cls='',disabled=false){

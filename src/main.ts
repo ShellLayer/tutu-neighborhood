@@ -42,6 +42,7 @@ import './town-scenes.css'
 import './tour.css'
 import './everyday.css'
 import './school-clinic.css'
+import './tactile.css'
 import { tourURL } from './tour-art'
 import type { RoomHandle } from './room'
 

@@ -170,8 +170,10 @@ export function landmark(id:Place,point:Point,active:boolean,screenScale:number,
   const badge=example?'<g class="landmark-example" aria-hidden="true" transform="translate('+badgeX*signScale+' '+badgeY+') scale('+(signScale*.8)+')"><circle r="21" fill="#fff8e6" stroke="'+color+'" stroke-width="2"/>'+stickerAt(example,-17,-17,34)+'</g>':''
   return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
     '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="4" pointer-events="none" stroke-linecap="round"/>'+
-    '<circle class="door-hit" r="26" fill="transparent"/><circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
-    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+
+    '<circle class="door-hit" r="32" fill="transparent"/><circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
+    '<g transform="translate('+dx+' '+dy+')">'+
+    '<rect class="landmark-hit" x="'+(-half-6)+'" y="'+(-roof-6)+'" width="'+(half*2+12)+'" height="'+(roof+34*signScale)+'" rx="14" fill="transparent"/>'+
+    '<g class="landmark-building" transform="scale('+houseScale+')">'+
     '<ellipse cx="0" cy="2" rx="30" ry="7.5" fill="#637956" opacity=".2"/>'+
     '<ellipse cx="0" cy="0" rx="25" ry="5.5" fill="#fff6da" opacity="'+(active?'.55':'.28')+'"/>'+
     '<image x="-39" y="-71" width="78" height="76" href="'+tourURL(id)+'"/></g>'+

@@ -66,13 +66,13 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   function spotAt(x:number,y:number){
     let best=1,selected=-1
     choices.forEach((choice,i)=>{
-      const score=Math.hypot((x-choice.object[0])/85,(y-choice.object[1])/64)
+      const score=Math.hypot((x-choice.object[0])/114,(y-choice.object[1])/88)
       if(score<best){best=score;selected=i}
     })
     return choices[selected]
   }
 
-  function placeActor(footX:number, floorY:number, lift=0, stride=0) {
+  function placeActor(footX:number, floorY:number, lift=0, stride=0, breathe=0) {
     const h=childHeightAt(reference,floorY)
     const zoom=spriteHeight(h,figure)/person.height
     const facing=actor.flipX ? -1 : 1
@@ -81,8 +81,8 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
     // The wardrobe's prop is on the opposite hand. Reserve room for the toy when turning.
     const reach=held?h*.33+3:0
     const x=Phaser.Math.Clamp(footX,Math.max(left,actor.flipX?0:reach),900-Math.max(right,actor.flipX?reach:0))
-    const y=floorY-lift-Math.abs(stride)*h*.014
-    actor.setPosition(x,y).setScale(zoom).setAngle(stride*.9)
+    const y=floorY-lift-Math.abs(stride)*h*.022
+    actor.setPosition(x,y).setScale(zoom*(1-breathe*.45),zoom*(1+breathe)).setAngle(stride*1.25)
     shadow.setPosition(x,floorY-1).setDisplaySize(h*.34,h*.06).setAlpha(1-Math.min(.8,lift/110))
     if(held){
       const height=held.texture.key==='toy-basket'?.34:.41
@@ -148,7 +148,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
         this.add.image(0,0,'room').setOrigin(0).setDisplaySize(900,500)
         for (const choice of choices) {
           const [x,y]=choice.object
-          this.add.circle(x,y,28,0xfffae8,.97).setStrokeStyle(3,0x816442)
+          this.add.circle(x,y,32,0xfffae8,.97).setStrokeStyle(3,0x816442)
           this.add.image(x,y,'toy-'+choice.key).setDisplaySize(53,53)
         }
         halo=this.add.circle(0,0,36,0xffffdd,.08).setStrokeStyle(5,0xffc44f).setDepth(5).setVisible(false)
@@ -170,6 +170,10 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
         this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
           if (control.paused()) return
           const {x,y}=this.cameras.main.getWorldPoint(pointer.x,pointer.y)
+          if (!reduced) {
+            const ripple=this.add.circle(x,y,10,0xfff3c4,.42).setStrokeStyle(3,0xffcf63,.85).setDepth(5)
+            this.tweens.add({targets:ripple,scale:2.4,alpha:0,duration:380,ease:'Sine.easeOut',onComplete:()=>ripple.destroy()})
+          }
           if (coneIndex>=0 && distance([x,y],cones[coneIndex])<57) {moveTo(cones[coneIndex]);return}
           const selected=spotAt(x,y)
           if (selected) control.choose(selected.key)
@@ -198,7 +202,8 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
           moving=true
         }
         const stride=moving&&!reduced?Math.sin(time/105):0
-        placeActor(...pos,0,stride)
+        const breathe=!moving&&!reduced?Math.sin(time/620)*.012:0
+        placeActor(...pos,0,stride,breathe)
         nearestStation()
         done?.()
         if (coneIndex>=0 && distance(pos,cones[coneIndex])<34) {

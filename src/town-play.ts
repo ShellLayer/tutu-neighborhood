@@ -12,6 +12,8 @@ import { type StudioActions } from './studio-controls'
 import { isOutingGame, isDailyGame, isTourGame, pictureGames, foodGames, townGames, type TownKey, type PictureGame } from './town-games'
 import { kitchenGame } from './town-food'
 import { card, object, type TownTable } from './town-table'
+import { playFoley, type FoleyKind } from './foley'
+import { spawnBurst, type BurstKind } from './tactile'
 
 type Actions=StudioActions & {travel:TownTable['travel']}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
@@ -23,9 +25,15 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   if(!dialog.open)dialog.showModal()
   const board=dialog.querySelector<HTMLElement>('.town-board')!,stage=dialog.querySelector<HTMLElement>('.town-stage')!
   const tray=dialog.querySelector<HTMLElement>('.town-tray')!,hint=dialog.querySelector<HTMLElement>('.town-hint')!
+  const root=dialog.querySelector<HTMLElement>('.town-work')!
   board.style.backgroundImage='linear-gradient(#fff8e87a,#fffae758),url("'+(key==='pigeons'?roomImage('plaza',2):roomImage(place,part))+'")'
-  let handle:(id:string)=>void=()=>{},committed=false,writing=false
+  let handle:(id:string)=>void=()=>{},committed=false,writing=false,stepController=new AbortController()
+  const resetStep=()=>{stepController.abort();stepController=new AbortController()}
+  controller.signal.addEventListener('abort',()=>stepController.abort(),{once:true})
+  const foley=(kind:FoleyKind)=>playFoley(kind,actions.sound())
+  const burst=(clientX:number,clientY:number,kind:BurstKind='sparkle')=>spawnBurst(board,clientX,clientY,kind)
   const view:TownTable['view']=(words,center,choices,progress,suggest)=>{
+    resetStep()
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
     if(suggest)dialog.querySelector('[data-town="'+suggest+'"]')?.setAttribute('data-suggest','')
     if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
@@ -46,6 +54,9 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
       const onward=destination?card('next',destination):''
       const replay=repeatable?card('again',['↶','再玩一次']):''
       view(title,center,onward+replay+card('done',['✓','好了']))
+      const box=board.getBoundingClientRect()
+      burst(box.left+box.width/2,box.top+box.height*.42,'sparkle')
+      foley('sparkle')
       actions.voice(cue)
       handle=id=>{
         if(id==='next'&&next==='dining')actions.travel(place,place==='home'?4:1)
@@ -63,7 +74,8 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   },{signal:controller.signal})
   const table:TownTable={life,place,signal:controller.signal,sound:actions.sound,voice:actions.voice,
     view,listen:fn=>{handle=fn},finish,travel:actions.travel,
-    backdrop:src=>{board.style.backgroundImage='url("'+src+'"),url("'+roomImage(place,part)+'")'}}
+    backdrop:src=>{board.style.backgroundImage='url("'+src+'"),url("'+roomImage(place,part)+'")'},
+    root,stage,stepSignal:()=>stepController.signal,foley,burst}
   function begin(){
     if(isOutingGame(key)){playOuting(table,key);return}
     if(key==='togetherBlocks'){classBlocks(table);return}
