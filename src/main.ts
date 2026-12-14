@@ -298,7 +298,11 @@ function paintActor(){
 }
 function drawTrail(){
   if(street){street.trail(shownTrail);return}
-  const layer=document.getElementById('game-trail');if(layer)layer.innerHTML=shownTrail.length?'<polyline points="'+shownTrail.map(pos=>pos.join(',')).join(' ')+'" fill="none" stroke="#d47a58" stroke-width="5" opacity=".8" stroke-linecap="round" stroke-dasharray="3 8"/>':''
+  const layer=document.getElementById('game-trail')
+  if(!layer)return
+  const pts=shownTrail.map(pos=>pos.join(',')).join(' ')
+  const path=shownTrail.length?'M'+shownTrail.map(pos=>pos.join(' ')).join('L'):''
+  layer.innerHTML=shownTrail.length?'<path d="'+path+'" fill="none" stroke="#fff9eb" stroke-width="8.5" opacity=".82" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="#d9754f" stroke-width="4.8" opacity=".92" stroke-linecap="round" stroke-dasharray="2 9"/>':''
 }
 function clickPin(id:Place){if(screen==='setup')selectPlace(id);else if(screen==='world')void go(id)}
 function selectPlace(id:Place){
@@ -706,7 +710,7 @@ function info(topic:string) {
   else if(topic==='bag'){
     voice('bag')
     const contents=(Object.keys(itemNames) as (keyof typeof itemNames)[]).filter(id=>save.life.bag[id]>0)
-    const photos=save.life.photos.map((photo,i)=>button('view-photo','<img src="'+photo+'" alt=""><b>兔兔的照片</b>','collect-card photo-card',`data-index="${i}" aria-label="看第${i+1}张照片"`)).join('')
+    const photos=save.life.photos.map((photo,i)=>button('view-photo','<img loading="lazy" decoding="async" src="'+photo+'" alt=""><b>兔兔的照片</b>','collect-card photo-card',`data-index="${i}" aria-label="看第${i+1}张照片"`)).join('')
     pop('小书包',contents.length||photos?'<div class="collection bag-items">'+contents.map(id=>{
       if(id==='drawing'&&save.life.drawings.length){
         const legacy=save.life.bag.drawing-save.life.drawings.length
@@ -748,7 +752,7 @@ document.addEventListener('click',event=>{
   }
   else if(action==='view-photo'){
     const photo=save.life.photos[Number(hit.dataset.index)]
-    if(photo)pop('兔兔的照片','<img class="bag-photo" src="'+photo+'" alt="幼儿园拍的照片">'+button('bag','回书包','btn secondary'))
+    if(photo)pop('兔兔的照片','<img class="bag-photo" decoding="async" src="'+photo+'" alt="幼儿园拍的照片">'+button('bag','回书包','btn secondary'))
   }
   else if(action==='demo'||action==='amap')switchMode(action)
   else if(action==='city'){const word=el<HTMLInputElement>('search-word').value.trim();if(!street)toast('请先连接高德地图。');else if(!word)toast('先输入城市名，例如“洛阳”。');else{searchId++;el('search-results').replaceChildren();street.city(word);toast('已请求切换城市视野，原有地点不会改变。')}}

@@ -18,10 +18,9 @@ WEIGHTS = {
     "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
 }
 VOICE = "serena"
-BASE_STYLE = ("Speak conversational Mandarin to one preschooler sitting next to you. "
-              "Warm, soft and playful, with a small smile and natural pauses. "
-              "Medium pace, no announcer voice.")
-STORY_STYLE = BASE_STYLE + " Tell a picture-book story with gentle curiosity. Give the sound effects a little rhythm."
+BASE_STYLE = ("用标准、温柔、亲切的普通话给三岁半小朋友说话，"
+              "吐字清晰、声调准确、停顿自然，语速适中，略带微笑，不要播音腔。")
+STORY_STYLE = BASE_STYLE + " 像讲绘本故事一样带着一点温柔的好奇心，拟声词念得轻快有节奏。"
 STORY = {"comicStart","comicChoice","comicUmbrella","comicCoat","comicEnd"}
 
 

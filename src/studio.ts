@@ -176,7 +176,7 @@ function gifts(t:Table){
     page=Math.max(0,Math.min(index,life.album.length-1))
     const gift=life.album[page]
     if(!gift){gallery();return}
-    const art=gift.kind==='photo' ? '<img src="'+gift.art+'" alt="送给爷爷奶奶的照片">' : sheet(gift.art)
+    const art=gift.kind==='photo' ? '<img loading="lazy" decoding="async" src="'+gift.art+'" alt="送给爷爷奶奶的照片">' : sheet(gift.art)
     t.body.innerHTML='<div class="fridge-display"><div class="pinned-sheet album-page">'+art+'</div></div><div class="studio-actions">'+
       control('older','上一张',icon('back',26),page===0?'disabled':'')+'<span>'+(page+1)+' / '+life.album.length+'</span>'+
       control('newer','下一张',icon('arrow',26),page===life.album.length-1?'disabled':'')+
@@ -185,9 +185,9 @@ function gifts(t:Table){
   function gallery(delivered=false){
     const drawings=life.drawings.map((drawing,i)=>control('gift'+i,'送第'+(i+1)+'张画',sheet(drawing))).reverse()
     if(life.bag.drawing>life.drawings.length)drawings.push(control('legacy','送彩色画',sheet(null)))
-    life.photos.forEach((photo,i)=>drawings.push(control('photo'+i,'送第'+(i+1)+'张照片','<img src="'+photo+'" alt="">')))
+    life.photos.forEach((photo,i)=>drawings.push(control('photo'+i,'送第'+(i+1)+'张照片','<img loading="lazy" decoding="async" src="'+photo+'" alt="">')))
     const pictures=(life.fridge?`<div class="pinned-sheet">${sheet(life.pinned)}</div>`:'')+
-      (life.fridgePhoto?'<div class="pinned-sheet"><img src="'+life.fridgePhoto+'" alt="冰箱上的兔兔照片"></div>':'')
+      (life.fridgePhoto?'<div class="pinned-sheet"><img loading="lazy" decoding="async" src="'+life.fridgePhoto+'" alt="冰箱上的兔兔照片"></div>':'')
     const picture=pictures||sticker('grand',104)
     t.body.innerHTML=`<div class="fridge-display">${picture}</div>${drawings.length?`<p class="short-line">送哪张？</p><div class="gift-tray">${drawings.join('')}</div>`:''}`
     if(delivered){

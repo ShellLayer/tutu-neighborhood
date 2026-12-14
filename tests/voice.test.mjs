@@ -22,3 +22,13 @@ test('each spoken cue has its current recording in the published Qwen voice bank
     assert.ok(clip.seconds>.35 && audio.length>2000,cue)
   }))
 })
+
+test('home turntable records are published as compressed MP3 files',async()=>{
+  const musicDir=new URL('../public/music/',import.meta.url)
+  const files=(await readdir(musicDir)).sort()
+  assert.deepEqual(files,['morning.mp3','night.mp3','rain.mp3'])
+  await Promise.all(files.map(async file=>{
+    const audio=await readFile(new URL(file,musicDir))
+    assert.ok(audio.length>30000 && audio.length<400000,file)
+  }))
+})

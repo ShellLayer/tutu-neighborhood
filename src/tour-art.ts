@@ -37,5 +37,5 @@ export function activityImage(key:string,icon?:string){
   if(icon)return artForSymbol(icon)
 }
 export function cutout(name:string){
-  return '<img alt="" draggable="false" class="tour-art" src="'+tourURL(name)+'">'
+  return '<img alt="" draggable="false" loading="lazy" decoding="async" class="tour-art" src="'+tourURL(name)+'">'
 }

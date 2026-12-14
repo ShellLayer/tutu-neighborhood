@@ -23,7 +23,7 @@ const port = Number(process.env.PORT || (lan ? 47323 : reuseLocalSession ? 47322
 if (reuseLocalSession && port === 47321) throw Error('沿用旧会话时，请选择另一端口。')
 const host = reuseLocalSession ? '127.0.0.1' : process.env.HOST || (lan || process.env.PORT ? '0.0.0.0' : '127.0.0.1')
 let maps = mapHandler(process.env, { reuseLocalSession })
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' }
 
 const household = lan ? familyHandler(resolve(root,'.tutu-family.local.json')) : null
 
@@ -56,9 +56,10 @@ const server = createServer(async (req, res) => {
     }
     const meta = await stat(file)
     if (!meta.isFile()) { res.writeHead(404).end(); return }
-    const wav=extname(file)==='.wav'
+    const ext=extname(file)
+    const audio=ext==='.mp3'||ext==='.wav'
     let start=0, end=meta.size-1
-    const requested=wav&&req.headers.range
+    const requested=audio&&req.headers.range
     if(requested){
       const match=/^bytes=(\d*)-(\d*)$/.exec(requested)
       if(match && (match[1]||match[2])){
@@ -71,9 +72,9 @@ const server = createServer(async (req, res) => {
       }
     }
     res.writeHead(requested?206:200, {
-      'Content-Type': types[extname(file)] || 'application/octet-stream',
+      'Content-Type': types[ext] || 'application/octet-stream',
       'Content-Length': end-start+1,
-      ...(wav?{'Accept-Ranges':'bytes'}:{}),
+      ...(audio?{'Accept-Ranges':'bytes'}:{}),
       ...(requested?{'Content-Range':`bytes ${start}-${end}/${meta.size}`} : {}),
       'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'X-Content-Type-Options': 'nosniff',

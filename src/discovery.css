@@ -11,8 +11,11 @@
 .workshop .studio-ear {margin-left:auto;background:#fffaf0;border:1px solid #d2c6a9;border-radius:12px;min-width:44px;min-height:44px;font-size:24px}
 .workshop .studio-ear+.studio-close {margin-left:0}
 .guide-linked:is(button),.guide-target {outline:3px solid #bd761b;outline-offset:-3px}
-.map-landmark.guide-linked .landmark-sign rect {fill:#fff0bb;stroke:#9e6220;stroke-width:3}
-.map-landmark.guide-linked .landmark-building {filter:drop-shadow(0 0 5px #eaa131)}
+.map-landmark .landmark-building {transition:filter .2s ease}
+.map-landmark:hover .landmark-building {filter:drop-shadow(0 3px 5px rgba(84,104,64,.28))}
+.map-landmark.guide-linked .landmark-sign rect:last-of-type {fill:#fff0bb;stroke:#9e6220;stroke-width:3}
+.map-landmark.guide-linked .landmark-building {filter:drop-shadow(0 0 7px #eaa131)}
+.map-landmark .landmark-example {filter:drop-shadow(0 2px 3px rgba(68,78,52,.22))}
 .guide-finger {position:fixed;z-index:20;display:block;pointer-events:none;font:40px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 2px 1px #59411c8c);transform:rotate(-21deg);transform-origin:28% 10%}
 @media(prefers-reduced-motion:no-preference){
   .guide-finger {animation:show-tap 1.25s ease-in-out 2}
@@ -26,6 +29,7 @@
   .in-room .play-book {grid-template-areas:"heading heading" "scene toys" "rooms rooms"}
   .kid-page .story-heading {grid-area:heading;min-height:52px;padding:4px 18px}
   .kid-page .stage-wrap {grid-area:scene;min-width:0;align-self:center}
+  .on-street .stage-wrap {align-self:stretch;display:grid;align-items:center;background:linear-gradient(180deg,#ecf2da,#e2ebd0)}
   .kid-page .toy-dock {grid-area:toys;min-width:0;align-content:center;display:grid;padding:clamp(8px,1.05vw,16px);border-left:1px solid #d6d9c2}
   .on-street .toy-row.five,.in-room .toy-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1vh,12px)}
   .five .place-postcard {min-width:0;position:relative;overflow:hidden;display:flex;align-items:stretch;flex-direction:column;justify-content:start;gap:0;padding:0;border-width:2px;border-radius:15px}

@@ -61,17 +61,67 @@ export function marker(id: Place, active: boolean, done: boolean) {
   return '<ellipse cy="1" rx="15" ry="5" fill="#526653" opacity=".22"/>'+(active?'<ellipse cy="1" rx="24" ry="9" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="3 4"/>':'')+'<path d="M-19-28a19 19 0 1 1 38 0c0 12-12 19-19 29-7-10-19-17-19-29Z" fill="'+color+'" stroke="#fffcf2" stroke-width="3"/><g color="#fffdf2" transform="translate(-10 -39)">'+icon(id,20)+'</g>'+(done?'<circle cx="15" cy="-43" r="7" fill="#3b694e" stroke="#fff" stroke-width="2"/><path d="m12-43 2 2 4-5" fill="none" stroke="white" stroke-width="1.5"/>':'')+'<rect x="'+(-labelWidth/2)+'" y="6" width="'+labelWidth+'" height="22" rx="9" fill="#fffaf0" stroke="#c6c5a4" stroke-width="1.2"/><text text-anchor="middle" y="21" font-family="Microsoft YaHei,sans-serif" fill="#374b3c" font-weight="700" font-size="13">'+name+'</text>'
 }
 function tree(sceneX:number,sceneY:number,scale=1,variant=0) {
-  const palette=['#93b787','#a0bd82','#7ca38a','#b1c585']
-  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cx="3" cy="5" rx="12" ry="4.2" fill="#738f73" opacity=".2"/><path d="M0 6v-24" stroke="#8f8462" stroke-width="3" stroke-linecap="round"/><path d="M-10-8q-8-5-2-13 0-8 8-8 7-8 12 0 10 2 7 11 3 10-9 11Z" fill="'+palette[variant%4]+'" stroke="#6e9373" stroke-width="1.4"/><path d="m-4-22 3-3m4 6 3-3" stroke="#cfdbac" stroke-linecap="round" stroke-width="2"/></g>'
+  const kind=variant%5
+  const shadow='<ellipse cx="2" cy="5.5" rx="13" ry="4.6" fill="#6f8964" opacity=".2"/>'
+  const trunk='<path d="M-1.5 6C-1.5-2-1-10 0-18C1-10 1.5-2 1.5 6Z" fill="#9c7e5d"/><path d="M0 5v-21" stroke="#806549" stroke-width="1.4" stroke-linecap="round"/>'
+  if(kind===2){
+    return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')">'+shadow+trunk+
+      '<path d="M0-35L-11-18H11Z" fill="#769f7b" stroke="#628a69" stroke-width="1.2" stroke-linejoin="round"/>'+
+      '<path d="M0-26L-13-9H13Z" fill="#84ad83" stroke="#628a69" stroke-width="1.2" stroke-linejoin="round"/>'+
+      '<path d="M-2-27l-5 8m4-1l-5 8" stroke="#c3dbb0" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></g>'
+  }
+  if(kind===4){
+    return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')">'+shadow+trunk+
+      '<circle cx="-6" cy="-16" r="8.5" fill="#efb2be" stroke="#c98595" stroke-width="1.2"/>'+
+      '<circle cx="6" cy="-15" r="8" fill="#f3bec9" stroke="#c98595" stroke-width="1.2"/>'+
+      '<circle cx="0" cy="-23" r="9.2" fill="#f7cbd4" stroke="#c98595" stroke-width="1.2"/>'+
+      '<circle cx="-3" cy="-25" r="2.2" fill="#fff5f7" opacity=".8"/><circle cx="5" cy="-19" r="1.6" fill="#fff5f7" opacity=".75"/></g>'
+  }
+  const fills=['#8eb67d','#9fc07f','#7da885','#b0c681']
+  const lights=['#b7d49c','#c8dc9f','#a4c9a8','#d4e0a3']
+  const fill=fills[variant%4], light=lights[variant%4]
+  const berries=kind===1?'<circle cx="-5" cy="-17" r="1.5" fill="#e58669"/><circle cx="4" cy="-22" r="1.4" fill="#f2c464"/><circle cx="6" cy="-13" r="1.5" fill="#e58669"/>':''
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')">'+shadow+trunk+
+    '<circle cx="-7" cy="-15" r="8.5" fill="'+fill+'" stroke="#6a8f6a" stroke-width="1.2"/>'+
+    '<circle cx="7" cy="-14" r="8" fill="'+fill+'" stroke="#6a8f6a" stroke-width="1.2"/>'+
+    '<circle cx="0" cy="-22" r="9.5" fill="'+fill+'" stroke="#6a8f6a" stroke-width="1.2"/>'+
+    '<ellipse cx="-2.5" cy="-24.5" rx="5.5" ry="3.8" fill="'+light+'" opacity=".75"/>'+berries+'</g>'
+}
+function bush(sceneX:number,sceneY:number,scale=1,flower='#f6cf71') {
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cx="1" cy="3" rx="13" ry="4" fill="#77916b" opacity=".18"/>'+
+    '<path d="M-11 2q-2-8 6-9 5-6 11-1 7 1 6 10Z" fill="#9bc087" stroke="#759b6d" stroke-width="1.2"/>'+
+    '<circle cx="-4" cy="-3" r="1.7" fill="'+flower+'"/><circle cx="3" cy="-5" r="1.5" fill="#fff8e8"/><circle cx="7" cy="-1.5" r="1.6" fill="'+flower+'"/></g>'
+}
+function flowerCluster(sceneX:number,sceneY:number,color='#f2a8b8') {
+  return '<g transform="translate('+sceneX+' '+sceneY+')" opacity=".88">'+
+    '<path d="M0 4v-4m-5 5 1-3m9 3-1-3" stroke="#7ea26d" stroke-width="1.2" stroke-linecap="round"/>'+
+    '<circle cx="0" cy="-1" r="2.2" fill="'+color+'"/><circle cx="0" cy="-1" r=".9" fill="#ffe88d"/>'+
+    '<circle cx="-4.5" cy="1.5" r="1.8" fill="#fff7dc"/><circle cx="-4.5" cy="1.5" r=".7" fill="#eab354"/>'+
+    '<circle cx="4.5" cy="1.8" r="1.7" fill="'+color+'"/><circle cx="4.5" cy="1.8" r=".7" fill="#ffe88d"/></g>'
 }
 function building(sceneX:number,sceneY:number,scale:number,roof:string,wall:string,kind=0) {
-  const awning=kind===2?'<path d="m-25-20 51 0 6 9h-62Z" fill="#fbefca" stroke="#7d816a"/><path d="m-17-20-3 9m15-9-1 9m14-9 1 9m12-9 3 9" stroke="'+roof+'" stroke-width="6"/>':''
-  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="35" ry="7" fill="#819573" opacity=".22"/><path d="M-27-31h53V0h-53Z" fill="'+wall+'" stroke="#948d71" stroke-width="1.4"/><path d="M26-31 34-38V-6l-8 6Z" fill="#c3b99a"/><path d="m-31-29 10-20h47l9 18-6 3Z" fill="'+roof+'" stroke="#92836c" stroke-width="1.5"/><path d="m-23-34 5-9m3 9 5-9m3 9 5-9m4 9 5-9m4 9 5-9" stroke="#fff" opacity=".28" stroke-width="2"/><path d="M-7 0v-16q5-6 11 0V0" fill="#957f68"/><g fill="#a7c5bd" stroke="#f5efdc" stroke-width="2"><path d="M-22-21h9v10h-9zm33 0h9v10h-9Z"/></g>'+awning+'</g>'
+  const awning=kind===2?'<path d="m-25-20 51 0 6 9h-62Z" fill="#fbefca" stroke="#989077"/><path d="m-17-20-3 9m15-9-1 9m14-9 1 9m12-9 3 9" stroke="'+roof+'" stroke-width="6"/>':''
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')" opacity=".92"><ellipse cx="2" cy="3.5" rx="35" ry="7.5" fill="#778c6a" opacity=".18"/>'+
+    '<rect x="13" y="-48" width="7" height="14" rx="2" fill="#d9c6a5" stroke="#a19378" stroke-width="1.2"/>'+
+    '<rect x="-26" y="-31" width="52" height="31" rx="3" fill="'+wall+'" stroke="#a59a7f" stroke-width="1.3"/>'+
+    '<path d="M26-30 33-36V-6l-7 6Z" fill="#d3c8ab" stroke="#a59a7f" stroke-width="1.1" stroke-linejoin="round"/>'+
+    '<path d="M-26-26h52v3h-52Z" fill="#8b7d64" opacity=".1"/>'+
+    '<path d="m-31-28 10-19q2-3 5-3h40q3 0 5 3l6 16-7 3Z" fill="'+roof+'" stroke="#968570" stroke-width="1.4" stroke-linejoin="round"/>'+
+    '<path d="m-22-34 4.5-9m4.5 9 4.5-9m4.5 9 4.5-9m4.5 9 4.5-9m4.5 9 4.5-9" stroke="#fff8ea" opacity=".32" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M-6 0v-14q6-6 12 0V0Z" fill="#a2876b" stroke="#856e56" stroke-width="1.1"/><circle cx="3" cy="-7" r="1.1" fill="#f7e2b3"/>'+
+    '<g fill="#9ec2be" stroke="#fbf5e4" stroke-width="2"><rect x="-21" y="-21" width="9" height="10" rx="2"/><rect x="12" y="-21" width="9" height="10" rx="2"/></g>'+
+    '<path d="M-20-16h7m17 0h7" stroke="#eef7f4" stroke-width="1.2" opacity=".8"/>'+awning+'</g>'
 }
 function apartment(sceneX:number,sceneY:number,scale:number,color:string) {
-  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')"><ellipse cy="3" rx="36" ry="6" fill="#899d81" opacity=".22"/><path d="m-28-63 12-8 53 2-11 8Z" fill="#dae1c9" stroke="#9da98d"/><path d="M26-61l11-8v60L26 0Z" fill="#abbba9"/><path d="M-28-63h54V0h-54Z" fill="'+color+'" stroke="#97a38a"/>'+[-50,-34,-18].map(row=>[-20,-5,10].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="1" fill="#8eada9" stroke="#edf0d7" stroke-width="2"/>').join('')).join('')+'</g>'
+  return '<g transform="translate('+sceneX+' '+sceneY+') scale('+scale+')" opacity=".9"><ellipse cx="2" cy="3.5" rx="36" ry="6.5" fill="#7d9274" opacity=".18"/>'+
+    '<path d="m-27-62 11-7 51 2-10 7Z" fill="#e6ecd6" stroke="#a6b298" stroke-width="1.2" stroke-linejoin="round"/>'+
+    '<path d="M25-60l10-7v59L25 0Z" fill="#bcc8b5" stroke="#9aa792" stroke-width="1.1" stroke-linejoin="round"/>'+
+    '<rect x="-27" y="-62" width="52" height="62" rx="3" fill="'+color+'" stroke="#a1ae95" stroke-width="1.3"/>'+
+    '<rect x="-27" y="-62" width="52" height="5" rx="2" fill="#f3f5e4" opacity=".6"/>'+
+    [-50,-34,-18].map(row=>[-19,-4,11].map(col=>'<rect x="'+col+'" y="'+row+'" width="8" height="9" rx="2" fill="#92b5b1" stroke="#f6f7e6" stroke-width="1.8"/>').join('')).join('')+
+    '<rect x="-6" y="-8" width="12" height="8" rx="2" fill="#a28f78"/></g>'
 }
-function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#a6bd8c" stroke-width="1.7" stroke-linecap="round"/>' }
+function grass(sceneX:number,sceneY:number) { return '<path d="m'+sceneX+' '+sceneY+' -2-4m4 4 2-6" stroke="#9eb884" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>' }
 // Only the drawing moves when two entrances are close. Routes and family saves use the actual door.
 export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale:number){
   // On a narrow map keep a distinct touch target for every sign.
@@ -121,19 +171,65 @@ export function landmark(id:Place,point:Point,active:boolean,screenScale:number,
   return '<g class="map-landmark" data-pin="'+id+'" aria-label="'+places[id].name+'" transform="translate('+point.join(' ')+')">'+
     '<path d="M0 0L'+dx+' '+dy+'" stroke="#ceb998" stroke-width="4" pointer-events="none" stroke-linecap="round"/>'+
     '<circle class="door-hit" r="26" fill="transparent"/><circle class="doorstep" r="'+(active?8:5)+'" fill="'+color+'" stroke="#fff8e4" stroke-width="3"/>'+
-    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+'<image x="-39" y="-71" width="78" height="76" href="'+tourURL(id)+'"/></g>'+
-    badge+'<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="9" fill="#fffbed" stroke="'+color+'" stroke-width="'+(active?2.4:1.4)+'"/>'+
+    '<g transform="translate('+dx+' '+dy+')"><g class="landmark-building" transform="scale('+houseScale+')">'+
+    '<ellipse cx="0" cy="2" rx="30" ry="7.5" fill="#637956" opacity=".2"/>'+
+    '<ellipse cx="0" cy="0" rx="25" ry="5.5" fill="#fff6da" opacity="'+(active?'.55':'.28')+'"/>'+
+    '<image x="-39" y="-71" width="78" height="76" href="'+tourURL(id)+'"/></g>'+
+    badge+'<g class="landmark-sign" transform="translate(0 '+labelY+') scale('+signScale+')"><rect x="'+(-signWidth/2)+'" y="2" width="'+signWidth+'" height="25" rx="10" fill="#5b694f" opacity=".18"/><rect x="'+(-signWidth/2)+'" width="'+signWidth+'" height="25" rx="10" fill="#fffdf3" stroke="'+color+'" stroke-width="'+(active?2.4:1.5)+'"/>'+
     '<text y="18" text-anchor="middle" font-size="16" font-weight="700" fill="#253c2c">'+name+'</text></g></g></g>'
 }
 export function streetArtwork(nodes:Point[],walks:Point[][]) {
   const road=(stroke:string,size:number,dash='')=>streetEdges.map(([first,last])=>'<path d="M'+nodes[first].join(' ')+'L'+nodes[last].join(' ')+'" fill="none" stroke="'+stroke+'" stroke-width="'+size+'" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>').join('')
   const stripes=[[6,-12,-3,4],[7,0,-20,86],[8,-6,26,15],[12,-9,4,7],[1,1,17,8]].map(([index,x,y,angle])=>
-    '<g transform="translate('+(nodes[index][0]+x)+' '+(nodes[index][1]+y)+') rotate('+angle+')">'+[-8,-3,2,7].map(offset=>'<rect x="'+offset+'" y="-8" width="2.8" height="16" rx="1" fill="#e5cfaa"/>').join('')+'</g>').join('')
-  return road('#bdc3a7',32)+road('#faf3d9',28)+road('#d8cda9',1.6,'7 9')+stripes+
-    walks.map(([start,end])=>'<path class="front-walk" d="M'+start.join(' ')+'L'+end.join(' ')+'" stroke="#aa9978" stroke-width="9"/><path d="M'+start.join(' ')+'L'+end.join(' ')+'" stroke="#fff1cd" stroke-width="6"/>').join('')
+    '<g transform="translate('+(nodes[index][0]+x)+' '+(nodes[index][1]+y)+') rotate('+angle+')">'+[-8,-3,2,7].map(offset=>'<rect x="'+offset+'" y="-8.5" width="3" height="17" rx="1.3" fill="#e4cda3" opacity=".92"/>').join('')+'</g>').join('')
+  return '<g transform="translate(0 2.5)" opacity=".22">'+road('#6c7e5d',35)+'</g>'+
+    road('#bec6a5',33)+road('#fbf4dc',27.5)+road('#fff9ea',18)+road('#d9cca6',1.7,'7 9')+stripes+
+    walks.map(([start,end])=>'<path class="front-walk" d="M'+start.join(' ')+'L'+end.join(' ')+'" stroke="#b6a380" stroke-width="9.5"/><path d="M'+start.join(' ')+'L'+end.join(' ')+'" stroke="#fff3d2" stroke-width="6"/>').join('')
 }
 export function mapArt() {
   const trees=[[98,67,1],[124,77,.86],[306,126,.8],[330,128,.85],[104,241,1],[127,247,.72],[133,226,.8],[262,265,.85],[284,255,1],[310,265,.8],[410,188,.9],[426,195,.65],[582,184,1.05],[608,183,.87],[628,191,.75],[620,226,.75],[870,207,.95],[893,214,.8],[931,235,.75],[920,399,.95],[900,410,.8],[883,391,.76],[574,384,.8],[599,390,.69],[587,407,.7],[122,425,.8],[138,434,.65],[113,452,.8],[245,406,.77],[262,414,.62],[339,558,.83],[363,565,.72],[604,557,.82],[622,568,.7],[855,563,.86],[881,570,.79],[955,558,.83],[79,570,.82]]
+  const bushes:[number,number,number,string][]=[[154,174,.82,'#f6cf71'],[278,194,.9,'#f4a7ba'],[436,246,.85,'#fff4c2'],[522,250,.8,'#f4a7ba'],[668,236,.85,'#f6cf71'],[728,358,.85,'#f4a7ba'],[158,476,.85,'#f6cf71'],[830,180,.82,'#f4a7ba'],[488,554,.8,'#f6cf71']]
+  const flowers:[number,number,string][]=[[264,205,'#f2a3b7'],[365,180,'#f6c963'],[418,225,'#f2a3b7'],[524,205,'#f6c963'],[660,208,'#f2a3b7'],[560,360,'#f6c963'],[664,412,'#f2a3b7'],[86,385,'#f2a3b7'],[146,406,'#f6c963'],[866,158,'#f6c963'],[924,186,'#f2a3b7'],[220,552,'#f2a3b7'],[710,556,'#f6c963']]
   const artwork=building(314,91,.83,'#95aaa1','#efe1ba')+building(368,97,.73,'#cca081','#f5e0b9')+building(692,93,.8,'#b6aa91','#f7e7c4')+apartment(860,75,.75,'#d5ddd0')+apartment(912,71,.64,'#dbe2d4')+building(805,228,.75,'#bd9f88','#f2dfb9')+building(58,288,.8,'#9ba79b','#e9dfbe')+building(388,263,.87,'#d7a586','#f4e5c1')+building(350,282,.7,'#c19474','#e9d6ae')+apartment(839,383,.82,'#dcdfc2')+apartment(791,389,.65,'#e5dfc2')+building(589,460,.71,'#ccae83','#eee2bc')+building(168,583,.82,'#c89779','#f1deb8')+building(417,580,.7,'#c5ae83','#e4d7ac')+building(784,570,.85,'#baa18c','#edddbc')
-  return '<svg id="atlas-svg" role="img" aria-label="可点击选点的原创手绘街区示意图" viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paperdots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#a3ae84" opacity=".3"/></pattern><pattern id="waterlines" width="32" height="17" patternUnits="userSpaceOnUse"><path d="M3 9q5-3 11 0" fill="none" stroke="#e4f3df" stroke-width="1.5"/></pattern></defs><rect width="1000" height="610" fill="#dfebc9"/><rect width="1000" height="610" fill="url(#paperdots)"/><path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="#a5cebd" stroke="#b8d9bd" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="#a5cdbb" stroke="#c5dcad" stroke-width="8"/><path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/><g fill="#cddfb8" stroke="#c1d7ad" stroke-width="2"><path d="M239 170 454 149 452 277 229 292Z"/><path d="m507 321 211 13-21 129-194 0Z"/><path d="M23 359q40-30 150-21l12 132-155 18Z"/><path d="m800 163 170-37v116l-179 42Z"/></g>'+Array.from({length:80},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+'<g fill="none" stroke="#e5d5aa" stroke-width="7" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22"/><path d="M542 349q36 59 72 49t81-33"/></g>'+artwork+trees.map(([sceneX,sceneY,scale],index)=>tree(sceneX,sceneY,scale,index)).join('')+'<g class="scenery-labels" fill="#687e69" font-family="Microsoft YaHei,sans-serif" font-size="13" letter-spacing="3"><text x="297" y="224">四季花园</text><text x="554" y="235" fill="#658e82" font-size="12">月牙池</text><text x="805" y="462" transform="rotate(-2 805 462)">风铃街</text></g><g id="street-lines" fill="none" stroke-linecap="round"></g><g id="game-trail"></g><g id="map-pins"></g><g id="map-child" pointer-events="none"></g><g id="junction-handles"></g></svg>'
+  const pondLife='<g aria-hidden="true">'+
+    '<path d="M558 205a10 7 0 1 1-4-6l4 5Z" fill="#7cb27f" stroke="#5d9165" stroke-width="1"/>'+
+    '<path d="M622 232a9 6 0 1 1-3-5l3 4Z" fill="#82b882" stroke="#5d9165" stroke-width="1"/>'+
+    '<path d="M590 241a8 5 0 1 1 3-4l-3 3Z" fill="#7cb27f" stroke="#5d9165" stroke-width="1"/>'+
+    '<g transform="translate(556 199)"><circle r="3.4" fill="#f7b3c4"/><circle cx="-3" cy="1" r="2.6" fill="#f39cb2"/><circle cx="3" cy="1" r="2.6" fill="#f39cb2"/><circle r="1.4" fill="#ffe47a"/></g>'+
+    '<g transform="translate(604 212)"><ellipse cx="0" cy="4" rx="6" ry="2" fill="#e9f8f2" opacity=".75"/><ellipse cx="0" cy="1" rx="5.5" ry="3.6" fill="#fff5d2" stroke="#d9be7c" stroke-width=".9"/><circle cx="4.5" cy="-2.2" r="2.8" fill="#fff5d2" stroke="#d9be7c" stroke-width=".9"/><path d="M7-2.2l2.6.8-2.4 1.2Z" fill="#eb9b4c"/><circle cx="5.2" cy="-2.8" r=".7" fill="#3a4338"/></g>'+
+    '<g transform="translate(619 218) scale(.78)"><ellipse cx="0" cy="1" rx="5.5" ry="3.6" fill="#ffe89e" stroke="#d4aa57" stroke-width=".9"/><circle cx="-4.5" cy="-2.2" r="2.8" fill="#ffe89e" stroke="#d4aa57" stroke-width=".9"/><path d="M-7-2.2l-2.6.8 2.4 1.2Z" fill="#e5893e"/><circle cx="-5.2" cy="-2.8" r=".7" fill="#3a4338"/></g>'+
+    '</g>'
+  const riverBridge='<g transform="translate(49 171) rotate(18)" aria-hidden="true">'+
+    '<ellipse cx="0" cy="5" rx="22" ry="6" fill="#6b9f96" opacity=".32"/>'+
+    '<path d="M-21 2q21-10 42 0v9q-21-10-42 0Z" fill="#dcb98a" stroke="#9d7b52" stroke-width="1.4" stroke-linejoin="round"/>'+
+    '<path d="M-19-2q19-9 38 0M-19 8q19-9 38 0" fill="none" stroke="#9d7b52" stroke-width="1.6" stroke-linecap="round"/>'+
+    '<path d="M-12-5v8M0-7v8M12-5v8" stroke="#a88459" stroke-width="1.5" stroke-linecap="round"/></g>'
+  return '<svg id="atlas-svg" role="img" aria-label="可点击选点的原创手绘街区示意图" viewBox="0 0 1000 610" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    '<radialGradient id="meadow-sun" cx="24%" cy="18%" r="86%"><stop offset="0%" stop-color="#eef5d5"/><stop offset="56%" stop-color="#dfebc7"/><stop offset="100%" stop-color="#cfe0b5"/></radialGradient>'+
+    '<linearGradient id="park-lawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d4e6bc"/><stop offset="100%" stop-color="#c3daa9"/></linearGradient>'+
+    '<linearGradient id="water-flow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#98cfca"/><stop offset="55%" stop-color="#a8d8ca"/><stop offset="100%" stop-color="#8ec4be"/></linearGradient>'+
+    '<radialGradient id="pond-glow" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#bfe5dc"/><stop offset="68%" stop-color="#9ccfc2"/><stop offset="100%" stop-color="#87beb3"/></radialGradient>'+
+    '<pattern id="paperdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".85" fill="#99a87a" opacity=".26"/><circle cx="9.5" cy="9" r=".6" fill="#fffdf2" opacity=".32"/></pattern>'+
+    '<pattern id="waterlines" width="32" height="17" patternUnits="userSpaceOnUse"><path d="M3 9q5-3 11 0" fill="none" stroke="#eef9f1" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></pattern>'+
+    '</defs>'+
+    '<rect width="1000" height="610" fill="url(#meadow-sun)"/><rect width="1000" height="610" fill="url(#paperdots)"/>'+
+    '<g fill="url(#park-lawn)" stroke="#bad3a2" stroke-width="2">'+
+    '<path d="M244 168q102-26 205-16 14 2 12 18l-4 94q-1 15-16 16l-198 13q-17 1-16-16l6-94q1-12 11-15Z"/>'+
+    '<path d="M518 320q96-4 190 12 15 3 12 18l-16 102q-3 15-18 15H514q-14 0-14-14l3-118q0-14 15-15Z"/>'+
+    '<path d="M28 358q48-34 140-20 14 2 15 16l9 104q1 15-14 17l-140 16q-15 2-16-13l-5-104q-1-10 11-16Z"/>'+
+    '<path d="M804 160q80-22 156-34 14-2 14 12v94q0 14-14 17l-158 37q-15 4-15-11l5-100q1-12 12-15Z"/></g>'+
+    '<path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="none" stroke="#e4dcb9" stroke-width="16" stroke-linejoin="round"/>'+
+    '<path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="url(#water-flow)" stroke="#c2dfc9" stroke-width="6"/>'+
+    '<path d="M-50-4Q112 14 87 113T31 240Q4 316 47 373L8 401Q-36 343-15 216T43 93Q53 35-45 43Z" fill="url(#waterlines)" opacity=".65"/>'+
+    '<path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="none" stroke="#e8dfbc" stroke-width="14" stroke-linejoin="round"/>'+
+    '<path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#pond-glow)" stroke="#cae2c6" stroke-width="5"/>'+
+    '<path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/>'+
+    pondLife+riverBridge+
+    Array.from({length:76},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+
+    '<g fill="none" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22" stroke="#d5c49b" stroke-width="10"/><path d="M293 178q40 37 83 15t69 22" stroke="#f5ead0" stroke-width="6.5"/><path d="M542 349q36 59 72 49t81-33" stroke="#d5c49b" stroke-width="10"/><path d="M542 349q36 59 72 49t81-33" stroke="#f5ead0" stroke-width="6.5"/></g>'+
+    flowers.map(([fx,fy,color])=>flowerCluster(fx,fy,color)).join('')+
+    bushes.map(([bx,by,scale,color])=>bush(bx,by,scale,color)).join('')+
+    artwork+trees.map(([sceneX,sceneY,scale],index)=>tree(sceneX,sceneY,scale,index)).join('')+
+    '<g class="scenery-labels" fill="#5e795e" font-family="Microsoft YaHei,sans-serif" font-size="13" font-weight="600" letter-spacing="3" opacity=".86"><text x="297" y="224">四季花园</text><text x="556" y="238" fill="#4f7c73" font-size="12">月牙池</text><text x="805" y="462" transform="rotate(-2 805 462)">风铃街</text></g>'+
+    '<g id="street-lines" fill="none" stroke-linecap="round"></g><g id="game-trail"></g><g id="map-pins"></g><g id="map-child" pointer-events="none"></g><g id="junction-handles"></g></svg>'
 }

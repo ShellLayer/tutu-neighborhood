@@ -19,7 +19,7 @@ function classroomTools() {
       ? import.meta.env.BASE_URL+'tour/'+item.picture+'.webp'
       : new URL('art/'+item.picture+'.webp',poetry).href
     return `<button type="button" aria-label="${item.title}" data-poem="${item.id}">
-      <img alt="" src="${src}"><b>${item.title}</b>
+      <img alt="" loading="lazy" decoding="async" src="${src}"><b>${item.title}</b>
     </button>`
   })
   return '<div class="poem-choices" role="group" aria-label="选一首诗">' + buttons.join('') +
@@ -39,9 +39,9 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
   dialog.classList.add('visiting-game')
   dialog.setAttribute('aria-label', title)
   dialog.innerHTML = '<div class="visit-toolbar'+(dress?'':' classroom-tools')+'"><button type="button" data-back-to-room aria-label="'+(dress?'取消试穿':'回教室')+'"'+(dress?' data-guide="backBedroom"':'')+'>' +
-    icon('back',25) + '<img alt="" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'home':'school')+'.webp"><span>' + (dress ? '取消试穿' : '回教室') + '</span></button>' +
+    icon('back',25) + '<img alt="" decoding="async" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'home':'school')+'.webp"><span>' + (dress ? '取消试穿' : '回教室') + '</span></button>' +
     (dress ? '<strong>'+title+'</strong><button type="button" class="wear-here" data-guide="keepDress" disabled>'+icon('check',30)+'穿这套</button>' : classroomTools()) + '</div>' +
-    '<div class="visit-status" role="status"><img alt="" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'wardrobe':'poems')+'.webp"><span>正在打开…</span><button type="button" hidden>'+icon('replay',22)+'再试一次</button></div>'
+    '<div class="visit-status" role="status"><img alt="" decoding="async" src="'+import.meta.env.BASE_URL+'tour/'+(dress?'wardrobe':'poems')+'.webp"><span>正在打开…</span><button type="button" hidden>'+icon('replay',22)+'再试一次</button></div>'
   let frame:HTMLIFrameElement
   const status=dialog.querySelector<HTMLElement>('.visit-status')!
   const retry=status.querySelector('button')!, message=status.querySelector('span')!
