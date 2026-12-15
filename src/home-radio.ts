@@ -8,7 +8,7 @@ player.preload='none'
 const baseVolume=.36
 const duckedVolume=.1
 player.volume=baseVolume
-let current=0,revision=0,ducked=false,fadeFrame=0
+let current=0,currentId:string=records[0].id,revision=0,ducked=false,fadeFrame=0
 function targetVolume(){return ducked?duckedVolume:baseVolume}
 function cancelFade(){
   if(!fadeFrame)return
@@ -37,6 +37,7 @@ function applyVolume(instant=false){
 export const radio={
   player,
   selected:()=>current,
+  currentId:()=>currentId,
   setDucked(next:boolean){
     if(ducked===next)return
     ducked=next
@@ -47,6 +48,19 @@ export const radio={
     if(current!==index||!player.getAttribute('src')){
       player.src=import.meta.env.BASE_URL+'music/'+records[index].id+'.mp3'
       current=index
+      currentId=records[index].id
+    }
+    if(player.ended)player.currentTime=0
+    applyVolume(true)
+    try{await player.play();return true}catch{return request!==revision}
+  },
+  async playSource(id:string,url:string){
+    const request=++revision
+    const builtInIndex=records.findIndex(r=>r.id===id)
+    if(builtInIndex>=0)current=builtInIndex
+    if(currentId!==id||player.getAttribute('src')!==url){
+      player.src=url
+      currentId=id
     }
     if(player.ended)player.currentTime=0
     applyVolume(true)

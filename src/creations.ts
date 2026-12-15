@@ -34,16 +34,33 @@ export function sheet(drawing:Drawing|null,frame=''){
   return `<svg ${frame} viewBox="0 0 ${paperWidth} ${paperHeight}" aria-hidden="true"><rect width="100%" height="100%" fill="#fffaf0"/>${art}</svg>`
 }
 const blockFaces:Record<string,string>={
-  cube:'<rect x="1" y="1" width="62" height="62" rx="3" fill="#e9b854"/><path d="M5 57V7h44" class="grain"/>',
-  arch:'<path d="M1 63V4q0-3 3-3h56q3 0 3 3v59H45V48a13 16 0 0 0-26 0v15Z" fill="#8bb8a7"/><path d="M5 49V6h39" class="grain"/>',
-  roof:'<path d="M1 62 29.8 3q2-4 4.4 0L63 62Z" fill="#df937a"/><path d="m9 55 22-46" class="grain"/>',
-  dome:'<path d="M1 63C1-15 63-15 63 63Z" fill="#8eb3ca"/><path d="M6 51q2-24 13-34" class="grain"/>'
+  cube:
+    '<path d="M3 12 11 4h49l-8 8Z" fill="#6ab5f7"/>'+
+    '<path d="M52 12 60 4v49l-8 8Z" fill="#1e59a3"/>'+
+    '<rect x="3" y="12" width="49" height="49" rx="2.5" fill="#2f80d4"/>'+
+    '<path d="M8 18h36M8 18v34" fill="none" stroke="#9ad0ff" stroke-width="2.6" stroke-linecap="round" opacity=".68"/>'+
+    '<path d="M10 34h34M12 46h28" fill="none" stroke="#1b4f91" stroke-width="1.4" stroke-linecap="round" opacity=".2"/>',
+  arch:
+    '<path d="M3 12 11 4h49l-8 8Z" fill="#ffe27a"/>'+
+    '<path d="M52 12 60 4v49l-8 8Z" fill="#d48e12"/>'+
+    '<path d="M18 61V46a10 13 0 0 1 19 0v15h-6V47a6 8 0 0 0-7-2v16Z" fill="#b8770b" opacity=".55"/>'+
+    '<path d="M3 61V12h49v49H38V47a10.5 13.5 0 0 0-21 0v14Z" fill="#f5bd27"/>'+
+    '<path d="M8 17h36M8 17v36" fill="none" stroke="#fff3b8" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>',
+  roof:
+    '<path d="M29 5 37 2 60 54 52 61Z" fill="#b42a21"/>'+
+    '<path d="M3 61 29 5 52 61Z" fill="#e54538"/>'+
+    '<path d="M3 61 29 5 29 61Z" fill="#f05f52" opacity=".45"/>'+
+    '<path d="m11 54 18-39" fill="none" stroke="#ffc2b8" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>',
+  dome:
+    '<path d="M12 61C12 10 60 10 60 61Z" fill="#2b7e45"/>'+
+    '<path d="M3 61C3 6 53 6 53 61Z" fill="#42a85f"/>'+
+    '<path d="M10 52c2-20 10-31 19-34" fill="none" stroke="#a6ebba" stroke-width="3" stroke-linecap="round" opacity=".7"/>'+
+    '<ellipse cx="22" cy="24" rx="5.5" ry="3.2" transform="rotate(-28 22 24)" fill="#bdf5cc" opacity=".45"/>'
 }
 export function woodBlock(piece:string,frame=''){
   const shape=blockFaces[piece]
   if(!shape)return ''
-  const face=shape.replace('class="grain"', 'fill="none" stroke="#fff2c5" opacity=".75" stroke-width="2.5"')
-  return `<svg ${frame} viewBox="0 0 64 64" preserveAspectRatio="none" aria-hidden="true"><g stroke="#887054" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${face}</g></svg>`
+  return `<svg ${frame} viewBox="0 0 64 64" preserveAspectRatio="none" aria-hidden="true"><g stroke="#5c422c" stroke-opacity=".28" stroke-width="1.3" stroke-linejoin="round">${shape}</g></svg>`
 }
 export const columns=5, rows=4
 export function validBoard(value:unknown):value is string[]{

@@ -7,8 +7,9 @@ import { control, saveCreation, type StudioActions, type Table } from './studio-
 import { comicBook, recordPlayer } from './story-time'
 import { bakery, picnic, setTable, weighVegetables } from './daily-play'
 import { classPhoto } from './class-photo'
+import { playFoley } from './foley'
 
-const titles={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的礼物',read:'小熊等雨停',listenMusic:'兔兔点唱机',
+const titles={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的礼物',read:'兔兔绘本屋',listenMusic:'兔兔点唱机',
   picnic:'和小熊野餐',classPhoto:'兔兔照相馆',table:'一起摆筷子',bun:'小小面包店',tomato:'称番茄',greens:'称青菜'}
 export type StudioKey=keyof typeof titles
 export const isStudio=(key:string):key is StudioKey=>Object.hasOwn(titles,key)
@@ -135,7 +136,7 @@ function blocks(t:Table){
   let piece=blockPieces[0]
   const tools=[...blockPieces,'remove']
   t.body.innerHTML=`<div class="block-board">${board.map((_,i)=>control('cell'+i,'放积木','')).join('')}</div>
-    <div class="block-pieces">${tools.map(key=>control(key,toyNames[key]||'拿走',key==='remove'?'⌫':sticker(key,44),`aria-pressed="${key===piece}"`)).join('')}</div>
+    <div class="block-pieces">${tools.map(key=>control(key,toyNames[key]||'拿走',key==='remove'?'⌫':woodBlock(key,'width="44" height="44"'),`aria-pressed="${key===piece}"`)).join('')}</div>
     <div class="studio-actions">${control('undo','撤一步','↶','disabled')}${control('done','搭好了',sticker('blocks',32)+'搭好了','class="studio-ok"')}</div>`
   const cells=[...t.body.querySelectorAll<HTMLButtonElement>('.block-board button')]
   const firstPiece=t.body.querySelector('.block-pieces button')!
@@ -159,10 +160,10 @@ function blocks(t:Table){
     }
     if(key==='undo'){
       const last=history.pop()
-      if(last){board[last.i]=last.previous;cell(last.i);t.life.board=[...board];t.save()}
+      if(last){board[last.i]=last.previous;cell(last.i);playFoley('wood',t.sound());t.life.board=[...board];t.save()}
     }else if(key.startsWith('cell')){
       const i=Number(key.slice(4)),next=piece==='remove'?'':piece
-      if(board[i]!==next){history.push({i,previous:board[i]});board[i]=next;cell(i);t.life.board=[...board];t.save()}
+      if(board[i]!==next){history.push({i,previous:board[i]});board[i]=next;cell(i);playFoley('wood',t.sound());t.life.board=[...board];t.save()}
       t.body.querySelector('[data-suggest]')?.removeAttribute('data-suggest');firstPiece.setAttribute('data-suggest','')
     }
     undo.disabled=!history.length

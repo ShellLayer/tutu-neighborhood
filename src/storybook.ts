@@ -11,8 +11,13 @@ export function keepsakes(id:Place, part:number, life:Memories) {
   }
   if (id === 'home' && part === 0) {
     const board = life.board || initialBoard(life.tower)
-    art = board.map((piece, i) => piece ? woodBlock(piece,
-      `x="${84+(i%columns)*19}" y="${277+Math.floor(i/columns)*18}" width="19" height="19"`) : '').join('')
+    const usedCols = new Set<number>()
+    board.forEach((piece, i) => { if (piece) usedCols.add(i % columns) })
+    const shadows = [...usedCols].map(col =>
+      `<ellipse cx="${106+col*22}" cy="368" rx="14" ry="4.2" fill="#4a3118" opacity=".24"/>`
+    ).join('')
+    art = shadows + board.map((piece, i) => piece ? woodBlock(piece,
+      `x="${93+(i%columns)*22}" y="${285+Math.floor(i/columns)*20}" width="24" height="24"`) : '').join('')
   }
   if (id === 'grand' && part === 1) {
     if (life.pinned) art += sheet(life.pinned, 'x="414" y="106" width="56" height="34" transform="rotate(-3 442 123)"')
