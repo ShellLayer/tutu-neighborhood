@@ -62,10 +62,12 @@ export type StaffDef = {
 
 export type JobDef = {
   id: string
+  place: 'school'|'restaurant'|'botanic'|'mall'|'supermarket'|'market'|'hospital'|'theater'|'woods'|'stadium'
   name: string
   icon: string
   desc: string
   color: string
+  voice: 'job-books'|'job-dough'|'job-flowers'|'job-skates'|'job-gifts'|'job-basket'|'job-tidy'|'job-tickets'|'job-acorns'|'job-sports'
 }
 
 export const TOOLS: readonly ToolDef[] = [
@@ -169,18 +171,23 @@ export const STAFF: readonly StaffDef[] = [
 ]
 
 export const JOBS: readonly JobDef[] = [
-  { id: 'books', name: '整理绘本架', icon: '📚', desc: '把书架理得整整齐齐', color: '#e6b873' },
-  { id: 'dough', name: '帮奶奶揉面', icon: '🥐', desc: '揉出软绵绵的面团', color: '#e69d85' },
-  { id: 'flowers', name: '给花房浇水', icon: '🌻', desc: '让小花喝饱甜甜水', color: '#8ab886' },
-  { id: 'skates', name: '擦亮轮滑鞋', icon: '🛼', desc: '把轮子擦得亮晶晶', color: '#79b2be' },
-  { id: 'gifts', name: '打包小礼盒', icon: '🎁', desc: '系上漂亮的蝴蝶结', color: '#b492c6' },
+  { id: 'books', place: 'school', name: '整理绘本架', icon: '📚', desc: '把书架理得整整齐齐', color: '#e6b873', voice: 'job-books' },
+  { id: 'dough', place: 'restaurant', name: '帮奶奶揉面', icon: '🥐', desc: '揉出软绵绵的面团', color: '#e69d85', voice: 'job-dough' },
+  { id: 'flowers', place: 'botanic', name: '给花房浇水', icon: '🌻', desc: '让小花喝饱甜甜水', color: '#8ab886', voice: 'job-flowers' },
+  { id: 'skates', place: 'mall', name: '擦亮轮滑鞋', icon: '🛼', desc: '把轮子擦得亮晶晶', color: '#79b2be', voice: 'job-skates' },
+  { id: 'gifts', place: 'supermarket', name: '打包小礼盒', icon: '🎁', desc: '系上漂亮的蝴蝶结', color: '#b492c6', voice: 'job-gifts' },
+  { id: 'basket', place: 'market', name: '装好小菜篮', icon: '🧺', desc: '把蔬菜水果装得满满的', color: '#b79955', voice: 'job-basket' },
+  { id: 'tidy', place: 'hospital', name: '给小病人送玩具', icon: '🧸', desc: '送一个暖暖的小熊抱抱', color: '#79aa9c', voice: 'job-tidy' },
+  { id: 'tickets', place: 'theater', name: '分发演出票', icon: '🎟️', desc: '把票根递给来看戏的朋友', color: '#cc8293', voice: 'job-tickets' },
+  { id: 'acorns', place: 'woods', name: '帮松鼠收松果', icon: '🌰', desc: '把松果放进小树洞', color: '#a3845a', voice: 'job-acorns' },
+  { id: 'sports', place: 'stadium', name: '擦亮小奖牌', icon: '🏅', desc: '把奖牌擦得闪闪发光', color: '#e4ae56', voice: 'job-sports' },
 ]
 
 export const DURATIONS = [
-  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 14 },
-  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 28 },
-  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 45 },
-  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 80 },
+  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 14, icon: '🌤️', voice: 'workOne' },
+  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 28, icon: '☀️', voice: 'workThree' },
+  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 45, icon: '🌈', voice: 'workFive' },
+  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 80, icon: '🌙', voice: 'workTen' },
 ] as const
 
 export const STORE_BOOKS = [

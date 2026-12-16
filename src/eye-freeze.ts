@@ -19,7 +19,6 @@ const EYE_TIPS = [
 
 let overlay: HTMLElement | null = null
 let tickTimer = 0
-let holdTimer = 0
 let keyBlocker: ((event: KeyboardEvent) => void) | null = null
 
 function formatClock(sec: number) {
@@ -31,9 +30,7 @@ function formatClock(sec: number) {
 
 function cleanupLock() {
   window.clearInterval(tickTimer)
-  window.clearInterval(holdTimer)
   tickTimer = 0
-  holdTimer = 0
   if (keyBlocker) {
     window.removeEventListener('keydown', keyBlocker, true)
     keyBlocker = null
@@ -53,6 +50,7 @@ export function mountEyeFreeze(
   soundEnabled: () => boolean,
   onFinished: (state: FatBunnyState, paid: boolean) => void,
   voice?: (cue: import('./voice').Cue) => void,
+  parentOverride?: (onVerified: () => void) => void,
 ) {
   cleanupLock()
   stopVoice()
@@ -96,9 +94,9 @@ export function mountEyeFreeze(
       <p class="eye-lock-note">打工期间画面已冷冻锁定，不能动电脑，倒计时结束自动发工资！</p>
       <div class="eye-reward-box" hidden></div>
       <div class="eye-parent-bar">
-        <button type="button" class="eye-parent-unlock" aria-label="家长长按3秒可提前结束护眼休息">
+        <button type="button" class="eye-parent-unlock" aria-label="家长输入四位家长码可提前结束护眼休息">
           <span class="unlock-fill"></span>
-          <b>🔒 家长长按 3 秒提前结束</b>
+          <b>🔐 找家长 · 输入家长码</b>
         </button>
       </div>
     </section>`
@@ -114,9 +112,9 @@ export function mountEyeFreeze(
   const heading = root.querySelector<HTMLElement>('h2')!
   const parentBar = root.querySelector<HTMLElement>('.eye-parent-bar')!
   const unlockBtn = root.querySelector<HTMLButtonElement>('.eye-parent-unlock')!
-  const unlockFill = root.querySelector<HTMLElement>('.unlock-fill')!
 
   let finished = false
+  let parentRequested = false
 
   function showPayday() {
     if (finished) return
@@ -173,34 +171,17 @@ export function mountEyeFreeze(
     if (tipEl.textContent !== EYE_TIPS[tipIdx]) tipEl.textContent = EYE_TIPS[tipIdx]
   }
 
-  // Parent hold-for-3-seconds emergency unlock.
-  let holdStart = 0
-  const cancelHold = () => {
-    window.clearInterval(holdTimer)
-    holdTimer = 0
-    holdStart = 0
-    unlockFill.style.width = '0%'
-  }
-  unlockBtn.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || finished) return
-    holdStart = Date.now()
-    window.clearInterval(holdTimer)
-    holdTimer = window.setInterval(() => {
-      const pct = Math.min(100, ((Date.now() - holdStart) / 3000) * 100)
-      unlockFill.style.width = pct.toFixed(1) + '%'
-      if (pct >= 100) {
-        cancelHold()
-        const state = loadFatBunny()
-        state.activeShift = null
-        saveFatBunny(state)
-        cleanupLock()
-        onFinished(state, false)
-      }
-    }, 50)
+  unlockBtn.addEventListener('click', () => {
+    if (finished || parentRequested) return
+    parentRequested = true
+    cleanupLock()
+    parentOverride?.(() => {
+      const state = loadFatBunny()
+      state.activeShift = null
+      saveFatBunny(state)
+      onFinished(state, false)
+    })
   })
-  unlockBtn.addEventListener('pointerup', cancelHold)
-  unlockBtn.addEventListener('pointerleave', cancelHold)
-  unlockBtn.addEventListener('pointercancel', cancelHold)
 
   updateTick()
   if (!finished) tickTimer = window.setInterval(updateTick, 250)
@@ -210,10 +191,11 @@ export function resumeEyeFreezeIfNeeded(
   soundEnabled: () => boolean,
   onFinished: (state: FatBunnyState, paid: boolean) => void,
   voice?: (cue: import('./voice').Cue) => void,
+  parentOverride?: (onVerified: () => void) => void,
 ) {
   const state = loadFatBunny()
   if (state.activeShift) {
-    mountEyeFreeze(state.activeShift, soundEnabled, onFinished, voice)
+    mountEyeFreeze(state.activeShift, soundEnabled, onFinished, voice, parentOverride)
     return true
   }
   return false

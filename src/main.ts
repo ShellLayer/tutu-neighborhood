@@ -49,6 +49,11 @@ import type { RoomHandle } from './room'
 import { openFatBunnyHub } from './fat-bunny'
 import { isEyeFrozen, resumeEyeFreezeIfNeeded } from './eye-freeze'
 import type { FatBunnyState } from './fat-bunny-store'
+import {WORK_SITES,workSiteArt} from './work-sites'
+import {beginPlaytime,configurePlaytime,hasParentPin,loadPlaytime,setParentPin,setPlaytimeLimit,verifyParentPin} from './parent-controls'
+import {isPlaytimeBlocked,mountPlaytimeGuard} from './playtime-guard'
+import {formatPlaytime} from '../shared/playtime.mjs'
+import {playFoley} from './foley'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -145,15 +150,15 @@ function dismissRound(){
 }
 function close(){if(dialog.open){dismissRound();dialog.close()}}
 dialog.addEventListener('cancel',dismissRound)
-dialog.addEventListener('close',()=>{if(!dialog.open){dismissRound();void progress?.refresh()}})
+dialog.addEventListener('close',()=>{if(!dialog.open){dismissRound();void progress?.refresh();if(!isEyeFrozen()&&!document.hidden)resumeEyeShift()}})
 dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
 function header(){
-  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family-places','家庭入口','quiet small')+button('map-options','地图选项','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family',icon('lock',15)+'家长设置','quiet small','aria-label="家长设置"')+button('family-places','家庭入口','quiet small')+button('map-options','地图选项','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
   if(screen==='room')return '<div class="room-window" id="room-surface" data-part="'+roomPart+'"><div class="loading">'+sticker(roomId,66)+'</div></div>'
   const real=mode==='amap'
-  return '<div class="map-window" id="map-window"><div id="map-surface">'+(real?'':mapArt())+'</div>'+
+  return '<div class="map-window" id="map-window"><div id="map-surface">'+(real?'':mapArt())+(childView&&!real?workSiteArt():'')+'</div>'+
     (!childView?'<div class="map-tools">'+button('zoom-in',icon('plus',18),'','aria-label="放大地图"')+button('zoom-out',icon('minus',18),'','aria-label="缩小地图"')+button('fit',icon('focus',18),'','aria-label="查看全图"')+'</div>':'')+'</div>'
 }
 function parentPage(){
@@ -283,6 +288,31 @@ function paintPins(){
     paths.append(marks)
   }
   layer.prepend(paths)
+  paintWorkSites()
+}
+function paintWorkSites(){
+  const layer=document.getElementById('work-sites')
+  const map=document.getElementById('map-window')
+  if(!layer||!map)return
+  const visible=screen==='setup'&&draft?draft.pins:pins()
+  const drawings=arrangeLandmarks(displayedPlaces().flatMap(id=>visible[id].point?[{id,point:visible[id].point!}]:[]),atlasScale)
+  const width=map.clientWidth,height=map.clientHeight
+  const scale=atlasScale||1
+  const size=innerWidth<600?42:48
+  const occupied:{x:number;y:number}[]=[]
+  for(const site of WORK_SITES){
+    const button=layer.querySelector<HTMLButtonElement>('[data-work="'+site.id+'"]')
+    const anchor=drawings.get(site.place)??visible[site.place].point
+    if(!button||!anchor)continue
+    let x=anchor[0]*scale+34,y=anchor[1]*scale-104*scale
+    for(let step=0;step<5&&occupied.some(point=>Math.hypot(point.x-x,point.y-y)<size+3);step++){
+      x=anchor[0]*scale+(step%2?-62:34)
+      y=anchor[1]*scale-(104+Math.floor(step/2)*48)*scale
+    }
+    x=Math.max(5,Math.min(width-size-5,x));y=Math.max(5,Math.min(height-size-5,y))
+    occupied.push({x,y})
+    button.style.left=x+'px';button.style.top=y+'px'
+  }
 }
 function paintActor(){
   if(screen!=='world')return
@@ -384,6 +414,8 @@ function updateNear(){
 }
 function startGame(){
   if(screen!=='setup'||confirmed(pins())!==5||(!cover&&mode==='amap'&&!street&&!officialMap))return
+  const time=loadPlaytime()
+  if(time.minutes&&!time.startedAt&&!time.breakStartedAt)configurePlaytime(time.minutes)
   cover=false;resetMotion();active='home';arrived='home';nearby='home';position=[...entrance('home')];screen='world';zoom=1;mount();voice('world')
 }
 function buildTrack(points:Point[]) {
@@ -706,8 +738,52 @@ async function copyFamilyLink(){
   try{await navigator.clipboard.writeText(input.value);toast('家庭链接已复制')}
   catch{input.focus();input.select();toast(document.execCommand('copy')?'家庭链接已复制':'请长按或按 Ctrl+C 复制链接')}
 }
+function parentMenu(){
+  const time=loadPlaytime()
+  const timer=time.minutes?'<p class="playtime-summary">本次限时 '+time.minutes+' 分钟'+(time.breakStartedAt?' · 正在休息 '+formatPlaytime(time.breakRemaining):time.startedAt?' · 剩余 '+formatPlaytime(time.remaining):'')+'</p>':'<p class="playtime-summary">当前不限时，建议为幼儿设置 15–20 分钟。</p>'
+  pop('家长设置','<div class="family-menu">'+button('playtime-settings',icon('sun',20)+'单次游玩时间','btn secondary')+button('edit-pins',icon('map',20)+'调整手绘地图','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-options','地图选项','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+'</div>'+timer+'<div class="dialog-buttons">'+button('change-parent-pin','更换家长码','text-btn')+button('close','继续玩','btn primary')+'</div>')
+}
+function showParentPin(mode:'create'|'verify'|'change'='verify',after:()=>void=parentMenu){
+  const creating=mode==='create'
+  pop(creating?'请家长设置四位家长码':'请家长验证',`<form id="parent-pin-form" class="parent-pin-form" data-mode="${mode}"><p>${creating?'用于游玩时限、提前结束打工和修改家长设置。孩子无需输入即可继续正常游戏。':'输入四位家长码后继续；不再使用孩子也能学会的长按退出。'}</p><label>家长码<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="四位家长码"></label>${creating||mode==='change'?'<label>再输入一次<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="再次输入家长码"></label>':''}<p class="parent-pin-error" role="alert"></p><div class="dialog-buttons"><button class="btn primary" type="submit">${creating?'设置家长码':'确认'}</button>${button('close','先不设置','btn secondary')}</div></form>`)
+  const form=dialog.querySelector<HTMLFormElement>('#parent-pin-form')!
+  form.addEventListener('submit',async event=>{
+    event.preventDefault()
+    const pin=form.elements.namedItem('pin') as HTMLInputElement
+    const confirm=form.elements.namedItem('confirm') as HTMLInputElement|null
+    const error=form.querySelector<HTMLElement>('.parent-pin-error')!
+    const submit=form.querySelector<HTMLButtonElement>('button[type=submit]')!
+    submit.disabled=true
+    try{
+      if(creating||mode==='change'){
+        if(pin.value!==confirm?.value)throw Error('两次输入不一样，请再试一次。')
+        await setParentPin(pin.value)
+      }else if(!await verifyParentPin(pin.value))throw Error('家长码不正确，请家长再试一次。')
+      after()
+    }catch(reason){
+      error.textContent=reason instanceof Error?reason.message:'暂时无法验证，请重试。'
+      submit.disabled=false;pin.select()
+    }
+  })
+  form.querySelector<HTMLInputElement>('input')!.focus()
+}
 function family(){
-  pop('家长设置','<div class="family-menu">'+button('edit-pins',icon('map',20)+'调整手绘地图','btn secondary')+button('family-places','家庭入口','btn secondary')+button('map-options','地图选项','btn secondary')+button('help',icon('guide',20)+'操作说明','btn secondary')+button('privacy',icon('lock',20)+'隐私与存档','btn secondary')+button('close','继续玩','btn primary')+'</div>')
+  if(hasParentPin())showParentPin('verify')
+  else showParentPin('create')
+}
+function requestParentForBreak(){
+  if(hasParentPin())showParentPin('verify',()=>{configurePlaytime(loadPlaytime().minutes);close();parents()})
+  else showParentPin('create',()=>{close();parents()})
+}
+function showPlaytimeSettings(){
+  const current=loadPlaytime()
+  const choices=[10,15,20,30,45,60,0].map(minutes=>`<button type="button" data-play-minutes="${minutes}" class="playtime-choice${current.minutes===minutes?' selected':''}" aria-pressed="${current.minutes===minutes}"><span aria-hidden="true">${minutes===0?'∞':minutes===10?'🌤️':minutes===20?'☀️':minutes>=45?'🌙':'🌈'}</span><b>${minutes?minutes+' 分钟':'不限时'}</b></button>`).join('')
+  pop('单次游玩时间','<p>只统计本页面正在使用的时间，切到后台会暂停计时。到时自动进入 5 分钟休息，不能由孩子长按跳过。</p><div class="playtime-choices">'+choices+'</div><p class="playtime-current" role="status">当前：'+(current.minutes?current.minutes+' 分钟':'不限时')+'</p><div class="dialog-buttons">'+button('close','完成','btn primary')+'</div>')
+  dialog.querySelectorAll<HTMLButtonElement>('[data-play-minutes]').forEach(control=>control.addEventListener('click',()=>{
+    setPlaytimeLimit(Number(control.dataset.playMinutes))
+    playFoley('snap',save.sound)
+    showPlaytimeSettings()
+  }))
 }
 function info(topic:string) {
   if(topic==='help')pop('家长玩法说明','<ol class="guide"><li><b>布置街区</b>拖房子可以搬家，点“调道路”可以拖动路口。确认布局后，把“出发”交给孩子。以后可在“家长”里再调整。</li><li><b>点图就能玩</b>电脑上先把鼠标停在一张地点图片上，听听那里能玩什么，再点一下出发。进屋后可以点房间照片、画面里的物件或旁边的大图。孩子停下来时，小手会指一个可以点的地方。点耳朵可以重听当前玩法。</li><li><b>也能用键盘</b>方向键或 WASD 控制兔兔，空格进门或玩身旁的物品，Esc 回到街上。高德地图上先点一个目的地，再用方向键沿路线走。</li></ol>'+button('close','知道了','btn primary'))
@@ -746,6 +822,8 @@ document.addEventListener('click',event=>{
   const action=hit.dataset.action!,id=hit.dataset.place as Place
   if(action==='close')close()
   else if(action==='business')openFatBunny()
+  else if(action==='playtime-settings')showPlaytimeSettings()
+  else if(action==='change-parent-pin')showParentPin('change')
   else if(['help','privacy','diary','bag'].includes(action))info(action)
   else if(action==='crafts')showCrafts(Number(hit.dataset.page)||0)
   else if(action==='view-craft'){
@@ -813,6 +891,12 @@ document.addEventListener('click',event=>{
   else if(action==='erase')pop('确定删除本机存档？','<p>五个地点、书包和手记都会清空，不能撤销。</p><div class="dialog-buttons">'+button('close','保留存档','btn secondary')+button('erase-yes','确定删除','btn primary')+'</div>')
   else if(action==='erase-yes'){void progress.reset().then(()=>{try{storeService('')}catch{}changeBack();toast('已清空本机游戏存档。')},()=>toast('这次没有清空存档，请重试。'))}
 })
+document.addEventListener('click',event=>{
+  const target=(event.target as Element).closest<HTMLButtonElement>('[data-work]')
+  if(!target||screen!=='world'||mode!=='demo'||isEyeFrozen()||isPlaytimeBlocked())return
+  const site=WORK_SITES.find(item=>item.id===target.dataset.work)
+  if(site)openFatBunny('work',site.jobId)
+})
 function syncSound(){const control=app.querySelector<HTMLButtonElement>('[data-action="sound"]');if(control){control.innerHTML=icon(save.sound?'sound':'mute',22);control.setAttribute('aria-label',save.sound?'关闭声音':'开启声音');control.setAttribute('aria-pressed',String(save.sound))}}
 function direction():Point {
   if(dialog.open)return [0,0]
@@ -820,7 +904,7 @@ function direction():Point {
   return [east/len,south/len]
 }
 window.addEventListener('keydown',event=>{
-  if(isEyeFrozen()||dialog.open||screen==='setup'||event.ctrlKey||event.altKey||event.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((event.target as Element)?.tagName))return
+  if(isEyeFrozen()||isPlaytimeBlocked()||dialog.open||screen==='setup'||event.ctrlKey||event.altKey||event.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((event.target as Element)?.tagName))return
   const key=event.key.length===1?event.key.toLowerCase():event.key
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){
     event.preventDefault();keys.add(key)
@@ -835,7 +919,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear(
 let last=0
 function frame(time:number){
   const dt=Math.min((time-last)/1000,.045);last=time
-  if(screen==='world'&&!dialog.open&&!document.hidden&&(mode==='demo'||street)){
+  if(screen==='world'&&!dialog.open&&!document.hidden&&!isEyeFrozen()&&!isPlaytimeBlocked()&&(mode==='demo'||street)){
     const dir=direction(),manual=!!(dir[0]||dir[1])
     if(manual||auto){
       if(manual){autoDoor=null;if(auto){auto=false;renderPanel()}if(dir[0])facingLeft=dir[0]<0}
@@ -896,10 +980,7 @@ async function boot(){
   requestAnimationFrame(frame)
   window.addEventListener('hashchange',()=>offerInvite(takeInvite()))
   offerInvite(location.hash.startsWith('#tutu-family=')?takeInvite():incoming)
-  resumeEyeFreezeIfNeeded(()=>save.sound,(next,paid)=>{
-    syncFatBunnyBadge(next)
-    if(paid)openFatBunny('buy')
-  },voice)
+  if(!resumeEyeShift())activatePlaytimeGuard()
 }
 function syncFatBunnyBadge(next:FatBunnyState){
   const btn=app.querySelector<HTMLButtonElement>('[data-action="business"]')
@@ -908,14 +989,40 @@ function syncFatBunnyBadge(next:FatBunnyState){
   const span=btn.querySelector('span:last-child')
   if(span)span.textContent='胖兔来了 · '+next.coins+'🪙'
 }
-function openFatBunny(initialTab:'work'|'buy'|'shops'|'gallery'='work'){
-  if(isEyeFrozen())return
+function openFatBunny(initialTab:'work'|'buy'|'shops'|'gallery'='work',jobId?:string){
+  if(isEyeFrozen()||isPlaytimeBlocked())return
   close()
   keys.clear();stopVoice()
   stopActivity=openFatBunnyHub(dialog,{
     sound:()=>save.sound,
     voice,
+    parentOverride:parentForShift,
+    travel:place=>{close();void go(place)},
     onStateChange:syncFatBunnyBadge
-  },initialTab)
+  },initialTab,jobId)
+}
+let playtimeGuardMounted=false
+function afterEyeShift(next:FatBunnyState,paid:boolean){
+  syncFatBunnyBadge(next)
+  activatePlaytimeGuard()
+  if(paid&&!loadPlaytime().breakStartedAt)openFatBunny('buy')
+}
+function parentForShift(onVerified:()=>void){
+  showParentPin(hasParentPin()?'verify':'create',()=>{onVerified();close();parents()})
+}
+function resumeEyeShift(){
+  return resumeEyeFreezeIfNeeded(()=>save.sound,afterEyeShift,voice,parentForShift)
+}
+function activatePlaytimeGuard(){
+  if(playtimeGuardMounted||isEyeFrozen())return
+  playtimeGuardMounted=true
+  mountPlaytimeGuard({
+    openParent:done=>showParentPin(hasParentPin()?'verify':'create',()=>{
+      configurePlaytime(loadPlaytime().minutes)
+      done()
+    }),
+    voice,
+    sound:()=>save.sound,
+  })
 }
 void boot()

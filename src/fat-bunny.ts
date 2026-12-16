@@ -3,6 +3,8 @@ import { playFoley } from './foley'
 import { spawnBurst } from './tactile'
 import { mountEyeFreeze } from './eye-freeze'
 import type { Cue } from './voice'
+import { sticker } from './stickers'
+import type { Place } from './state'
 import {
   DURATIONS,
   JOBS,
@@ -45,9 +47,12 @@ export function openFatBunnyHub(
   options: {
     sound: () => boolean
     voice?: (cue: Cue) => void
+    parentOverride?: (onVerified: () => void) => void
+    travel?: (place: Place) => void
     onStateChange?: (state: FatBunnyState) => void
   },
   initialTab: TabId = 'work',
+  initialJob?: string,
 ) {
   const controller = new AbortController()
   const { signal } = controller
@@ -56,9 +61,11 @@ export function openFatBunnyHub(
   let activeShop: ShopId | null = null
   let selectedJob = 0
   let selectedDuration = 1
+  let step: 'job'|'duration' = initialJob ? 'duration' : 'job'
   let notice = ''
   let printing = false
   let printTimer = 0
+  let announced = false
 
   let gameHero = 0, gameWorld = 0, gameMode = 0
   let cakeBase = 0, cakeCream = 0, cakeTop = 0
@@ -68,6 +75,10 @@ export function openFatBunnyHub(
 
   dialog.classList.add('fat-bunny-dialog')
   dialog.setAttribute('aria-label', '胖兔来了 · 创业与护眼打工')
+  if (initialJob) {
+    const index = JOBS.findIndex(job => job.id === initialJob)
+    if (index >= 0) selectedJob = index
+  }
 
   const commit = () => {
     saveFatBunny(state)
@@ -88,17 +99,19 @@ export function openFatBunnyHub(
     const jobCards = JOBS.map(
       (item, idx) =>
         `<button type="button" class="fb-job-card${idx === selectedJob ? ' picked' : ''}" data-fb="job:${idx}" style="--accent:${item.color}" aria-pressed="${idx === selectedJob}">
-          <span class="fb-emoji">${item.icon}</span>
+          <span class="fb-emoji">${sticker(item.place,54)}<i>${item.icon}</i></span>
           <b>${item.name}</b>
           <small>${item.desc}</small>
+          <span class="fb-job-place" aria-hidden="true">📍 在地图上</span>
         </button>`,
     ).join('')
     const durBtns = DURATIONS.map(
       (item, idx) =>
         `<button type="button" class="fb-dur-btn${idx === selectedDuration ? ' picked' : ''}" data-fb="dur:${idx}" aria-pressed="${idx === selectedDuration}">
+          <span class="fb-dur-picture" aria-hidden="true">${item.icon}</span>
           <b>${item.label}</b>
           <span>+${item.reward} 🪙</span>
-          <small>${item.tag}</small>
+          <small>👂 ${item.tag}</small>
         </button>`,
     ).join('')
     const staffTip = div.total
@@ -106,18 +119,15 @@ export function openFatBunnyHub(
       : `<p class="fb-staff-bonus">💡 赚了金币去买生产工具、开「胖兔来了」店铺并雇小店员，打工时店铺也会一起赚金币！</p>`
 
     return `<div class="fb-work-panel">
+      <div class="fb-work-audio-row"><span class="fb-work-step-picture" aria-hidden="true">${step === 'job' ? '🗺️' : job.icon}</span><button type="button" class="fb-big-ear" data-fb="hear-work" aria-label="再听一遍怎么打工">👂</button></div>
+      ${step === 'duration' ? `<div class="fb-job-grid fb-selected-job"><button type="button" class="fb-job-card picked" data-fb="job:${selectedJob}" style="--accent:${job.color}"><span class="fb-emoji">${sticker(job.place,54)}<i>${job.icon}</i></span><b>${job.name}</b><small>👂 点图听一听</small></button></div>` : ''}
+      ${step === 'duration' ? '<button type="button" class="fb-visit-job" data-fb="visit-job">'+sticker(job.place,28)+' 去这里</button>' : ''}
       <div class="fb-section-head">
-        <h3>1. 挑一份小打工</h3>
-        <span>打工期间电脑会自动冷冻锁定，正好让眼睛看远处休息一下 🌿</span>
+        <h3>${step === 'job' ? '<span aria-hidden="true">🪙</span> 点图片选工作' : '<span aria-hidden="true">🌿</span> 点太阳或月亮，让眼睛休息'}</h3>
+        <span>${step === 'job' ? '地图上的金色硬币，也能直接开工。' : '工作时电脑会休息，小眼睛也看看远处。'}</span>
       </div>
-      <div class="fb-job-grid">${jobCards}</div>
-      <div class="fb-section-head"><h3>2. 选护眼休息时长</h3></div>
-      <div class="fb-dur-row">${durBtns}</div>
+      ${step === 'job' ? `<div class="fb-job-grid">${jobCards}</div><div class="fb-map-job-guide" aria-hidden="true"><span>🗺️</span><b>看地图上的小图片</b><i>👆</i><span>🪙</span></div><button type="button" class="fb-start-work" data-action="close"><span>🗺️</span><b>去地图找工作</b></button>` : `<div class="fb-dur-row">${durBtns}</div><button type="button" class="fb-start-work" data-fb="start-shift"><span class="fb-start-job-icon">${job.icon}</span><span>${dur.icon}</span><b>开工</b><span class="fb-start-coins">+${dur.reward + div.total} 🪙</span></button>`}
       ${staffTip}
-      <button type="button" class="fb-start-work" data-fb="start-shift">
-        <span>🌿</span>
-        <b>派兔兔去「${job.name}」· 歇眼 ${dur.label}（挣 +${dur.reward + div.total} 🪙）</b>
-      </button>
     </div>`
   }
 
@@ -422,6 +432,7 @@ export function openFatBunnyHub(
       if (cmd.startsWith('tab:')) {
         tab = cmd.slice(4) as TabId
         activeShop = null
+        step = 'job'
         notice = ''
         playFoley('wood', options.sound())
         render()
@@ -436,14 +447,25 @@ export function openFatBunnyHub(
       }
       if (cmd.startsWith('job:')) {
         selectedJob = Number(cmd.slice(4))
+        step = 'duration'
         playFoley('wood', options.sound())
+        options.voice?.(JOBS[selectedJob].voice)
         render()
         return
       }
       if (cmd.startsWith('dur:')) {
         selectedDuration = Number(cmd.slice(4))
         playFoley('wood', options.sound())
+        options.voice?.(DURATIONS[selectedDuration].voice)
         render()
+        return
+      }
+      if (cmd === 'hear-work') {
+        options.voice?.(step === 'duration' ? DURATIONS[selectedDuration].voice : 'fatBunnyWork')
+        return
+      }
+      if (cmd === 'visit-job') {
+        options.travel?.(JOBS[selectedJob].place)
         return
       }
       if (cmd === 'start-shift') {
@@ -467,7 +489,7 @@ export function openFatBunnyHub(
         mountEyeFreeze(shift, options.sound, (nextState, paid) => {
           options.onStateChange?.(nextState)
           if (paid) openFatBunnyHub(dialog, options, 'buy')
-        }, options.voice)
+        }, options.voice, options.parentOverride)
         return
       }
       if (cmd.startsWith('buy-tool:')) {
@@ -615,7 +637,7 @@ export function openFatBunnyHub(
 
   if (!dialog.open) dialog.showModal()
   render()
-  options.voice?.('fatBunnyIntro')
+  options.voice?.(tab === 'work' ? initialJob ? JOBS[selectedJob].voice : 'fatBunnyWork' : 'fatBunnyIntro')
 
   return () => {
     window.clearTimeout(printTimer)

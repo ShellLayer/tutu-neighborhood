@@ -443,9 +443,9 @@
       "seed": 52
     },
     "fatBunnyWork": {
-      "textSha256": "d4b56fadfd63daafab4a6f181e1593855889e7b2084d29832eaf817f1796233d",
-      "audioSha256": "2e8b959a38be3005a37445b410c379643f46ff15c765bc99f37c9100a5d90bac",
-      "seconds": 5.76,
+      "textSha256": "8b31aed8fd5ec02ca22ffdfe8e1261012b615eae138276d1655587d4be72142a",
+      "audioSha256": "b42898c4460bb1cbbd292ee552754c7c7c7f2e28b3f6fce2049a710e92332da5",
+      "seconds": 7.44,
       "seed": 52
     },
     "findAgain": {
@@ -802,6 +802,66 @@
       "seconds": 1.92,
       "seed": 48
     },
+    "job-acorns": {
+      "textSha256": "5caa9fe57c360b5fea3631e5f5942a1c9d38b1d49f621a17f4e500a7d4a5a09b",
+      "audioSha256": "756afdfd84469aca08a8fa1f734215cbc1a7a6f92a7bd1fd77a8a4723cbf97b3",
+      "seconds": 4.32,
+      "seed": 52
+    },
+    "job-basket": {
+      "textSha256": "3e09eb990549ad93a0ce0cf16db056b248bc10f4786c49ef61d749177740848f",
+      "audioSha256": "df7d9a14a904ce6bbdb11c9269b67ef69a37f877f4ac831f5949abad9691f78c",
+      "seconds": 4.4,
+      "seed": 52
+    },
+    "job-books": {
+      "textSha256": "0d6c8e00eabc0cb638ccc8acc97fe5a8ce34c11772dba4a0d0bc27a87bdcf06f",
+      "audioSha256": "98b723a0b3852d611d5ffe044e0c1c7586f78f7b16a5d42d38c4c68941f49a8e",
+      "seconds": 6.88,
+      "seed": 52
+    },
+    "job-dough": {
+      "textSha256": "1276a848d0c47a50891df0b374dd785ed13a11098ed17ef78a86fd74faef4f18",
+      "audioSha256": "c6ae28f77948a835c53cd28524fea21f13de8a216bd5f260e3676a985df9c042",
+      "seconds": 4.56,
+      "seed": 52
+    },
+    "job-flowers": {
+      "textSha256": "5aa5639d01864e52916d1529a1498f1913c9948930a03ebc6f5a42dd5d7492ef",
+      "audioSha256": "ea443ed2a707ebcf948889afa9ee9f9071c737141939d3ca7cbce9450f2f4d77",
+      "seconds": 4.4,
+      "seed": 52
+    },
+    "job-gifts": {
+      "textSha256": "715275e668e13fb8901f0c0a9bcc84f1a7d18d2e47e98b809478e845c59e66a2",
+      "audioSha256": "49cade787edd03d0786556e949386c877c2c98b6263be5ca6109af700094babf",
+      "seconds": 3.84,
+      "seed": 52
+    },
+    "job-skates": {
+      "textSha256": "7700204f1e32321eb07546da871d423377da66c57f6726e562368ac339a1178d",
+      "audioSha256": "b8a66afb190e65597bc96705f5431bb930db64740f303ceb1853d22e663c7a87",
+      "seconds": 4.56,
+      "seed": 52
+    },
+    "job-sports": {
+      "textSha256": "8382899ff1df40415b0df526aa29eb4adb023ee56039a2ed5e543a130b33ca5a",
+      "audioSha256": "b5d165df30396d12058e6d2b046a456974ec918ce0465f663d3a79a60d3bc4f2",
+      "seconds": 4.24,
+      "seed": 52
+    },
+    "job-tickets": {
+      "textSha256": "bcb475df934f5738e4488da9eff6d3c83fc12592837a620de070ee92896fe4c6",
+      "audioSha256": "b00f436185dc13043a2cd2fa05df05d12a39f173a8ced0c5ab7ac0c89644987b",
+      "seconds": 4.48,
+      "seed": 52
+    },
+    "job-tidy": {
+      "textSha256": "46a746c5c5b1dc7bafa3c8f99295093729fc674912cdcdcb5ba4db14db60db63",
+      "audioSha256": "790bbe6032ce182f850a9dc7032d1627f5aec9d3c88019c922fb7edcedf39241",
+      "seconds": 4.0,
+      "seed": 52
+    },
     "keepDress": {
       "textSha256": "06e0e4d46f180e0851a07f3db91eee8e567894e3adbbb1ccc39887dde4292e16",
       "audioSha256": "8d066d31b34c832147b06110f0aa742f6dc99a5b2c422f60fa554b0e617601cc",
@@ -1125,6 +1185,12 @@
       "audioSha256": "e00284c405d456e29c75cf616c09863dc6110b01b543f1017a61001af97baca8",
       "seconds": 2.16,
       "seed": 48
+    },
+    "playtimeRest": {
+      "textSha256": "0c4433125b604ec8e0f5e413e6a0919e40e8ac27798e1c37a8ab0410df781f7e",
+      "audioSha256": "696e08974719d6cfb6f08bd069fa711fae08016faa6210c4ffd1524b9bc4cbc6",
+      "seconds": 4.8,
+      "seed": 52
     },
     "plaza0": {
       "textSha256": "5c20b8a7fb559ac02636ef545e0a088bb513510f8dc942ced0ffda92925b9153",
@@ -2828,6 +2894,30 @@
       "textSha256": "1fb41cfaa734f883f689bd50e1700a4322717c8649c59f83aaf3c4af2707b261",
       "audioSha256": "a7603c5adb56c5e71cc4c2f779cd11be8c2c1fffaea3b742d8f9e01d8fba7e9b",
       "seconds": 2.96,
+      "seed": 52
+    },
+    "workFive": {
+      "textSha256": "1a662d990c1f4855ef6186f78dd1adba406608577d430f38f1c3d52bbf5b9c98",
+      "audioSha256": "6d42e3e1804046c356c85beffa1012e9de842da660e3b284446489034f111eca",
+      "seconds": 5.76,
+      "seed": 52
+    },
+    "workOne": {
+      "textSha256": "78679f68959668abe8f97dc66000def60b9457f75e36ec7c212a72361e748a72",
+      "audioSha256": "b3d95282d44c94b8190e0ede77f38caf47192cb60a719ac6c157041e76f6d012",
+      "seconds": 5.04,
+      "seed": 52
+    },
+    "workTen": {
+      "textSha256": "35013980e3d63b23ee4021065824e878e35ba7c6b40084d0ec5df5b9358d0957",
+      "audioSha256": "fcd887421b2d572360c9c87f0d02a919452d82302ec4f6df6d95703800e0f972",
+      "seconds": 4.96,
+      "seed": 52
+    },
+    "workThree": {
+      "textSha256": "f7e07b77e844fa6c6ebcba5a993c60c16d8033246bcba657c5dff22ff0626cb0",
+      "audioSha256": "9c5d1d7a5d1b8e3d317eb0d1e8cebabab0818a64cd66bad5702d29206b337779",
+      "seconds": 4.88,
       "seed": 52
     },
     "world": {
