@@ -430,6 +430,24 @@
       "seconds": 1.68,
       "seed": 48
     },
+    "fatBunnyIntro": {
+      "textSha256": "86845eef0494869ef24cbc48e3a082c9ff493b3b2f7bbd62de79c0802e6cb3bf",
+      "audioSha256": "da4a1335153fdc30f2f1dda1a9cd8477a0f4e75a26cbcd4ef773de6c3e0212a5",
+      "seconds": 6.8,
+      "seed": 52
+    },
+    "fatBunnyPayday": {
+      "textSha256": "c1f8841163724e5b187dae5e4119201d207677417f1a6931d90f04e8e9a94ef6",
+      "audioSha256": "e948f6b83090e24642f220943ee183406f0b5331f02373afea9b4e19ec1fff1e",
+      "seconds": 4.16,
+      "seed": 52
+    },
+    "fatBunnyWork": {
+      "textSha256": "d4b56fadfd63daafab4a6f181e1593855889e7b2084d29832eaf817f1796233d",
+      "audioSha256": "2e8b959a38be3005a37445b410c379643f46ff15c765bc99f37c9100a5d90bac",
+      "seconds": 5.76,
+      "seed": 52
+    },
     "findAgain": {
       "textSha256": "7d6bca2adc2cd2db8cdf66e8ce2f770784e249c25283e5a3ca931e4f3a685bf8",
       "audioSha256": "392096031cbdf907674082854593764f56b8a463e935e5f133e881e94b32cb87",

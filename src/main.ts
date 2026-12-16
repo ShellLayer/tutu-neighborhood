@@ -43,8 +43,12 @@ import './tour.css'
 import './everyday.css'
 import './school-clinic.css'
 import './tactile.css'
+import './fat-bunny.css'
 import { tourURL } from './tour-art'
 import type { RoomHandle } from './room'
+import { openFatBunnyHub } from './fat-bunny'
+import { isEyeFrozen, resumeEyeFreezeIfNeeded } from './eye-freeze'
+import type { FatBunnyState } from './fat-bunny-store'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -741,6 +745,7 @@ document.addEventListener('click',event=>{
   const hit=(event.target as Element).closest<HTMLButtonElement>('button[data-action]');if(!hit||hit.disabled)return
   const action=hit.dataset.action!,id=hit.dataset.place as Place
   if(action==='close')close()
+  else if(action==='business')openFatBunny()
   else if(['help','privacy','diary','bag'].includes(action))info(action)
   else if(action==='crafts')showCrafts(Number(hit.dataset.page)||0)
   else if(action==='view-craft'){
@@ -815,7 +820,7 @@ function direction():Point {
   return [east/len,south/len]
 }
 window.addEventListener('keydown',event=>{
-  if(dialog.open||screen==='setup'||event.ctrlKey||event.altKey||event.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((event.target as Element)?.tagName))return
+  if(isEyeFrozen()||dialog.open||screen==='setup'||event.ctrlKey||event.altKey||event.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((event.target as Element)?.tagName))return
   const key=event.key.length===1?event.key.toLowerCase():event.key
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){
     event.preventDefault();keys.add(key)
@@ -891,5 +896,26 @@ async function boot(){
   requestAnimationFrame(frame)
   window.addEventListener('hashchange',()=>offerInvite(takeInvite()))
   offerInvite(location.hash.startsWith('#tutu-family=')?takeInvite():incoming)
+  resumeEyeFreezeIfNeeded(()=>save.sound,(next,paid)=>{
+    syncFatBunnyBadge(next)
+    if(paid)openFatBunny('buy')
+  },voice)
+}
+function syncFatBunnyBadge(next:FatBunnyState){
+  const btn=app.querySelector<HTMLButtonElement>('[data-action="business"]')
+  if(!btn)return
+  btn.setAttribute('aria-label','胖兔来了，当前'+next.coins+'枚金币')
+  const span=btn.querySelector('span:last-child')
+  if(span)span.textContent='胖兔来了 · '+next.coins+'🪙'
+}
+function openFatBunny(initialTab:'work'|'buy'|'shops'|'gallery'='work'){
+  if(isEyeFrozen())return
+  close()
+  keys.clear();stopVoice()
+  stopActivity=openFatBunnyHub(dialog,{
+    sound:()=>save.sound,
+    voice,
+    onStateChange:syncFatBunnyBadge
+  },initialTab)
 }
 void boot()
