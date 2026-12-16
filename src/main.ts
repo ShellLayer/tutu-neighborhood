@@ -768,8 +768,7 @@ function showParentPin(mode:'create'|'verify'|'change'='verify',after:()=>void=p
   form.querySelector<HTMLInputElement>('input')!.focus()
 }
 function family(){
-  if(hasParentPin())showParentPin('verify')
-  else showParentPin('create')
+  parentMenu()
 }
 function requestParentForBreak(){
   if(hasParentPin())showParentPin('verify',()=>{configurePlaytime(loadPlaytime().minutes);close();parents()})
