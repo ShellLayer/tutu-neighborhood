@@ -77,6 +77,7 @@ export function mountEyeFreeze(
   root.innerHTML = `<div class="eye-freeze-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="eye-freeze-card">
       <div class="eye-badge">🌿 护眼冷冻模式 · 休息眼睛中</div>
+      <button type="button" class="eye-hear-btn" aria-label="再听一遍护眼提示">👂</button>
       <div class="eye-stage">
         <div class="eye-ring-wrap">
           <svg class="eye-ring" viewBox="0 0 156 156" aria-hidden="true">
@@ -89,7 +90,7 @@ export function mountEyeFreeze(
         </div>
         <div class="eye-clock" aria-live="off">${formatClock(shift.durationSec)}</div>
       </div>
-      <h2>兔兔正在「${shift.jobName}」挣金币…</h2>
+      <h2>兔兔出发「${shift.jobName}」啦！</h2>
       <p class="eye-tip">${EYE_TIPS[0]}</p>
       <p class="eye-lock-note">打工期间画面已冷冻锁定，不能动电脑，倒计时结束自动发工资！</p>
       <div class="eye-reward-box" hidden></div>
@@ -112,6 +113,9 @@ export function mountEyeFreeze(
   const heading = root.querySelector<HTMLElement>('h2')!
   const parentBar = root.querySelector<HTMLElement>('.eye-parent-bar')!
   const unlockBtn = root.querySelector<HTMLButtonElement>('.eye-parent-unlock')!
+  const hearBtn = root.querySelector<HTMLButtonElement>('.eye-hear-btn')!
+  hearBtn.addEventListener('click', () => voice?.('eyeResting'))
+  voice?.('eyeResting')
 
   let finished = false
   let parentRequested = false

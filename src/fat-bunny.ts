@@ -3,8 +3,6 @@ import { playFoley } from './foley'
 import { spawnBurst } from './tactile'
 import { mountEyeFreeze } from './eye-freeze'
 import type { Cue } from './voice'
-import { sticker } from './stickers'
-import type { Place } from './state'
 import {
   DURATIONS,
   JOBS,
@@ -41,6 +39,13 @@ const TOY_PAINTS = [['#e86f60', '活力红'], ['#59a6d4', '天空蓝'], ['#f0be4
 const SKATE_CUSTOMERS = [['🐻', '小熊'], ['🐱', '小猫'], ['🐶', '小狗'], ['🦆', '小鸭']] as const
 const SKATE_COLORS = [['#f0879e', '草莓粉'], ['#64b4d8', '晴空蓝'], ['#f2c557', '柠檬黄'], ['#73b886', '青草绿']] as const
 const SKATE_GEAR = [['🪖', '彩虹头盔'], ['⭐', '星星护膝']] as const
+const TOOL_RESULT_ICON: Record<ToolId, string> = {
+  computer: '🎮',
+  oven: '🍰',
+  stationery: '📚',
+  printer3d: '🦕',
+  skateRack: '🏟️',
+}
 
 export function openFatBunnyHub(
   dialog: HTMLDialogElement,
@@ -48,7 +53,6 @@ export function openFatBunnyHub(
     sound: () => boolean
     voice?: (cue: Cue) => void
     parentOverride?: (onVerified: () => void) => void
-    travel?: (place: Place) => void
     onStateChange?: (state: FatBunnyState) => void
   },
   initialTab: TabId = 'work',
@@ -65,7 +69,7 @@ export function openFatBunnyHub(
   let notice = ''
   let printing = false
   let printTimer = 0
-  let announced = false
+  let nudgeWork = false
 
   let gameHero = 0, gameWorld = 0, gameMode = 0
   let cakeBase = 0, cakeCream = 0, cakeTop = 0
@@ -98,11 +102,10 @@ export function openFatBunnyHub(
     const div = staffDividend(state)
     const jobCards = JOBS.map(
       (item, idx) =>
-        `<button type="button" class="fb-job-card${idx === selectedJob ? ' picked' : ''}" data-fb="job:${idx}" style="--accent:${item.color}" aria-pressed="${idx === selectedJob}">
-          <span class="fb-emoji">${sticker(item.place,54)}<i>${item.icon}</i></span>
+        `<button type="button" class="fb-job-card${idx === selectedJob ? ' picked' : ''}" data-fb="job:${idx}" style="--accent:${item.color}" aria-pressed="${idx === selectedJob}"${step === 'job' && idx === selectedJob ? ' data-suggest=""' : ''}>
+          <span class="fb-emoji">${item.icon}</span>
           <b>${item.name}</b>
           <small>${item.desc}</small>
-          <span class="fb-job-place" aria-hidden="true">📍 在地图上</span>
         </button>`,
     ).join('')
     const durBtns = DURATIONS.map(
@@ -111,41 +114,59 @@ export function openFatBunnyHub(
           <span class="fb-dur-picture" aria-hidden="true">${item.icon}</span>
           <b>${item.label}</b>
           <span>+${item.reward} 🪙</span>
-          <small>👂 ${item.tag}</small>
+          <small>${item.tag}</small>
         </button>`,
     ).join('')
     const staffTip = div.total
-      ? `<p class="fb-staff-bonus">✨ 已雇佣的小店员也会一起营业，额外分红 <b>+${div.total} 🪙</b>（共可得 <b>+${dur.reward + div.total} 🪙</b>）</p>`
-      : `<p class="fb-staff-bonus">💡 赚了金币去买生产工具、开「胖兔来了」店铺并雇小店员，打工时店铺也会一起赚金币！</p>`
+      ? `<p class="fb-staff-bonus">✨ 小店员也会一起守店，歇眼结束额外分红 <b>+${div.total} 🪙</b>（共得 <b>+${dur.reward + div.total} 🪙</b>）</p>`
+      : `<p class="fb-staff-bonus">🌿 打工不是玩游戏，是派兔兔出门干活、让小眼睛看看远处歇一会儿！</p>`
 
     return `<div class="fb-work-panel">
-      <div class="fb-work-audio-row"><span class="fb-work-step-picture" aria-hidden="true">${step === 'job' ? '🗺️' : job.icon}</span><button type="button" class="fb-big-ear" data-fb="hear-work" aria-label="再听一遍怎么打工">👂</button></div>
-      ${step === 'duration' ? `<div class="fb-job-grid fb-selected-job"><button type="button" class="fb-job-card picked" data-fb="job:${selectedJob}" style="--accent:${job.color}"><span class="fb-emoji">${sticker(job.place,54)}<i>${job.icon}</i></span><b>${job.name}</b><small>👂 点图听一听</small></button></div>` : ''}
-      ${step === 'duration' ? '<button type="button" class="fb-visit-job" data-fb="visit-job">'+sticker(job.place,28)+' 去这里</button>' : ''}
+      ${
+        step === 'duration'
+          ? `<div class="fb-selected-banner" style="--accent:${job.color}">
+              <span class="fb-banner-icon" aria-hidden="true">${job.icon}</span>
+              <div class="fb-banner-text"><b>${job.name}</b><small>${job.desc}</small></div>
+              <button type="button" class="fb-switch-job" data-fb="pick-other-job">换一个</button>
+            </div>`
+          : ''
+      }
       <div class="fb-section-head">
-        <h3>${step === 'job' ? '<span aria-hidden="true">🪙</span> 点图片选工作' : '<span aria-hidden="true">🌿</span> 点太阳或月亮，让眼睛休息'}</h3>
-        <span>${step === 'job' ? '地图上的金色硬币，也能直接开工。' : '工作时电脑会休息，小眼睛也看看远处。'}</span>
+        <h3>${step === 'job' ? '🌿 派兔兔去哪儿值班？（歇眼睛）' : '☀️ 选休息多久，然后点绿色出发'}</h3>
       </div>
-      ${step === 'job' ? `<div class="fb-job-grid">${jobCards}</div><div class="fb-map-job-guide" aria-hidden="true"><span>🗺️</span><b>看地图上的小图片</b><i>👆</i><span>🪙</span></div><button type="button" class="fb-start-work" data-action="close"><span>🗺️</span><b>去地图找工作</b></button>` : `<div class="fb-dur-row">${durBtns}</div><button type="button" class="fb-start-work" data-fb="start-shift"><span class="fb-start-job-icon">${job.icon}</span><span>${dur.icon}</span><b>开工</b><span class="fb-start-coins">+${dur.reward + div.total} 🪙</span></button>`}
+      ${
+        step === 'job'
+          ? `<div class="fb-job-grid">${jobCards}</div>`
+          : `<div class="fb-dur-row">${durBtns}</div>
+             <button type="button" class="fb-start-work" data-fb="start-shift" data-suggest="">
+               <span class="fb-start-job-icon">${job.icon}</span>
+               <span>${dur.icon}</span>
+               <b>派兔兔出发 · 歇眼睛</b>
+               <span class="fb-start-coins">+${dur.reward + div.total} 🪙</span>
+             </button>`
+      }
       ${staffTip}
     </div>`
   }
 
   function renderBuyTab() {
+    let suggestedBuy = false
     const toolCards = TOOLS.map(tool => {
       const owned = state.tools[tool.id]
       const canBuy = !owned && state.coins >= tool.price
+      const ratio = Math.min(100, Math.round((state.coins / tool.price) * 100))
+      const markSuggest = canBuy && !suggestedBuy ? (suggestedBuy = true, ' data-suggest=""') : ''
       return `<article class="fb-market-card${owned ? ' owned' : ''}" style="--accent:${tool.color}">
-        <div class="fb-market-icon">${tool.icon}</div>
+        <div class="fb-market-icon" aria-hidden="true">${tool.icon}</div>
         <div class="fb-market-info">
-          <h4>${tool.name}</h4>
-          <p>${tool.desc}</p>
-          <small>解锁：${tool.shopName}</small>
+          <h4>${tool.name} <span class="fb-flow-arrow" aria-hidden="true">➜ ${TOOL_RESULT_ICON[tool.id]}</span></h4>
+          <small>${tool.shopName}</small>
+          ${!owned ? `<div class="fb-coin-bar" aria-label="金币进度${state.coins}比${tool.price}"><i style="width:${ratio}%"></i></div>` : ''}
         </div>
         ${
           owned
             ? `<button type="button" class="fb-go-shop-btn" data-fb="open-shop:${tool.shopId}">去营业 ➜</button>`
-            : `<button type="button" class="fb-buy-btn" data-fb="buy-tool:${tool.id}" ${canBuy ? '' : 'disabled'}>🪙 ${tool.price} 买下来</button>`
+            : `<button type="button" class="fb-buy-btn${canBuy ? '' : ' locked-hint'}" data-fb="${canBuy ? 'buy-tool:' + tool.id : 'need-coins:' + tool.price}"${markSuggest}>🪙 ${tool.price}</button>`
         }
       </article>`
     }).join('')
@@ -154,27 +175,32 @@ export function openFatBunnyHub(
       const hired = state.staff[member.id]
       const hasShop = state.tools[member.requiresTool]
       const canHire = !hired && hasShop && state.coins >= member.price
+      const markSuggest = canHire && !suggestedBuy ? (suggestedBuy = true, ' data-suggest=""') : ''
       return `<article class="fb-market-card staff-card${hired ? ' owned' : ''}">
         <div class="fb-market-icon">${member.icon}</div>
         <div class="fb-market-info">
           <h4>${member.name}</h4>
-          <p>${member.desc}</p>
-          <small>所属：${member.shopName}</small>
+          <small>${member.shopName} · 歇眼分红 +${member.bonus} 🪙</small>
         </div>
         ${
           hired
-            ? `<span class="fb-owned-pill">✓ 已上岗</span>`
+            ? `<span class="fb-owned-pill">✓ 在岗</span>`
             : !hasShop
-              ? `<span class="fb-lock-pill">先买对应工具</span>`
-              : `<button type="button" class="fb-buy-btn" data-fb="hire:${member.id}" ${canHire ? '' : 'disabled'}>🪙 ${member.price} 雇佣</button>`
+              ? `<span class="fb-lock-pill">🔒 先开店</span>`
+              : `<button type="button" class="fb-buy-btn${canHire ? '' : ' locked-hint'}" data-fb="${canHire ? 'hire:' + member.id : 'need-coins:' + member.price}"${markSuggest}>🪙 ${member.price}</button>`
         }
       </article>`
     }).join('')
 
+    const earnBanner = !suggestedBuy
+      ? `<button type="button" class="fb-earn-nudge" data-fb="tab:work" data-suggest="">🌿 派兔兔去护眼打工，挣够金币买工具！ ➜</button>`
+      : ''
+
     return `<div class="fb-buy-panel">
-      <div class="fb-section-head"><h3>🛠️ 买生产工具（打开店铺与创作）</h3><span>不乱买消耗品，买工具自己创造和开店！</span></div>
+      ${earnBanner}
+      <div class="fb-section-head"><h3>🛠️ 买生产工具</h3><span>买下工具就能开「胖兔来了」小店</span></div>
       <div class="fb-market-grid">${toolCards}</div>
-      <div class="fb-section-head"><h3>🐾 雇佣小动物店员（帮你守店分红）</h3></div>
+      <div class="fb-section-head"><h3>🐾 请小动物当帮手</h3></div>
       <div class="fb-market-grid">${staffCards}</div>
     </div>`
   }
@@ -403,17 +429,18 @@ export function openFatBunnyHub(
           <div class="fb-avatar">${tutuPortrait()}</div>
           <div>
             <h2>胖兔来了 · 小小创业屋</h2>
-            <small>护眼打工挣金币 · 买工具开店铺</small>
+            <small>歇眼睛挣金币 · 买工具开小店</small>
           </div>
         </div>
         <div class="fb-header-right">
           <div class="fb-wallet" aria-label="当前有${state.coins}枚胖兔金币">🪙 <b>${state.coins}</b></div>
+          <button type="button" class="fb-ear-btn" data-fb="hear-tab" aria-label="听一听怎么玩">👂</button>
           <button type="button" class="fb-close" data-action="close" aria-label="收起来">${icon('close', 24)}</button>
         </div>
       </header>
       <nav class="fb-tabs" role="tablist" aria-label="胖兔来了功能">
-        <button type="button" data-fb="tab:work" role="tab" aria-selected="${tab === 'work'}">🌿 护眼打工</button>
-        <button type="button" data-fb="tab:buy" role="tab" aria-selected="${tab === 'buy'}">🛠️ 买工具雇人</button>
+        <button type="button" class="${nudgeWork ? 'pulse-tab' : ''}" data-fb="tab:work" role="tab" aria-selected="${tab === 'work'}">🌿 护眼打工</button>
+        <button type="button" data-fb="tab:buy" role="tab" aria-selected="${tab === 'buy'}">🛠️ 买工具</button>
         <button type="button" data-fb="tab:shops" role="tab" aria-selected="${tab === 'shops'}">🏪 胖兔店铺 (${openShopCount}/5)</button>
         <button type="button" data-fb="tab:gallery" role="tab" aria-selected="${tab === 'gallery'}">🏆 展柜</button>
       </nav>
@@ -433,8 +460,35 @@ export function openFatBunnyHub(
         tab = cmd.slice(4) as TabId
         activeShop = null
         step = 'job'
+        nudgeWork = false
         notice = ''
         playFoley('wood', options.sound())
+        if (tab === 'work') options.voice?.('fatBunnyWork')
+        else if (tab === 'buy') options.voice?.('fatBunnyBuy')
+        else if (tab === 'shops') options.voice?.('fatBunnyShops')
+        render()
+        return
+      }
+      if (cmd === 'hear-tab') {
+        if (tab === 'work') options.voice?.(step === 'duration' ? DURATIONS[selectedDuration].voice : 'fatBunnyWork')
+        else if (tab === 'buy') options.voice?.('fatBunnyBuy')
+        else if (tab === 'shops') options.voice?.('fatBunnyShops')
+        else options.voice?.('fatBunnyIntro')
+        return
+      }
+      if (cmd === 'pick-other-job') {
+        step = 'job'
+        playFoley('wood', options.sound())
+        options.voice?.('fatBunnyWork')
+        render()
+        return
+      }
+      if (cmd.startsWith('need-coins:')) {
+        const need = Math.max(1, Number(cmd.slice(11)) - state.coins)
+        nudgeWork = true
+        playFoley('wood', options.sound())
+        options.voice?.('fatBunnyNeedCoins')
+        notice = `🪙 还差 ${need} 枚金币，点左上角「🌿 护眼打工」歇会儿眼睛就能挣到啦！`
         render()
         return
       }
@@ -442,6 +496,7 @@ export function openFatBunnyHub(
         tab = 'buy'
         notice = '先用金币买下对应的生产工具，店铺就立刻开张啦！'
         playFoley('wood', options.sound())
+        options.voice?.('fatBunnyBuy')
         render()
         return
       }
@@ -462,10 +517,6 @@ export function openFatBunnyHub(
       }
       if (cmd === 'hear-work') {
         options.voice?.(step === 'duration' ? DURATIONS[selectedDuration].voice : 'fatBunnyWork')
-        return
-      }
-      if (cmd === 'visit-job') {
-        options.travel?.(JOBS[selectedJob].place)
         return
       }
       if (cmd === 'start-shift') {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {fatBunnyStaff,fatBunnyTools,normalizeFatBunnyState} from '../shared/fat-bunny.mjs'
 
 const base={coins:15,totalEarned:15,restCount:0,restMinutes:0,tools:Object.fromEntries(fatBunnyTools.map(id=>[id,false])),staff:Object.fromEntries(fatBunnyStaff.map(id=>[id,false])),games:[],cakes:[],books:[],toys:[],skateServed:0,activeShift:null}
-const jobs=new Set(['books','dough'])
+const jobs=new Set(['train','boat','balloon','windmill','beacon'])
 
 test('a damaged economy save falls back to its safe starter state',()=>{
   assert.deepEqual(normalizeFatBunnyState(null,base,jobs),base)
@@ -21,7 +21,7 @@ test('shop flags and creations are accepted only with the expected shape',()=>{
 })
 
 test('only known, bounded shifts survive a reload',()=>{
-  const shift={jobId:'books',jobName:'整理绘本架',jobIcon:'📚',startedAt:Date.now()-1000,durationSec:60,reward:14,minutes:1}
+  const shift={jobId:'train',jobName:'小火车送包裹',jobIcon:'🚂',startedAt:Date.now()-1000,durationSec:60,reward:14,minutes:1}
   assert.deepEqual(normalizeFatBunnyState({activeShift:shift},base,jobs).activeShift,shift)
   assert.equal(normalizeFatBunnyState({activeShift:{...shift,jobId:'unknown'}},base,jobs).activeShift,null)
   assert.equal(normalizeFatBunnyState({activeShift:{...shift,durationSec:99999}},base,jobs).activeShift,null)

@@ -118,6 +118,7 @@ function suggestPicture(scope:Element):Element|null{
     if(find('.room-choices'))return (next&&find('[data-part="'+next.part+'"]'))||find('.room-choices button[aria-pressed=false]')
     if(find('.town-work'))return find('[data-suggest]:enabled')||find('.path-stop.lit')||find('[data-town=next]:enabled')||find('[data-town]:enabled')
     if(find('.studio-body'))return find('[data-suggest]:not(:disabled)')||find('[data-studio=pack]:enabled')||find('.picnic-guest:enabled')||find('.picnic-menu button:enabled')||find('.studio-body button[data-studio]:enabled')
+    if(find('.fb-shell'))return find('.fb-shell [data-suggest]:not(:disabled)')||find('.fb-start-work:enabled')||find('.fb-sell-btn:enabled')||find('.fb-buy-btn:not(.locked-hint):enabled')||find('.fb-shop-front.open')||find('.fb-job-card')
     if(round)return (round.place==='market'&&round.picks.length<3&&find('[data-toy="'+round.targets[round.picks.length]+'"]'))||find('.table-actions button:enabled')
     if(find('.arc-controls'))return find('[data-arc=grab]:enabled')||find('[data-arc=again]:enabled')
     return null
@@ -132,7 +133,19 @@ function suggestPicture(scope:Element):Element|null{
   return (next&&find('[data-key="'+next.key+'"]:enabled'))||find('[data-action=play]:enabled')
 }
 function toast(text:string){el('toast').textContent=text;el('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el('toast').classList.remove('visible'),3600)}
-function persist(){return progress.save(save)}
+function bagTotal(){
+  return Object.values(save.life.bag).reduce((sum,count)=>sum+(count>0?count:0),0)+save.life.photos.length
+}
+function syncBagBadge(){
+  const btn=app.querySelector<HTMLButtonElement>('[data-action="bag"]')
+  if(!btn)return
+  const total=bagTotal()
+  let pill=btn.querySelector<HTMLElement>('.tool-badge')
+  if(!total){pill?.remove();return}
+  if(!pill){pill=document.createElement('b');pill.className='tool-badge';pill.setAttribute('aria-hidden','true');btn.append(pill)}
+  pill.textContent=total>9?'9+':String(total)
+}
+function persist(){syncBagBadge();return progress.save(save)}
 function chime(up=false) {
   if(!save.sound)return
   try { soundContext ||= new AudioContext();void soundContext.resume().catch(()=>{}); const oscillator=soundContext.createOscillator(),gain=soundContext.createGain(),start=soundContext.currentTime;oscillator.type='sine';oscillator.frequency.setValueAtTime(up?523:440,start);oscillator.frequency.setValueAtTime(up?698:554,start+.08);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.015);gain.gain.exponentialRampToValueAtTime(.0001,start+.22);oscillator.connect(gain).connect(soundContext.destination);oscillator.start(start);oscillator.stop(start+.24) }catch{}
@@ -178,7 +191,7 @@ function mount(firstGame?:TownKey){
   panelMarkup='';officialMap=false;epoch++;request++;searchId++;street?.dispose();street=undefined;loadingStreet?.dispose();loadingStreet=undefined;room?.destroy();room=undefined;keys.clear();busy=false;searchResults=[];clearTimeout(rewardTimer)
   if(cover&&screen==='setup'){app.innerHTML=welcome(save.sound);guide.point();return}
   if(screen==='setup' && mode==='demo')draft??=new LayoutDraft(save.maps.demo,save.demoRoads)
-  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart)
+  app.innerHTML=screen==='setup'?parentPage():playShell(save.sound,screen==='room'?roomId:null,stageCard(true),roomPart,bagTotal())
   renderPanel()
   if(screen==='room'){void startRoom(epoch,firstGame);return}
   if(mode==='demo'){setupDemo();paintNeighborhood();paintActor();drawTrail()}
@@ -293,25 +306,44 @@ function paintPins(){
 function paintWorkSites(){
   const layer=document.getElementById('work-sites')
   const map=document.getElementById('map-window')
-  if(!layer||!map)return
-  const visible=screen==='setup'&&draft?draft.pins:pins()
-  const drawings=arrangeLandmarks(displayedPlaces().flatMap(id=>visible[id].point?[{id,point:visible[id].point!}]:[]),atlasScale)
-  const width=map.clientWidth,height=map.clientHeight
-  const scale=atlasScale||1
-  const size=innerWidth<600?42:48
-  const occupied:{x:number;y:number}[]=[]
+  const svg=document.querySelector<SVGSVGElement>('#atlas-svg')
+  if(!layer||!map||!svg)return
+  const mapBox=map.getBoundingClientRect()
+  const ctm=svg.getScreenCTM()
+  if(!ctm||mapBox.width<520){
+    layer.hidden=true
+    return
+  }
+  layer.hidden=false
+  const size=36
+  const margin=6
+  const obstacles=[...svg.querySelectorAll('#map-pins .landmark-building, #map-pins .landmark-sign, #map-pins .landmark-example')].map(el=>{
+    const r=el.getBoundingClientRect()
+    return {left:r.left-mapBox.left-4,top:r.top-mapBox.top-4,right:r.right-mapBox.left+4,bottom:r.bottom-mapBox.top+4}
+  })
+  const hits=(x:number,y:number)=>obstacles.some(box=>x+size>box.left&&x<box.right&&y+size>box.top&&y<box.bottom)
   for(const site of WORK_SITES){
-    const button=layer.querySelector<HTMLButtonElement>('[data-work="'+site.id+'"]')
-    const anchor=drawings.get(site.place)??visible[site.place].point
-    if(!button||!anchor)continue
-    let x=anchor[0]*scale+34,y=anchor[1]*scale-104*scale
-    for(let step=0;step<5&&occupied.some(point=>Math.hypot(point.x-x,point.y-y)<size+3);step++){
-      x=anchor[0]*scale+(step%2?-62:34)
-      y=anchor[1]*scale-(104+Math.floor(step/2)*48)*scale
+    const btn=layer.querySelector<HTMLButtonElement>('[data-work="'+site.id+'"]')
+    if(!btn)continue
+    const pt=new DOMPoint(site.point[0],site.point[1]).matrixTransform(ctm)
+    const baseX=pt.x-mapBox.left-size/2
+    const baseY=pt.y-mapBox.top-size/2
+    let bestX=Math.max(margin,Math.min(mapBox.width-size-margin,baseX))
+    let bestY=Math.max(margin,Math.min(mapBox.height-size-margin,baseY))
+    if(hits(bestX,bestY)){
+      let found=false
+      for(let radius=18;radius<=110&&!found;radius+=18){
+        for(let step=0;step<12;step++){
+          const angle=(step*Math.PI)/6
+          const cx=Math.max(margin,Math.min(mapBox.width-size-margin,baseX+Math.cos(angle)*radius))
+          const cy=Math.max(margin,Math.min(mapBox.height-size-margin,baseY+Math.sin(angle)*radius))
+          if(!hits(cx,cy)){bestX=cx;bestY=cy;found=true;break}
+        }
+      }
     }
-    x=Math.max(5,Math.min(width-size-5,x));y=Math.max(5,Math.min(height-size-5,y))
-    occupied.push({x,y})
-    button.style.left=x+'px';button.style.top=y+'px'
+    obstacles.push({left:bestX-4,top:bestY-4,right:bestX+size+4,bottom:bestY+size+4})
+    btn.style.left=bestX.toFixed(1)+'px'
+    btn.style.top=bestY.toFixed(1)+'px'
   }
 }
 function paintActor(){
@@ -985,8 +1017,10 @@ function syncFatBunnyBadge(next:FatBunnyState){
   const btn=app.querySelector<HTMLButtonElement>('[data-action="business"]')
   if(!btn)return
   btn.setAttribute('aria-label','胖兔来了，当前'+next.coins+'枚金币')
-  const span=btn.querySelector('span:last-child')
+  const span=btn.querySelector('span')
   if(span)span.textContent='胖兔来了 · '+next.coins+'🪙'
+  const num=btn.querySelector('.fb-pill-num')
+  if(num)num.textContent=String(next.coins)
 }
 function openFatBunny(initialTab:'work'|'buy'|'shops'|'gallery'='work',jobId?:string){
   if(isEyeFrozen()||isPlaytimeBlocked())return
@@ -996,7 +1030,6 @@ function openFatBunny(initialTab:'work'|'buy'|'shops'|'gallery'='work',jobId?:st
     sound:()=>save.sound,
     voice,
     parentOverride:parentForShift,
-    travel:place=>{close();void go(place)},
     onStateChange:syncFatBunnyBadge
   },initialTab,jobId)
 }

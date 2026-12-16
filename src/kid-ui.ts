@@ -11,14 +11,15 @@ export const desktopBoard=matchMedia('(min-width:1000px) and (min-height:600px)'
 
 
 export const button=(action:string,inside:string,cls='',extra='')=>'<button type="button" data-action="'+action+'" class="'+cls+'" '+extra+'>'+inside+'</button>'
-export function tool(action:string,symbol:string,label:string) {
+export function tool(action:string,symbol:string,label:string,badge=0) {
   const hints:Record<string,string>={return:'guideStreet',bag:'guideBag',diary:'guideDiary'}
   if(action==='business'){
     const coins=loadFatBunny().coins
-    return button(action,'<span class="fb-pill-coin" aria-hidden="true">🏪</span><span>'+label+' · '+coins+'🪙</span>','kid-tool fat-bunny-tool','aria-label="'+label+'，当前'+coins+'枚金币"')
+    return button(action,'<i class="fb-pill-coin" aria-hidden="true">🏪</i><span>'+label+' · '+coins+'🪙</span><b class="fb-pill-num" aria-hidden="true">'+coins+'</b>','kid-tool fat-bunny-tool','aria-label="'+label+'，当前'+coins+'枚金币"')
   }
   const art=action==='bag'?sticker('bag',28):action==='diary'?sticker('album',28):icon(symbol,21)
-  return button(action,art+'<span>'+label+'</span>','kid-tool','aria-label="'+label+'"'+(hints[action]?' data-guide="'+hints[action]+'"':''))
+  const count=badge>0?'<b class="tool-badge" aria-hidden="true">'+(badge>9?'9+':badge)+'</b>':''
+  return button(action,art+'<span>'+label+'</span>'+count,'kid-tool','aria-label="'+label+'"'+(hints[action]?' data-guide="'+hints[action]+'"':''))
 }
 export function playHeader(sound:boolean){
   return '<header class="play-header"><div class="play-brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" alt=""><strong>兔兔漫游记</strong></div><div class="play-tools">'+
@@ -46,13 +47,13 @@ export function roomTabs(room:Place,part:number){
   const more=interiors[room].length>2?button('rooms','<b aria-hidden="true">▦</b><span>选房间</span>','room-tab room-picker','aria-label="选房间" data-guide="guideRooms"'):''
   return roomTab(room,0,part)+roomTab(room,Math.max(1,part),part)+more
 }
-export function playShell(sound:boolean,room:Place|null,stage:string,part=0){
+export function playShell(sound:boolean,room:Place|null,stage:string,part=0,bagCount=0){
   const name=room?places[room].name:'想去哪儿？'
   const roomMenu=room?'<nav class="room-menu" aria-label="选择房间">'+roomTabs(room,part)+'</nav>':''
   return '<div class="kid-page '+(room?'in-room':'on-street')+'">'+playHeader(sound)+'<article class="play-book" data-theme="'+(room||'world')+'"><header class="story-heading">'+
     '<div class="story-title">'+(room?sticker(room,42):icon('compass',32))+'<h1>'+name+'</h1></div><div class="story-nav">'+
     (room?tool('return','back','上街'):'')+button('hear','<span aria-hidden="true">👂</span>','replay listen-again','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
-    '<div id="reward" class="reward" role="status" aria-live="polite"></div></div><div id="side" class="toy-dock" aria-label="'+(room?'可以玩的活动':'想去的地点')+'"></div></article><div class="pocket-tools">'+tool('bag','bag','书包')+tool('diary','journal','贴纸')+tool('business','store','胖兔来了')+'</div><span id="caption" class="visually-hidden" role="status"></span></div>'
+    '<div id="reward" class="reward" role="status" aria-live="polite"></div></div><div id="side" class="toy-dock" aria-label="'+(room?'可以玩的活动':'想去的地点')+'"></div></article><div class="pocket-tools">'+tool('bag','bag','书包',bagCount)+tool('diary','journal','贴纸')+tool('business','store','胖兔来了')+'</div><span id="caption" class="visually-hidden" role="status"></span></div>'
 }
 export function destinationDock(active:Place|null,ride:boolean,door:Place|null,ready:boolean,walking:boolean,list:readonly Place[]){
   const cards=list.map((id,index)=>{

@@ -62,12 +62,11 @@ export type StaffDef = {
 
 export type JobDef = {
   id: string
-  place: 'school'|'restaurant'|'botanic'|'mall'|'supermarket'|'market'|'hospital'|'theater'|'woods'|'stadium'
   name: string
   icon: string
   desc: string
   color: string
-  voice: 'job-books'|'job-dough'|'job-flowers'|'job-skates'|'job-gifts'|'job-basket'|'job-tidy'|'job-tickets'|'job-acorns'|'job-sports'
+  voice: 'restJob-train'|'restJob-boat'|'restJob-balloon'|'restJob-windmill'|'restJob-beacon'
 }
 
 export const TOOLS: readonly ToolDef[] = [
@@ -171,16 +170,11 @@ export const STAFF: readonly StaffDef[] = [
 ]
 
 export const JOBS: readonly JobDef[] = [
-  { id: 'books', place: 'school', name: '整理绘本架', icon: '📚', desc: '把书架理得整整齐齐', color: '#e6b873', voice: 'job-books' },
-  { id: 'dough', place: 'restaurant', name: '帮奶奶揉面', icon: '🥐', desc: '揉出软绵绵的面团', color: '#e69d85', voice: 'job-dough' },
-  { id: 'flowers', place: 'botanic', name: '给花房浇水', icon: '🌻', desc: '让小花喝饱甜甜水', color: '#8ab886', voice: 'job-flowers' },
-  { id: 'skates', place: 'mall', name: '擦亮轮滑鞋', icon: '🛼', desc: '把轮子擦得亮晶晶', color: '#79b2be', voice: 'job-skates' },
-  { id: 'gifts', place: 'supermarket', name: '打包小礼盒', icon: '🎁', desc: '系上漂亮的蝴蝶结', color: '#b492c6', voice: 'job-gifts' },
-  { id: 'basket', place: 'market', name: '装好小菜篮', icon: '🧺', desc: '把蔬菜水果装得满满的', color: '#b79955', voice: 'job-basket' },
-  { id: 'tidy', place: 'hospital', name: '给小病人送玩具', icon: '🧸', desc: '送一个暖暖的小熊抱抱', color: '#79aa9c', voice: 'job-tidy' },
-  { id: 'tickets', place: 'theater', name: '分发演出票', icon: '🎟️', desc: '把票根递给来看戏的朋友', color: '#cc8293', voice: 'job-tickets' },
-  { id: 'acorns', place: 'woods', name: '帮松鼠收松果', icon: '🌰', desc: '把松果放进小树洞', color: '#a3845a', voice: 'job-acorns' },
-  { id: 'sports', place: 'stadium', name: '擦亮小奖牌', icon: '🏅', desc: '把奖牌擦得闪闪发光', color: '#e4ae56', voice: 'job-sports' },
+  { id: 'train', name: '小火车送包裹', icon: '🚂', desc: '坐绿皮火车远行送货，等它开回来', color: '#6ba37d', voice: 'restJob-train' },
+  { id: 'boat', name: '小帆船河边送信', icon: '⛵', desc: '顺着小河慢慢漂呀漂，去河对面送信', color: '#5fa4ba', voice: 'restJob-boat' },
+  { id: 'balloon', name: '热气球看云朵', icon: '🎈', desc: '飞到蓝天白云边报天气，抬头看看窗外', color: '#e28b6b', voice: 'restJob-balloon' },
+  { id: 'windmill', name: '风车草坪晒果干', icon: '🌾', desc: '风车慢慢转，等阳光把果干晒香香', color: '#cfa052', voice: 'restJob-windmill' },
+  { id: 'beacon', name: '小镇晚安广播亭', icon: '📻', desc: '给小动物播温柔音乐，闭眼歇一会儿', color: '#8f7eb8', voice: 'restJob-beacon' },
 ]
 
 export const DURATIONS = [

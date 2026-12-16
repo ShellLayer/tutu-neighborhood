@@ -65,6 +65,7 @@
 }
 @media(max-width:999px) and (orientation:portrait){
   .on-street:has(.all-places) {position:relative}
+  .kid-page.on-street:has(.all-places) .play-book {margin-top:0}
   .kid-page.on-street:has(.all-places)>.pocket-tools {position:absolute;right:65px;top:65px;margin:0;z-index:2;gap:3px}
   .on-street:has(.all-places)>.pocket-tools .kid-tool {min-width:44px;padding:4px}
   .on-street:has(.all-places)>.pocket-tools .kid-tool>span {display:none}
