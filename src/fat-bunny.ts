@@ -7,6 +7,7 @@ import {PREP_GAMES,mountRestPrep,prepImage,restJobIcon,type PrepJob} from './res
 import {
   DURATIONS,
   JOBS,
+  REST_ACTIVITIES,
   STAFF,
   STORE_BOOKS,
   TOOLS,
@@ -67,6 +68,7 @@ export function openFatBunnyHub(
   let selectedJob = 0
   let selectedDuration = 1
   let selectedPrep = 0
+  let selectedRest = 0
   let step: 'job'|'game'|'duration'|'play'|'ready' = initialJob ? 'game' : 'job'
   let notice = ''
   let printing = false
@@ -81,7 +83,7 @@ export function openFatBunnyHub(
   let skateCustomer = 0, skateColor = 0, skateGear = 0
 
   dialog.classList.add('fat-bunny-dialog')
-  dialog.setAttribute('aria-label', '胖兔来了 · 创业与护眼打工')
+  dialog.setAttribute('aria-label', '胖兔来了 · 创业与生活休息')
   if (initialJob) {
     const index = JOBS.findIndex(job => job.id === initialJob)
     if (index >= 0) selectedJob = index
@@ -123,8 +125,8 @@ export function openFatBunnyHub(
         </button>`,
     ).join('')
     const staffTip = div.total
-      ? `<p class="fb-staff-bonus">✨ 小店员也会一起守店，歇眼结束额外分红 <b>+${div.total} 🪙</b>（共得 <b>+${dur.reward + div.total} 🪙</b>）</p>`
-      : `<p class="fb-staff-bonus">🌿 打工不是玩游戏，是派兔兔出门干活、让小眼睛看看远处歇一会儿！</p>`
+      ? `<p class="fb-staff-bonus">✨ 小店员也会一起守店，休息结束额外分红 <b>+${div.total} 🪙</b>（共得 <b>+${dur.reward + div.total} 🪙</b>）</p>`
+      : `<p class="fb-staff-bonus">🌿 打工不是玩游戏，是派兔兔出门干活，你挑一种喜欢的方式离开屏幕休息一下！</p>`
 
     if (step === 'play') return '<div class="fb-work-panel"><div class="prep-play-host"></div></div>'
 
@@ -135,14 +137,17 @@ export function openFatBunnyHub(
     </div>`
 
     if (step === 'ready') {
+      const rest = REST_ACTIVITIES[selectedRest]
       return `<div class="fb-work-panel">${banner}
         <div class="prep-ready">
           <img src="${prepImage(prep.id)}" alt="${prep.name}完成啦">
           <div class="prep-ready-badge">✓ 准备好啦</div>
-          <p>现在派兔兔出门，小眼睛休息 ${dur.label}，回来领 ${dur.reward + div.total} 🪙</p>
+          <h3>这段时间，你想去做什么？</h3>
+          <div class="rest-activity-grid">${REST_ACTIVITIES.map((activity,index)=>`<button type="button" class="rest-activity${index===selectedRest?' selected':''}" data-fb="rest:${index}" aria-pressed="${index===selectedRest}"><span>${activity.icon}</span><b>${activity.name}</b></button>`).join('')}</div>
+          <p>兔兔出门 ${dur.label}，你去「${rest.name}」，回来领 ${dur.reward + div.total} 🪙</p>
           <button type="button" class="fb-start-work" data-fb="start-shift" data-suggest="">
             <span class="fb-start-job-icon">${job.icon}</span><span>${dur.icon}</span>
-            <b>派兔兔出发 · 歇眼睛</b><span class="fb-start-coins">+${dur.reward + div.total} 🪙</span>
+            <b>派兔兔出发 · ${rest.icon} ${rest.name}</b><span class="fb-start-coins">+${dur.reward + div.total} 🪙</span>
           </button>
           <button type="button" class="prep-back-game" data-fb="begin-prep">再玩一次准备游戏</button>
         </div>${staffTip}</div>`
@@ -202,7 +207,7 @@ export function openFatBunnyHub(
         <div class="fb-market-icon">${member.icon}</div>
         <div class="fb-market-info">
           <h4>${member.name}</h4>
-          <small>${member.shopName} · 歇眼分红 +${member.bonus} 🪙</small>
+          <small>${member.shopName} · 休息分红 +${member.bonus} 🪙</small>
         </div>
         ${
           hired
@@ -215,7 +220,7 @@ export function openFatBunnyHub(
     }).join('')
 
     const earnBanner = !suggestedBuy
-      ? `<button type="button" class="fb-earn-nudge" data-fb="tab:work" data-suggest="">🌿 派兔兔去护眼打工，挣够金币买工具！ ➜</button>`
+      ? `<button type="button" class="fb-earn-nudge" data-fb="tab:work" data-suggest="">🌿 派兔兔去休息打工，挣够金币买工具！ ➜</button>`
       : ''
 
     return `<div class="fb-buy-panel">
@@ -423,8 +428,8 @@ export function openFatBunnyHub(
 
     return `<div class="fb-gallery-panel">
       <div class="fb-stats-strip">
-        <div><b>${state.restCount}</b><span>护眼打工次数</span></div>
-        <div><b>${state.restMinutes} 分钟</b><span>累计歇眼时长</span></div>
+        <div><b>${state.restCount}</b><span>休息打工次数</span></div>
+        <div><b>${state.restMinutes} 分钟</b><span>累计休息时长</span></div>
         <div><b>${state.totalEarned} 🪙</b><span>累计挣到金币</span></div>
       </div>
       ${renderList('💻 制作并卖出的游戏', state.games, '买到小电脑就可以制作兔兔的第一款游戏啦！')}
@@ -453,7 +458,7 @@ export function openFatBunnyHub(
           <div class="fb-avatar">${tutuPortrait()}</div>
           <div>
             <h2>胖兔来了</h2>
-            <small>歇眼睛挣金币 · 买工具开小店</small>
+            <small>休息挣金币 · 买工具开小店</small>
           </div>
         </div>
         <div class="fb-header-right">
@@ -463,7 +468,7 @@ export function openFatBunnyHub(
         </div>
       </header>
       <nav class="fb-tabs" role="tablist" aria-label="胖兔来了功能">
-        <button type="button" class="${nudgeWork ? 'pulse-tab' : ''}" data-fb="tab:work" role="tab" aria-selected="${tab === 'work'}">🌿 护眼打工</button>
+        <button type="button" class="${nudgeWork ? 'pulse-tab' : ''}" data-fb="tab:work" role="tab" aria-selected="${tab === 'work'}">🌿 休息打工</button>
         <button type="button" data-fb="tab:buy" role="tab" aria-selected="${tab === 'buy'}">🛠️ 买工具</button>
         <button type="button" data-fb="tab:shops" role="tab" aria-selected="${tab === 'shops'}">🏪 胖兔店铺 (${openShopCount}/5)</button>
         <button type="button" data-fb="tab:gallery" role="tab" aria-selected="${tab === 'gallery'}">🏆 展柜</button>
@@ -482,7 +487,7 @@ export function openFatBunnyHub(
         voice: cue => options.voice?.(cue),
         onComplete: () => {
           step = 'ready'
-          options.voice?.('prepReady')
+          options.voice?.('restChoose')
           render()
         },
       })
@@ -510,7 +515,7 @@ export function openFatBunnyHub(
         return
       }
       if (cmd === 'hear-tab') {
-        if (tab === 'work') options.voice?.(step === 'play' ? PREP_GAMES[JOBS[selectedJob].id as PrepJob][selectedPrep].cue : step === 'duration' ? DURATIONS[selectedDuration].voice : step === 'game' ? 'prepChoose' : 'fatBunnyWork')
+        if (tab === 'work') options.voice?.(step === 'play' ? PREP_GAMES[JOBS[selectedJob].id as PrepJob][selectedPrep].cue : step === 'duration' ? DURATIONS[selectedDuration].voice : step === 'game' ? 'prepChoose' : step === 'ready' ? 'restChoose' : 'fatBunnyWork')
         else if (tab === 'buy') options.voice?.('fatBunnyBuy')
         else if (tab === 'shops') options.voice?.('fatBunnyShops')
         else options.voice?.('fatBunnyIntro')
@@ -528,7 +533,7 @@ export function openFatBunnyHub(
         nudgeWork = true
         playFoley('wood', options.sound())
         options.voice?.('fatBunnyNeedCoins')
-        notice = `🪙 还差 ${need} 枚金币，点左上角「🌿 护眼打工」歇会儿眼睛就能挣到啦！`
+        notice = `🪙 还差 ${need} 枚金币，点左上角「🌿 休息打工」休息一下就能挣到啦！`
         render()
         return
       }
@@ -572,7 +577,14 @@ export function openFatBunnyHub(
       }
       if (cmd === 'skip-prep') {
         step = 'ready'
-        options.voice?.('prepReady')
+        options.voice?.('restChoose')
+        render()
+        return
+      }
+      if (cmd.startsWith('rest:')) {
+        selectedRest = Number(cmd.slice(5))
+        playFoley('snap', options.sound())
+        options.voice?.(REST_ACTIVITIES[selectedRest].cue)
         render()
         return
       }
@@ -598,6 +610,7 @@ export function openFatBunnyHub(
           durationSec: dur.minutes * 60,
           reward: dur.reward,
           minutes: dur.minutes,
+          breakId: REST_ACTIVITIES[selectedRest].id,
         }
         state.activeShift = shift
         commit()

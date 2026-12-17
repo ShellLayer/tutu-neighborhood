@@ -740,6 +740,15 @@
 .fb-trophy i { font-style: normal; font-size: 17px; }
 .fb-empty-tip { margin: 0; font-size: 13px; color: #847765; }
 
+.rest-activity-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;margin:3px 0 6px}
+.rest-activity {min-height:88px;padding:8px 5px;border:2px solid #c9bb99;border-radius:17px;background:#fffdf4;display:grid;place-items:center;gap:4px;color:#4e4938}
+.rest-activity>span {font-size:33px;line-height:1}
+.rest-activity>b {font-size:13px}
+.rest-activity.selected {border-color:#4f8e61;background:#e3f3db;box-shadow:0 0 0 3px #cde6c4;color:#2f5d3b}
+.eye-break-activity {display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;padding:5px 13px;border-radius:999px;background:#eef5df;border:1.5px solid #9eb78d;color:#3d633f}
+.eye-break-activity>span {font-size:28px;line-height:1}
+.eye-break-activity>b {font-size:16px}
+
 .eye-freeze-overlay {
   position: fixed;
   inset: 0;
@@ -944,6 +953,8 @@
   .fb-brand h2 {font-size:18px;white-space:nowrap}
   .fb-brand small {display:none}
   .fb-wallet {font-size:16px;padding:6px 9px}
+  .rest-activity-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .rest-activity {min-height:76px}
   .fb-tabs { grid-template-columns: repeat(2, 1fr); }
   .fb-dur-row { grid-template-columns: repeat(2, 1fr); }
   .fb-market-grid { grid-template-columns: 1fr; }

@@ -28,7 +28,8 @@ export function normalizeFatBunnyState(value,base,jobIds){
     typeof shift.durationSec==='number'&&Number.isFinite(shift.durationSec)&&shift.durationSec>=1&&shift.durationSec<=3600&&
     typeof shift.reward==='number'&&Number.isInteger(shift.reward)&&shift.reward>=0&&shift.reward<=10000&&
     typeof shift.minutes==='number'&&Number.isInteger(shift.minutes)&&shift.minutes>=1&&shift.minutes<=60
-      ?{jobId:shift.jobId,jobName:shift.jobName,jobIcon:shift.jobIcon,startedAt:shift.startedAt,durationSec:shift.durationSec,reward:shift.reward,minutes:shift.minutes}
+      ?{jobId:shift.jobId,jobName:shift.jobName,jobIcon:shift.jobIcon,startedAt:shift.startedAt,durationSec:shift.durationSec,reward:shift.reward,minutes:shift.minutes,
+        ...(['distance','water','toilet','walk','stretch'].includes(shift.breakId)?{breakId:shift.breakId}:{})}
       :null
   return {
     ...base,

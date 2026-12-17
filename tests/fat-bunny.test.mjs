@@ -27,3 +27,9 @@ test('only known, bounded shifts survive a reload',()=>{
   assert.equal(normalizeFatBunnyState({activeShift:{...shift,durationSec:99999}},base,jobs).activeShift,null)
   assert.equal(normalizeFatBunnyState({activeShift:{...shift,reward:-14}},base,jobs).activeShift,null)
 })
+
+test('a chosen life-break activity survives reload and invalid values are ignored',()=>{
+  const shift={jobId:'boat',jobName:'小帆船河边送信',jobIcon:'⛵',startedAt:Date.now()-1000,durationSec:180,reward:16,minutes:3,breakId:'water'}
+  assert.equal(normalizeFatBunnyState({activeShift:shift},base,jobs).activeShift.breakId,'water')
+  assert.equal('breakId' in normalizeFatBunnyState({activeShift:{...shift,breakId:'unknown'}},base,jobs).activeShift,false)
+})

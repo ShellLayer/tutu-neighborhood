@@ -9,7 +9,7 @@
 .prep-duration-actions .fb-start-work>span:last-child {font-size:13px;opacity:.88}
 .prep-skip,.prep-back-game {min-height:46px;padding:7px 14px;border:1.5px solid #b7b397;border-radius:14px;background:#f7f5e9;color:#52624d;font-weight:750}
 .prep-ready {display:grid;justify-items:center;gap:9px;text-align:center}
-.prep-ready>img {width:min(100%,360px);height:190px;object-fit:cover;border-radius:20px;border:3px solid #fff8df;box-shadow:0 4px 12px #59482c33}
+.prep-ready>img {width:min(100%,300px);height:120px;object-fit:cover;border-radius:20px;border:3px solid #fff8df;box-shadow:0 4px 12px #59482c33}
 .prep-ready-badge {padding:5px 13px;border-radius:999px;background:#e0f1d8;border:1.5px solid #6a9c70;color:#336441;font-weight:800}
 .prep-ready>p {margin:0;color:#66563e;font-size:14px}
 .prep-ready .fb-start-work {max-width:650px}

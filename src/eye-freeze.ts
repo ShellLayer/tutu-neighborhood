@@ -4,18 +4,12 @@ import { stopVoice } from './voice'
 import { radio } from './home-radio'
 import {
   loadFatBunny,
+  REST_ACTIVITIES,
   saveFatBunny,
   staffDividend,
   type ActiveShift,
   type FatBunnyState,
 } from './fat-bunny-store'
-
-const EYE_TIPS = [
-  '小眼睛看看窗外远处的绿树或蓝天吧 🌿',
-  '轻轻眨一眨眼睛，伸个大大的懒腰 🙆‍♀️',
-  '喝一口温水，走一走，让眼睛休息一下 💧',
-  '看看房间里远处的东西，兔兔正在努力挣金币哦 👀',
-]
 
 let overlay: HTMLElement | null = null
 let tickTimer = 0
@@ -58,6 +52,7 @@ export function mountEyeFreeze(
   cleanupLock()
   stopVoice()
   radio.pause()
+  const activity = REST_ACTIVITIES.find(item => item.id === shift.breakId) ?? REST_ACTIVITIES[0]
 
   const appRoot = document.getElementById('app')
   if (appRoot) appRoot.inert = true
@@ -74,13 +69,14 @@ export function mountEyeFreeze(
   root.className = 'eye-freeze-overlay'
   root.setAttribute('role', 'dialog')
   root.setAttribute('aria-modal', 'true')
-  root.setAttribute('aria-label', '兔兔正在打工，护眼休息模式')
+  root.setAttribute('aria-label', `兔兔正在打工，${activity.name}休息中`)
 
   const circumference = 2 * Math.PI * 66
   root.innerHTML = `<div class="eye-freeze-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="eye-freeze-card">
-      <div class="eye-badge">🌿 护眼冷冻模式 · 休息眼睛中</div>
-      <button type="button" class="eye-hear-btn" aria-label="再听一遍护眼提示">👂</button>
+      <div class="eye-badge">🌿 休息打工模式 · 离开屏幕中</div>
+      <button type="button" class="eye-hear-btn" aria-label="再听一遍休息提示">👂</button>
+      <div class="eye-break-activity"><span>${activity.icon}</span><b>${activity.name}</b></div>
       <div class="eye-stage">
         <div class="eye-ring-wrap">
           <svg class="eye-ring" viewBox="0 0 156 156" aria-hidden="true">
@@ -94,11 +90,11 @@ export function mountEyeFreeze(
         <div class="eye-clock" aria-live="off">${formatClock(shift.durationSec)}</div>
       </div>
       <h2>兔兔出发「${shift.jobName}」啦！</h2>
-      <p class="eye-tip">${EYE_TIPS[0]}</p>
+      <p class="eye-tip">${activity.tips[0]}</p>
       <p class="eye-lock-note">按设备真实时间计时，锁屏或待机也算休息；醒来后自动结算工资。</p>
       <div class="eye-reward-box" hidden></div>
       <div class="eye-parent-bar">
-        <button type="button" class="eye-parent-unlock" aria-label="家长输入四位家长码可提前结束护眼休息">
+        <button type="button" class="eye-parent-unlock" aria-label="家长输入四位家长码可提前结束休息">
           <span class="unlock-fill"></span>
           <b>🔐 找家长 · 输入家长码</b>
         </button>
@@ -117,8 +113,8 @@ export function mountEyeFreeze(
   const parentBar = root.querySelector<HTMLElement>('.eye-parent-bar')!
   const unlockBtn = root.querySelector<HTMLButtonElement>('.eye-parent-unlock')!
   const hearBtn = root.querySelector<HTMLButtonElement>('.eye-hear-btn')!
-  hearBtn.addEventListener('click', () => voice?.('eyeResting'))
-  voice?.('eyeResting')
+  hearBtn.addEventListener('click', () => voice?.(activity.cue))
+  voice?.(activity.cue)
 
   let finished = false
   let parentRequested = false
@@ -143,8 +139,8 @@ export function mountEyeFreeze(
     saveFatBunny(state)
     voice?.('fatBunnyPayday')
 
-    heading.textContent = '打工完成，发工资啦！🎉'
-    tipEl.textContent = '小眼睛休息得好棒！快收下胖兔金币去买生产工具吧！'
+    heading.textContent = `${activity.icon} ${activity.name}完成，发工资啦！`
+    tipEl.textContent = `获得「${activity.name}小达人」徽章！休息和打工都完成啦！`
     lockNote.hidden = true
     parentBar.hidden = true
     const staffRows = dividend.lines
@@ -174,8 +170,8 @@ export function mountEyeFreeze(
     clockEl.textContent = formatClock(remaining)
     const ratio = Math.max(0, Math.min(1, elapsedSec / shift.durationSec))
     ringFill.style.strokeDashoffset = (circumference * ratio).toFixed(1)
-    const tipIdx = Math.floor(elapsedSec / 12) % EYE_TIPS.length
-    if (tipEl.textContent !== EYE_TIPS[tipIdx]) tipEl.textContent = EYE_TIPS[tipIdx]
+    const tipIdx = Math.floor(elapsedSec / 12) % activity.tips.length
+    if (tipEl.textContent !== activity.tips[tipIdx]) tipEl.textContent = activity.tips[tipIdx]
   }
 
   unlockBtn.addEventListener('click', () => {

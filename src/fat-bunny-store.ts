@@ -1,6 +1,7 @@
 export type ToolId = 'computer' | 'oven' | 'stationery' | 'printer3d' | 'skateRack'
 export type StaffId = 'bearChef' | 'catLibrarian' | 'monkeyMaker' | 'dogCoach'
 export type ShopId = 'studio' | 'cake' | 'book' | 'toy' | 'skate'
+export type RestActivityId = 'distance' | 'water' | 'toilet' | 'walk' | 'stretch'
 
 export type MadeItem = {
   id: string
@@ -20,7 +21,16 @@ export type ActiveShift = {
   durationSec: number
   reward: number
   minutes: number
+  breakId?: RestActivityId
 }
+
+export const REST_ACTIVITIES: readonly {id:RestActivityId;name:string;icon:string;cue:Cue;tips:readonly string[]}[] = [
+  {id:'distance',name:'看看远方',icon:'🌳',cue:'rest-distance',tips:['看看窗外远处的大树或房子吧。','轻轻眨眨眼，找找远处的新东西。','看完远处，也可以起来慢慢走一走。']},
+  {id:'water',name:'喝点水',icon:'🥛',cue:'rest-water',tips:['去喝几口水，慢慢喝，不着急。','喝完把杯子放好，再伸个懒腰。','也可以和家人一起喝点水。']},
+  {id:'toilet',name:'上个厕所',icon:'🚽',cue:'rest-toilet',tips:['需要时去上个厕所，可以请大人陪你。','便后记得冲水，再把小手洗干净。','回来后可以喝口水、看看远处。']},
+  {id:'walk',name:'散散步',icon:'🚶',cue:'rest-walk',tips:['和家人在屋里或楼下慢慢走一走。','抬头看看周围的树、云朵和房子。','不着急，慢慢走，数一数小脚步。']},
+  {id:'stretch',name:'伸伸懒腰',icon:'🙆',cue:'rest-stretch',tips:['伸伸手，动动肩膀，慢慢抬抬腿。','像小树一样向上伸一伸，不蹦蹦跳。','做完可以看看远处，喝几口水。']},
+] as const
 
 export type FatBunnyState = {
   coins: number
@@ -132,7 +142,7 @@ export const STAFF: readonly StaffDef[] = [
     shopName: '胖兔来了 蛋糕店',
     bonus: 2,
     requiresTool: 'oven',
-    desc: '帮蛋糕店烤蛋糕，每次护眼打工额外分红 +2 🪙',
+    desc: '帮蛋糕店烤蛋糕，每次休息打工额外分红 +2 🪙',
   },
   {
     id: 'catLibrarian',
@@ -143,7 +153,7 @@ export const STAFF: readonly StaffDef[] = [
     shopName: '胖兔来了 书店',
     bonus: 2,
     requiresTool: 'stationery',
-    desc: '帮书店整理绘本，每次护眼打工额外分红 +2 🪙',
+    desc: '帮书店整理绘本，每次休息打工额外分红 +2 🪙',
   },
   {
     id: 'monkeyMaker',
@@ -154,7 +164,7 @@ export const STAFF: readonly StaffDef[] = [
     shopName: '胖兔来了 玩具店',
     bonus: 3,
     requiresTool: 'printer3d',
-    desc: '帮玩具店打印涂色，每次护眼打工额外分红 +3 🪙',
+    desc: '帮玩具店打印涂色，每次休息打工额外分红 +3 🪙',
   },
   {
     id: 'dogCoach',
@@ -165,7 +175,7 @@ export const STAFF: readonly StaffDef[] = [
     shopName: '胖兔来了 轮滑店',
     bonus: 2,
     requiresTool: 'skateRack',
-    desc: '教大家滑轮滑，每次护眼打工额外分红 +2 🪙',
+    desc: '教大家滑轮滑，每次休息打工额外分红 +2 🪙',
   },
 ]
 
@@ -253,4 +263,5 @@ export function makeId(prefix: string) {
   return `${prefix}-${rand}`
 }
 import { normalizeFatBunnyState } from '../shared/fat-bunny.mjs'
+import type { Cue } from './voice'
 

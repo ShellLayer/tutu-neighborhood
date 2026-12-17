@@ -31,5 +31,5 @@ export function walletNotice(price:number){
 }
 
 export function earnCoinsButton(){
-  return '<button type="button" class="wallet-earn" data-action="business" aria-label="去护眼打工挣金币">🌿 去护眼打工挣金币</button>'
+  return '<button type="button" class="wallet-earn" data-action="business" aria-label="去休息打工挣金币">🌿 去休息打工挣金币</button>'
 }
