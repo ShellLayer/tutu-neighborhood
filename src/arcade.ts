@@ -3,6 +3,7 @@ import { sticker, stickerAt } from './stickers'
 import { itemNames, type ClawPrize } from './state'
 import type { Cue } from './voice'
 import { spriteAt, type ToyItem } from './picnic-art'
+import {earnCoinsButton,refundCoins,spendCoins,walletBalance,walletPrices} from './wallet'
 
 type Game = 'clawGame' | 'skateGame'
 type Hooks = { voice:(cue:Cue)=>void; bell:()=>void; prize:(prize:ClawPrize)=>boolean; lap:()=>void }
@@ -61,7 +62,7 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
   const node=<T extends Element=HTMLElement>(selector:string)=>dialog.querySelector<T>(selector)!
   function controls(){
     return claw?
-      button('left','向左',arrow(180))+button('grab','抓！',sticker('clawGame',31),true)+button('right','向右',arrow(0)):
+      button('left','向左',arrow(180))+button('grab',`抓！${walletPrices.clawPlay} 🪙`,sticker('clawGame',31),true)+button('right','向右',arrow(0)):
       button('up','往上滑',arrow(-90))+button('down','往下滑',arrow(90))
   }
   function drawGate(){
@@ -80,6 +81,7 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
       <div class="arc-result" hidden role="status"></div></div>
       <div class="arc-foot"><div class="arc-count" role="status"></div><div class="arc-controls">${controls()}</div></div>`
     if(!claw)drawGate()
+    else node('.arc-count').textContent=`每次 ${walletPrices.clawPlay} 🪙 · 余额 ${walletBalance()} 🪙`
     if(!dialog.open)dialog.showModal()
     node<HTMLButtonElement>(claw?'[data-arc="grab"]':'[data-arc="up"]').focus({preventScroll:true})
     speak(game);frame=requestAnimationFrame(tick)
@@ -111,7 +113,7 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
       setPosition(held,carriage,hinge+8+Math.max(0,t-1.64)*500)
     }
     if(t>=1.94){
-      if(!hooks.prize(toys[slot])){speak('inventoryFull');finish('bag','书包装满啦');return}
+      if(!hooks.prize(toys[slot])){refundCoins(walletPrices.clawPlay);speak('inventoryFull');finish('bag','书包装满啦，金币已退回');return}
       speak((['prizeBunny','prizePanda','prizeCandy'] as const)[slot])
       finish(toys[slot],itemNames[toys[slot]]+'到手啦')
     }
@@ -153,7 +155,20 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
     if(claw&&elapsed<0){
       if(action==='left')slot=Math.max(0,slot-1)
       if(action==='right')slot=Math.min(2,slot+1)
-      if(action==='grab'){elapsed=0;dialog.querySelectorAll<HTMLButtonElement>('.arc-controls button').forEach(btn=>btn.disabled=true)}
+      if(action==='grab'){
+        const payment=spendCoins(walletPrices.clawPlay,'玩一次抓娃娃')
+        if(!payment.ok){
+          done=true
+          const result=node('.arc-result')
+          result.hidden=false
+          result.innerHTML=`<b>还差 ${payment.missing} 🪙</b>`+earnCoinsButton()
+          node('.arc-controls').innerHTML=button('exit','先回去',icon('check',23))
+          speak('fatBunnyNeedCoins')
+          return
+        }
+        node('.arc-count').textContent=`已付 ${walletPrices.clawPlay} 🪙 · 余额 ${payment.balance} 🪙`
+        elapsed=0;dialog.querySelectorAll<HTMLButtonElement>('.arc-controls button').forEach(btn=>btn.disabled=true)
+      }
     }
     if(!claw){if(action==='up')lane=Math.max(0,lane-1);if(action==='down')lane=Math.min(2,lane+1)}
   }

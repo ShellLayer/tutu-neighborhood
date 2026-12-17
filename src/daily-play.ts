@@ -5,6 +5,7 @@ import { sticker } from './stickers'
 import { control, type Table } from './studio-controls'
 import { actorImage } from './travel-outfit'
 import { carriedArt, itemArt, spriteAt } from './picnic-art'
+import {earnCoinsButton,spendCoins,walletBalance,walletPrices} from './wallet'
 
 const action=(key:string,label:string,art:string,disabled=false)=>control(key,label,art+'<span>'+label+'</span>','class="life-go"'+(disabled?' disabled':''))
 const label=(key:string,name:string,art:string,selected:boolean)=>control(key,name,art+'<span>'+name+'</span>','aria-pressed="'+selected+'"')
@@ -22,7 +23,7 @@ export function weighVegetables(t:Table,kind:'tomato'|'greens') {
     <g class="scale-needle"><path d="m118 105 2-22 3 22Z" fill="#c66750"/><circle cx="120" cy="105" r="4" fill="#91644d"/></g>
     <g class="scale-goods"></g></svg></div>
     <div class="life-choices weigh-buttons">${action('add','放'+name,sticker(kind,43),max===0)}${action('pack','装进篮子',sticker('basket',43),true)}</div>
-    <div class="portion-dots" role="status"></div>`
+    <div class="portion-dots" role="status"></div><p class="studio-notice" role="status"></p>`
   const add=t.body.querySelector<HTMLButtonElement>('[data-studio="add"]')!,pack=t.body.querySelector<HTMLButtonElement>('[data-studio="pack"]')!
   function update() {
     t.body.querySelector('.scale-goods')!.innerHTML=pieces(kind,count)
@@ -31,6 +32,9 @@ export function weighVegetables(t:Table,kind:'tomato'|'greens') {
     t.body.querySelector('.produce-scale')!.setAttribute('aria-label',meaning)
     const dots=t.body.querySelector('.portion-dots')!;dots.setAttribute('aria-label',meaning)
     dots.innerHTML=max?Array.from({length:max},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join(''):'书包里已经装满啦'
+    const price=count*walletPrices[kind]
+    pack.setAttribute('aria-label',count?`支付${price}金币，装进篮子`:'装进篮子')
+    t.body.querySelector('.studio-notice')!.textContent=count?`${count} 份共 ${price} 🪙 · 钱包有 ${walletBalance()} 🪙`:''
     add.disabled=count>=max;pack.disabled=!count
   }
   update();t.voice('weighVeg')
@@ -38,6 +42,14 @@ export function weighVegetables(t:Table,kind:'tomato'|'greens') {
     if(packed)return
     if(key==='add'&&count<max){count++;update();return}
     if(key==='pack'&&count){
+      const price=count*walletPrices[kind]
+      const payment=spendCoins(price,`购买${count}份${name}`)
+      if(!payment.ok){
+        const notice=t.body.querySelector<HTMLElement>('.studio-notice')!
+        notice.innerHTML=`还差 ${payment.missing} 🪙。`+earnCoinsButton()
+        t.voice('fatBunnyNeedCoins')
+        return
+      }
       packed=true;t.life.bag[kind]+=count
       note(t.life,'market','称了'+count+'份'+name+'，装进了菜篮',kind)
       t.save();t.done(kind,kind)
@@ -62,6 +74,12 @@ export function bakery(t:Table) {
       t.body.querySelector('.bakery-bag span')!.innerHTML=itemArt(chosen)
       pack.disabled=t.life.bag.bun>=99
     }else if(key==='pack'&&chosen&&t.life.bag.bun<99){
+      const payment=spendCoins(walletPrices.bakeryBread,'购买'+breadNames[chosen])
+      if(!payment.ok){
+        t.body.querySelector<HTMLElement>('.studio-notice')!.innerHTML=`面包 ${walletPrices.bakeryBread} 🪙，还差 ${payment.missing} 🪙。`+earnCoinsButton()
+        t.voice('fatBunnyNeedCoins')
+        return
+      }
       packed=true;t.life.bag.bun++;t.life.breads.push(chosen)
       note(t.life,'mall','在面包店挑了'+breadNames[chosen],'bun');t.save();t.done('bun',chosen)
     }

@@ -4,6 +4,7 @@ import { roomImage } from './indoors'
 import { cutout } from './tour-art'
 import { card, shuffle, touch, type TownTable } from './town-table'
 import { tapNote } from './music'
+import {cartTotal,earnCoinsButton,refundCoins,spendCoins,walletBalance,walletPrices} from './wallet'
 
 const goods={
   tomato:['番茄','tomato'],greens:['青菜','cabbage'],bun:['面包','bun'],fruitBasket:['水果篮','fruits'],
@@ -47,7 +48,10 @@ export function shopping(t:TownTable,key:Shop){
     const available=fruit?fruitNames:shelves.map(id=>goods[id][0])
     const canBuy=(i:number)=>fruit?!picked.includes(i):!full&&fits(t.life,[...cart,shelves[i]])
     const ready=fruit?picked.length===3:order.length?cart.length===order.length:key==='weighVeg'?cart.length===2:cart.length>0
-    const items=available.map((name,i)=>touch('buy'+i,name,itemImage(i),'shop-pick',!canBuy(i))).join('')
+    const items=available.map((name,i)=>{
+      const price=fruit?'':'<em class="goods-price">'+walletPrices[shelves[i]]+' 🪙</em>'
+      return touch('buy'+i,name+(fruit?'':`，${walletPrices[shelves[i]]}金币`),itemImage(i)+price,'shop-pick',!canBuy(i))
+    }).join('')
     const list=order.length?'<div class="order-note">'+order.map(id=>'<span class="'+(cart.includes(id)?'collected':'')+'">'+picture(id)+'</span>').join('')+'</div>':''
     const first=order.find(id=>!cart.includes(id))
     const target=first?shelves.indexOf(first):available.findIndex((_,i)=>canBuy(i))
@@ -114,11 +118,25 @@ export function shopping(t:TownTable,key:Shop){
     })
   }
   function pay(display:string){
-    t.view('点星星币结账','<div class="day-checkout">'+display+touch('pay','付一枚星星币',cutout('coin'),'day-coin')+'</div>','',undefined,'pay')
+    const roleplay=key==='cashier'
+    const price=roleplay?0:cartTotal(cart)
+    let paid=false
+    const art=cutout('coin')+(roleplay?'<span>帮客人结账</span>':'<span>'+price+' 🪙</span>')
+    t.view(roleplay?'帮客人结账':`共 ${price} 🪙 · 钱包有 ${walletBalance()} 🪙`,
+      '<div class="day-checkout">'+display+touch('pay',roleplay?'帮客人结账':`支付${price}金币`,art,'day-coin')+'</div>','',undefined,'pay')
     t.voice(key==='toyShop'?'shopToyPay':'shopPay')
     t.listen(id=>{
-      if(id!=='pay')return
+      if(id!=='pay'||paid)return
+      if(!roleplay&&walletBalance()<price){
+          const missing=price-walletBalance()
+          t.view(`还差 ${missing} 🪙，先去护眼打工吧`,display,earnCoinsButton())
+          t.voice('fatBunnyNeedCoins')
+          t.listen(()=>{})
+          return
+      }
+      paid=true
       if(t.sound())tapNote('bell')
+      t.foley('snap')
       const bag=key==='toyShop'?'giftBox':'paperBag'
       t.view('拿好袋子',touch('pack','拿好袋子',vessel(bag),'day-takeaway'),'',undefined,'pack')
       t.voice(key==='cashier'?'bagOrder':'packGoods')
@@ -128,7 +146,24 @@ export function shopping(t:TownTable,key:Shop){
           t.finish('帮客人结好账啦',vessel(bag),'playDone')
           return
         }
-        t.finish('买了'+cart.map(id=>goods[id][0]).join('、'),vessel(bag),'boughtGoods',()=>takeHome(t.life,cart))
+        if(!fits(t.life,cart)){
+          t.view('书包里已经装满啦，这次没有扣款',vessel(bag),'')
+          t.voice('inventoryFull')
+          t.listen(()=>{})
+          return
+        }
+        const payment=spendCoins(price,'购买'+cart.map(id=>goods[id][0]).join('、'))
+        if(!payment.ok){
+          t.view(`余额刚刚有变化，还差 ${payment.missing} 🪙`,vessel(bag),earnCoinsButton())
+          t.voice('fatBunnyNeedCoins')
+          t.listen(()=>{})
+          return
+        }
+        t.finish('买了'+cart.map(id=>goods[id][0]).join('、'),vessel(bag),'boughtGoods',()=>{
+          const ok=takeHome(t.life,cart)
+          if(!ok)refundCoins(price)
+          return ok
+        })
       })
     })
   }

@@ -3,6 +3,7 @@ import { sheet } from './creations'
 import { roomImage } from './indoors'
 import { tapNote } from './music'
 import { itemArt } from './picnic-art'
+import {earnCoinsButton,spendCoins,walletBalance,walletPrices} from './wallet'
 import { caregivers, schoolStories, schoolSupplies, type SchoolSupply, type Caregiver, type SchoolTrip } from './state'
 import { card, shuffle, touch, type NextStop, type TownTable } from './town-table'
 import type { OutingGame } from './town-games'
@@ -90,7 +91,7 @@ function pack(t:TownTable,adult:Caregiver){
 
 function chooseTransport(t:TownTable,trip:SchoolTrip){
   const ready=trip.stage==='outbound'&&trip.spare?group(bag(trip.badge)+cutout(trip.spare)+tutuPortrait()):family(trip.adult)
-  t.view('怎么出发？',ready,touch('walk','牵手走路',cutout('handHold'))+touch('bus','坐公交车',cutout('bus')),undefined,'walk')
+  t.view('怎么出发？',ready,touch('walk','牵手走路，免费',cutout('handHold'))+touch('bus',`坐公交车，${walletPrices.busFare}金币`,cutout('bus')+`<small>${walletPrices.busFare} 🪙</small>`),undefined,'walk')
   t.voice('schoolRide')
   t.listen(id=>{
     if(id!=='walk'&&id!=='bus')return
@@ -102,7 +103,7 @@ function chooseTransport(t:TownTable,trip:SchoolTrip){
         return true
       },outbound?gate:doorstep)
     }
-    if(id==='bus')bus(t,trip.adult,depart)
+    if(id==='bus')bus(t,trip.adult,depart,()=>crossStreet(t,trip,depart))
     else crossStreet(t,trip,depart)
   })
 }
@@ -138,9 +139,17 @@ function crossStreet(t:TownTable,trip:SchoolTrip,arrive:()=>void){
   })
 }
 
-function bus(t:TownTable,adult:Caregiver,arrive:()=>void){
+function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
   t.backdrop(tourURL('busRide'))
-  let seat=-1,buckled=false
+  let seat=-1,buckled=false,boarding=false
+  const price=walletPrices.busFare
+  function fare(){
+    const cardArt='<div class="bus-fare-card"><span>🐰</span><b>胖兔公交卡</b><small>滴 · '+price+' 🪙</small></div>'
+    t.view(`公交卡连接胖兔钱包 · 余额 ${walletBalance()} 🪙`,cardArt,
+      touch('fare',`刷公交卡，支付${price}金币`,cutout('ticket')+'<b>滴！刷卡</b>','bus-card')+
+      touch('walk','不坐车，免费牵手走路',cutout('handHold')+'<b>免费步行</b>','bus-walk'),undefined,'fare')
+    t.voice('busFare')
+  }
   function render(){
     const seats=[0,1,2,3].map(i=>{
       const child=i===seat
@@ -152,8 +161,23 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void){
     t.view(seat===-1?'挑一对相邻的座位':buckled?'到站啦，牵好手':'扣好安全带',
       '<div class="bus-seats'+(buckled?' buckled':'')+'">'+seats+'</div>',tray,undefined,seat===-1?'seat0':buckled?'leaveBus':'buckle')
   }
-  render();t.voice('boardBus')
+  fare()
   t.listen(id=>{
+    if(!boarding){
+      if(id==='walk'){walk();return}
+      if(id!=='fare')return
+      const payment=spendCoins(price,'乘坐公交')
+      if(!payment.ok){
+        t.view(`刷卡余额不足，还差 ${payment.missing} 🪙`,'<div class="bus-fare-card"><span>🐰</span><b>可以打工充值，也可以免费步行</b></div>',
+          earnCoinsButton()+touch('walk','免费牵手走路',cutout('handHold')+'<b>免费步行</b>','bus-walk'))
+        t.voice('fatBunnyNeedCoins')
+        return
+      }
+      boarding=true
+      t.foley('snap')
+      render();t.voice('boardBus')
+      return
+    }
     if(seat===-1&&/^seat[0-3]$/.test(id)){seat=Number(id.at(-1));render();t.voice('seatBelt')}
     else if(id==='buckle'&&seat!==-1){buckled=true;render();t.voice('busStop')}
     else if(id==='leaveBus'&&buckled)arrive()

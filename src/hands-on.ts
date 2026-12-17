@@ -3,6 +3,7 @@ import { doActivity, fullBagMessage, shareSnack, type Candy, type IceCream } fro
 import { itemArt, tileArt, toyArt, type ToyItem } from './picnic-art'
 import { card, object, type TownTable } from './town-table'
 import type { Cue } from './voice'
+import {earnCoinsButton,refundCoins,spendCoins,walletPrices} from './wallet'
 
 export const handGames={
   fish:{label:'喂小鱼',icon:'🐠'},basket:{label:'整理小菜篮',icon:'🧺'},bear:{label:'陪小熊玩',icon:'🧸'},
@@ -41,9 +42,18 @@ function sweets(t:TownTable,key:'iceBuy'|'lollipop'){
     if(step===0&&/^base[0-2]$/.test(id)&&bases[Number(id.at(-1))]){base=bases[Number(id.at(-1))];step=1;show();return}
     if(step===1&&/^top[0-2]$/.test(id)){extra=Number(id.at(-1));step=2;show();return}
     if(step===2&&id==='wrap'){
+      const price=ice?walletPrices.iceCream:walletPrices.lollipop
+      if(t.life.bag[ice?'sundae':'lollipop']>=99){t.view('书包里已经装满啦',scene(),'');t.voice('inventoryFull');return}
+      const payment=spendCoins(price,ice?'购买冰淇淋':'购买棒棒糖')
+      if(!payment.ok){
+        t.view(`${ice?'冰淇淋':'棒棒糖'} ${price} 🪙，还差 ${payment.missing} 🪙`,scene(),earnCoinsButton())
+        t.voice('fatBunnyNeedCoins')
+        t.listen(()=>{})
+        return
+      }
       step=3
       t.finish(ice?'冰淇淋买好啦':'棒棒糖包好啦',scene(),key,()=>{
-        if(doActivity(t.life,t.place,key)===fullBagMessage)return false
+        if(doActivity(t.life,t.place,key)===fullBagMessage){refundCoins(price);return false}
         if(ice)t.life.iceCreams.push({base:base as IceCream['base'],scoops:[toppings[extra] as 'pinkScoop'|'vanillaScoop'|'chocoScoop']})
         else t.life.candies.push({flavor:base as Candy['flavor'],ribbon:extra})
         return true

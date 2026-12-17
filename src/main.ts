@@ -44,11 +44,12 @@ import './everyday.css'
 import './school-clinic.css'
 import './tactile.css'
 import './fat-bunny.css'
+import './rest-prep.css'
 import { tourURL } from './tour-art'
 import type { RoomHandle } from './room'
 import { openFatBunnyHub } from './fat-bunny'
 import { isEyeFrozen, resumeEyeFreezeIfNeeded } from './eye-freeze'
-import type { FatBunnyState } from './fat-bunny-store'
+import {loadFatBunny,type FatBunnyState} from './fat-bunny-store'
 import {WORK_SITES,workSiteArt} from './work-sites'
 import {beginPlaytime,configurePlaytime,hasParentPin,loadPlaytime,setParentPin,setPlaytimeLimit,verifyParentPin} from './parent-controls'
 import {isPlaytimeBlocked,mountPlaytimeGuard} from './playtime-guard'
@@ -82,6 +83,7 @@ const mouse=matchMedia('(hover:hover) and (pointer:fine)')
 const voice=(cue:Cue)=>say(mouse.matches&&cue==='world'?'mouseMap':mouse.matches&&cue==='paintStart'?'guideDesktopPaint':cue,save.sound)
 const keys=new Set<string>()
 const pins=()=>save.maps[mode]
+window.addEventListener('tutu:wallet-change',()=>syncFatBunnyBadge(loadFatBunny()))
 const guide=installChildGuide(app,dialog,{
   sound:()=>save.sound,
   available:()=>!document.hidden&&(dialog.open||cover||screen==='world'&&!auto&&!busy||screen==='room'&&!!room&&!room.moving()),

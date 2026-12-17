@@ -881,6 +881,9 @@
 }
 .work-site::before { content: ''; position: absolute; inset: -6px; border-radius: inherit; }
 .work-site-picture { display: grid; place-items: center; font-size: 21px; line-height: 1; }
+.work-site-picture img {width:30px;height:30px;object-fit:contain;pointer-events:none}
+.rest-job-icon {width:52px;height:52px;object-fit:contain;pointer-events:none}
+.fb-banner-icon .rest-job-icon {width:48px;height:48px}
 .work-site-leaf { position: absolute; left: -7px; top: -7px; font-style: normal; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px #fff); }
 .work-site-coin { position: absolute; right: -7px; bottom: -6px; font-style: normal; font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 1px #523b1544); }
 .work-site:hover, .work-site.guide-linked, .work-site.guide-target {
@@ -936,6 +939,11 @@
 }
 
 @media (max-width: 600px) {
+  .fb-header {padding:8px 10px}
+  .fb-avatar {width:42px;height:42px}
+  .fb-brand h2 {font-size:18px;white-space:nowrap}
+  .fb-brand small {display:none}
+  .fb-wallet {font-size:16px;padding:6px 9px}
   .fb-tabs { grid-template-columns: repeat(2, 1fr); }
   .fb-dur-row { grid-template-columns: repeat(2, 1fr); }
   .fb-market-grid { grid-template-columns: 1fr; }

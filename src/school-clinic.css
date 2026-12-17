@@ -113,3 +113,12 @@
 @media (prefers-reduced-motion:reduce){
   .packing-school>div>*:last-child,.street-pair,.teacher-wave,.heart-beat img {animation:none!important}
 }
+.bus-fare-card {width:min(82%,340px);margin:auto;padding:20px;border-radius:23px;border:3px solid #4f8e80;background:linear-gradient(135deg,#e7f6e7,#c9e9dd);box-shadow:0 7px 0 #3d6c5c33;display:grid;place-items:center;gap:5px;color:#285b4d}
+.bus-fare-card>span {font-size:55px;line-height:1}
+.bus-fare-card>b {font-size:21px}
+.bus-fare-card>small {font-size:18px;font-weight:800;color:#96611d}
+.bus-card {display:inline-flex;align-items:center;gap:7px;padding:8px 15px;background:#fff0b9;border-color:#c6923e}
+.bus-card>b {font-size:16px}
+.town-tray>.touch-piece.bus-card,.town-tray>.touch-piece.bus-walk {width:min(40%,180px);min-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px}
+.bus-card>.tour-art,.bus-walk>.tour-art {width:52px;height:52px;flex:none}
+.bus-card>b,.bus-walk>b {font-size:15px;white-space:nowrap;line-height:1.2}

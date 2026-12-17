@@ -20,6 +20,7 @@ const EYE_TIPS = [
 let overlay: HTMLElement | null = null
 let tickTimer = 0
 let keyBlocker: ((event: KeyboardEvent) => void) | null = null
+let resumeCleanup: () => void = () => {}
 
 function formatClock(sec: number) {
   const clamped = Math.max(0, Math.ceil(sec))
@@ -29,6 +30,8 @@ function formatClock(sec: number) {
 }
 
 function cleanupLock() {
+  resumeCleanup()
+  resumeCleanup = () => {}
   window.clearInterval(tickTimer)
   tickTimer = 0
   if (keyBlocker) {
@@ -92,7 +95,7 @@ export function mountEyeFreeze(
       </div>
       <h2>兔兔出发「${shift.jobName}」啦！</h2>
       <p class="eye-tip">${EYE_TIPS[0]}</p>
-      <p class="eye-lock-note">打工期间画面已冷冻锁定，不能动电脑，倒计时结束自动发工资！</p>
+      <p class="eye-lock-note">按设备真实时间计时，锁屏或待机也算休息；醒来后自动结算工资。</p>
       <div class="eye-reward-box" hidden></div>
       <div class="eye-parent-bar">
         <button type="button" class="eye-parent-unlock" aria-label="家长输入四位家长码可提前结束护眼休息">
@@ -189,6 +192,15 @@ export function mountEyeFreeze(
 
   updateTick()
   if (!finished) tickTimer = window.setInterval(updateTick, 250)
+  const resume = () => { if (!document.hidden) updateTick() }
+  document.addEventListener('visibilitychange', resume)
+  window.addEventListener('pageshow', resume)
+  window.addEventListener('focus', resume)
+  resumeCleanup = () => {
+    document.removeEventListener('visibilitychange', resume)
+    window.removeEventListener('pageshow', resume)
+    window.removeEventListener('focus', resume)
+  }
 }
 
 export function resumeEyeFreezeIfNeeded(

@@ -1,0 +1,83 @@
+.fb-prep-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fb-prep-choice {position:relative;overflow:hidden;display:grid;justify-items:center;gap:4px;padding:7px;border:2px solid #c8b58c;border-radius:20px;background:#fffdf4;color:#443a2b;box-shadow:0 4px 0 #9b86552b}
+.fb-prep-choice:hover {border-color:#5a956b;background:#f4f9e8}
+.fb-prep-choice img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;pointer-events:none}
+.fb-prep-choice>span {font-size:26px;line-height:1}
+.fb-prep-choice>b {font-size:18px}
+.fb-prep-choice>small {font-size:12px;color:#756b59}
+.prep-duration-actions {display:grid;gap:9px}
+.prep-duration-actions .fb-start-work>span:last-child {font-size:13px;opacity:.88}
+.prep-skip,.prep-back-game {min-height:46px;padding:7px 14px;border:1.5px solid #b7b397;border-radius:14px;background:#f7f5e9;color:#52624d;font-weight:750}
+.prep-ready {display:grid;justify-items:center;gap:9px;text-align:center}
+.prep-ready>img {width:min(100%,360px);height:190px;object-fit:cover;border-radius:20px;border:3px solid #fff8df;box-shadow:0 4px 12px #59482c33}
+.prep-ready-badge {padding:5px 13px;border-radius:999px;background:#e0f1d8;border:1.5px solid #6a9c70;color:#336441;font-weight:800}
+.prep-ready>p {margin:0;color:#66563e;font-size:14px}
+.prep-ready .fb-start-work {max-width:650px}
+.prep-ready .prep-back-game {background:transparent;border:0;text-decoration:underline}
+
+.prep-game {position:relative;min-height:410px;padding:12px;border:2px solid #bda77d;border-radius:22px;background-size:cover;background-position:center;overflow:hidden}
+.prep-game-title {display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.prep-game-title>span {font-size:30px}
+.prep-game-title>b {font-size:19px;color:#3d4d38}
+.prep-hear {margin-left:auto;width:48px;height:48px;border-radius:50%;border:2px solid #b99d60;background:#fff0b9;font-size:24px}
+.prep-progress {display:flex;justify-content:center;gap:6px;margin:5px 0 10px}
+.prep-progress i {width:22px;height:8px;border-radius:999px;background:#ddd7c2;border:1px solid #b6b297}
+.prep-progress i.lit {background:#69a476;border-color:#4a8058}
+.prep-play-area {min-height:255px;display:grid;place-items:center;position:relative}
+.prep-early {display:block;margin:8px auto 0;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid #8a9b7b;background:#fffdf2;color:#496044;font-weight:750}
+
+.prep-match-sample {display:grid;justify-items:center;gap:4px;text-align:center}
+.prep-match-sample>small {font-weight:750;color:#66765a}
+.prep-match-sample>b {display:flex;align-items:center;gap:10px;padding:8px 18px;border-radius:18px;background:#fff8e4;border:2px solid #cfb47d;font-size:42px;line-height:1}
+.prep-match-sample>b>i {font-style:normal;font-size:42px}
+.prep-match-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;margin-top:12px}
+.prep-match-options button {min-height:100px;padding:8px 5px;border:2px solid #b7ad8d;border-radius:18px;background:#fffdf4;display:grid;place-items:center;gap:4px;color:#4c4434}
+.prep-match-options button>span {font-size:45px;line-height:1}
+.prep-match-options button>b {font-size:13px}
+.prep-match-options button:hover {background:#fff0b8;border-color:#b77c30}
+.prep-nope>span {animation:prep-shake .25s ease-in-out}
+@keyframes prep-shake {25%{translate:-5px 0}75%{translate:5px 0}}
+
+.prep-route {position:relative;width:100%;height:250px;border-radius:20px;background:radial-gradient(circle at 15px 15px,#fff8 0 3px,transparent 4px) 0 0/34px 34px,linear-gradient(145deg,#c7e9e3,#a9d8d5);border:3px solid #7eaaa0;overflow:hidden}
+.prep-route::after {content:'';position:absolute;left:12%;right:12%;top:50%;border-top:5px dotted #fff5bd;transform:rotate(-7deg)}
+.prep-route-boat {position:absolute;left:var(--sail);bottom:18px;translate:-50% 0;font-size:48px;z-index:3;transition:left .25s ease}
+.prep-buoy {position:absolute;z-index:4;width:58px;height:58px;border-radius:50%;border:4px solid #fff5d4;background:#e9ad38;color:#65400e;font-size:22px;font-weight:900;box-shadow:0 4px 0 #a8722955}
+.prep-buoy:disabled {opacity:.45}
+.prep-buoy:not(:disabled) {box-shadow:0 0 0 7px #fff3a8,0 4px 0 #a8722955}
+.buoy-0 {left:12%;top:58%}.buoy-1 {left:44%;top:22%}.buoy-2 {right:10%;top:51%}
+
+.prep-balloon-stars {display:flex;justify-content:center;gap:10px;font-size:34px}
+.prep-balloon-stars span {filter:grayscale(1);opacity:.35}
+.prep-balloon-stars span.lit {filter:none;opacity:1}
+.prep-hold-balloon {display:grid;place-items:center;gap:8px;min-width:190px;min-height:160px;padding:14px;border:2px solid #b89365;border-radius:28px;background:#fff8df;color:#5a4832}
+.prep-hold-balloon>span {font-size:72px;line-height:1;transform-origin:50% 100%}
+.prep-hold-balloon.holding>span {animation:inflate .48s ease-in-out infinite alternate}
+.prep-hold-balloon>b {font-size:15px}
+@keyframes inflate {to{transform:scale(1.15)}}
+
+.prep-windmill {display:grid;place-items:center;gap:6px;width:230px;height:230px;border-radius:50%;border:4px dashed #c39b51;background:#fff8dc;touch-action:none;color:#70532a}
+.prep-blades {display:block;font-size:125px;line-height:1;color:#b37a36;transform-origin:50% 50%}
+.prep-windmill>b {font-size:16px}
+
+.prep-record-slots {display:flex;justify-content:center;gap:10px}
+.prep-record-slots>span {width:64px;height:64px;display:grid;place-items:center;border-radius:50%;border:3px solid #b7a77e;background:#fff6c8;font-size:31px}
+.prep-records {display:flex;justify-content:center;gap:12px;margin-top:15px}
+.prep-records button {width:84px;height:84px;border-radius:50%;border:9px solid var(--record);background:#fff8e6;box-shadow:0 4px 0 #67533b33;font-size:34px}
+.prep-records button:disabled {opacity:.3}
+.prep-play-area>p {margin:8px 0 0;color:#637257;font-weight:750}
+
+@media(max-width:600px){
+  .fb-prep-grid {gap:7px}
+  .fb-prep-choice>b {font-size:15px}
+  .fb-prep-choice>small {font-size:11px}
+  .prep-game {min-height:390px;padding:9px}
+  .prep-match-options {gap:5px}
+  .prep-match-options button {min-height:90px}
+  .prep-match-options button>span {font-size:38px}
+  .prep-ready>img {height:155px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .prep-nope>span,.prep-hold-balloon.holding>span {animation:none}
+  .prep-route-boat {transition:none}
+}

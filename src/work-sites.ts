@@ -1,4 +1,5 @@
 import type { Point } from './state'
+import {restJobIcon} from './rest-prep'
 
 export type WorkSite = {
   id: string
@@ -22,7 +23,7 @@ export function workSiteArt() {
   return '<div id="work-sites" class="work-sites" aria-label="护眼打工驿站">' + WORK_SITES.map(site =>
     '<button type="button" class="work-site" data-work="' + site.id + '" data-guide="restJob-' + site.jobId + '" aria-label="' + site.label + '" title="' + site.label + '">' +
       '<i class="work-site-leaf" aria-hidden="true">🌿</i>' +
-      '<span class="work-site-picture" aria-hidden="true">' + site.icon + '</span>' +
+      '<span class="work-site-picture" aria-hidden="true"><img src="'+restJobIcon(site.jobId)+'" alt=""></span>' +
       '<i class="work-site-coin" aria-hidden="true">🪙</i>' +
     '</button>'
   ).join('') + '</div>'

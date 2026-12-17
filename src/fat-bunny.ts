@@ -3,6 +3,7 @@ import { playFoley } from './foley'
 import { spawnBurst } from './tactile'
 import { mountEyeFreeze } from './eye-freeze'
 import type { Cue } from './voice'
+import {PREP_GAMES,mountRestPrep,prepImage,restJobIcon,type PrepJob} from './rest-prep'
 import {
   DURATIONS,
   JOBS,
@@ -65,11 +66,13 @@ export function openFatBunnyHub(
   let activeShop: ShopId | null = null
   let selectedJob = 0
   let selectedDuration = 1
-  let step: 'job'|'duration' = initialJob ? 'duration' : 'job'
+  let selectedPrep = 0
+  let step: 'job'|'game'|'duration'|'play'|'ready' = initialJob ? 'game' : 'job'
   let notice = ''
   let printing = false
   let printTimer = 0
   let nudgeWork = false
+  let prepCleanup: () => void = () => {}
 
   let gameHero = 0, gameWorld = 0, gameMode = 0
   let cakeBase = 0, cakeCream = 0, cakeTop = 0
@@ -100,10 +103,12 @@ export function openFatBunnyHub(
     const job = JOBS[selectedJob]
     const dur = DURATIONS[selectedDuration]
     const div = staffDividend(state)
+    const prepChoices = PREP_GAMES[job.id as PrepJob]
+    const prep = prepChoices[selectedPrep] ?? prepChoices[0]
     const jobCards = JOBS.map(
       (item, idx) =>
         `<button type="button" class="fb-job-card${idx === selectedJob ? ' picked' : ''}" data-fb="job:${idx}" style="--accent:${item.color}" aria-pressed="${idx === selectedJob}"${step === 'job' && idx === selectedJob ? ' data-suggest=""' : ''}>
-          <span class="fb-emoji">${item.icon}</span>
+          <span class="fb-emoji"><img class="rest-job-icon" src="${restJobIcon(item.id)}" alt=""></span>
           <b>${item.name}</b>
           <small>${item.desc}</small>
         </button>`,
@@ -121,29 +126,46 @@ export function openFatBunnyHub(
       ? `<p class="fb-staff-bonus">✨ 小店员也会一起守店，歇眼结束额外分红 <b>+${div.total} 🪙</b>（共得 <b>+${dur.reward + div.total} 🪙</b>）</p>`
       : `<p class="fb-staff-bonus">🌿 打工不是玩游戏，是派兔兔出门干活、让小眼睛看看远处歇一会儿！</p>`
 
+    if (step === 'play') return '<div class="fb-work-panel"><div class="prep-play-host"></div></div>'
+
+    const banner = step === 'job' ? '' : `<div class="fb-selected-banner" style="--accent:${job.color}">
+      <span class="fb-banner-icon" aria-hidden="true"><img class="rest-job-icon" src="${restJobIcon(job.id)}" alt=""></span>
+      <div class="fb-banner-text"><b>${job.name}</b><small>${step === 'game' ? '挑一个出发前的准备游戏' : `${prep.icon} ${prep.name} · 休息 ${dur.label}`}</small></div>
+      <button type="button" class="fb-switch-job" data-fb="${step === 'game' ? 'pick-other-job' : 'change-prep'}">${step === 'game' ? '换任务' : '换玩法'}</button>
+    </div>`
+
+    if (step === 'ready') {
+      return `<div class="fb-work-panel">${banner}
+        <div class="prep-ready">
+          <img src="${prepImage(prep.id)}" alt="${prep.name}完成啦">
+          <div class="prep-ready-badge">✓ 准备好啦</div>
+          <p>现在派兔兔出门，小眼睛休息 ${dur.label}，回来领 ${dur.reward + div.total} 🪙</p>
+          <button type="button" class="fb-start-work" data-fb="start-shift" data-suggest="">
+            <span class="fb-start-job-icon">${job.icon}</span><span>${dur.icon}</span>
+            <b>派兔兔出发 · 歇眼睛</b><span class="fb-start-coins">+${dur.reward + div.total} 🪙</span>
+          </button>
+          <button type="button" class="prep-back-game" data-fb="begin-prep">再玩一次准备游戏</button>
+        </div>${staffTip}</div>`
+    }
+
     return `<div class="fb-work-panel">
-      ${
-        step === 'duration'
-          ? `<div class="fb-selected-banner" style="--accent:${job.color}">
-              <span class="fb-banner-icon" aria-hidden="true">${job.icon}</span>
-              <div class="fb-banner-text"><b>${job.name}</b><small>${job.desc}</small></div>
-              <button type="button" class="fb-switch-job" data-fb="pick-other-job">换一个</button>
-            </div>`
-          : ''
-      }
+      ${banner}
       <div class="fb-section-head">
-        <h3>${step === 'job' ? '🌿 派兔兔去哪儿值班？（歇眼睛）' : '☀️ 选休息多久，然后点绿色出发'}</h3>
+        <h3>${step === 'job' ? '🌿 派兔兔去哪儿值班？（歇眼睛）' : step === 'game' ? '🎨 出发前想玩哪一个？' : '☀️ 选休息多久，准备游戏不会占用休息时间'}</h3>
       </div>
       ${
         step === 'job'
           ? `<div class="fb-job-grid">${jobCards}</div>`
+          : step === 'game'
+            ? `<div class="fb-prep-grid">${prepChoices.map((game,index)=>`<button type="button" class="fb-prep-choice" data-fb="prep:${index}"${index===0?' data-suggest=""':''}>
+                <img src="${prepImage(game.id)}" alt="${game.name}" loading="eager" decoding="sync">
+                <span>${game.icon}</span><b>${game.name}</b><small>约 ${20*(selectedDuration+1)} 秒 · 也可以跳过</small>
+              </button>`).join('')}</div>`
           : `<div class="fb-dur-row">${durBtns}</div>
-             <button type="button" class="fb-start-work" data-fb="start-shift" data-suggest="">
-               <span class="fb-start-job-icon">${job.icon}</span>
-               <span>${dur.icon}</span>
-               <b>派兔兔出发 · 歇眼睛</b>
-               <span class="fb-start-coins">+${dur.reward + div.total} 🪙</span>
-             </button>`
+             <div class="prep-duration-actions">
+               <button type="button" class="fb-start-work" data-fb="begin-prep" data-suggest="">${prep.icon}<b>先玩「${prep.name}」</b><span>约 ${20*(selectedDuration+1)} 秒</span></button>
+               <button type="button" class="prep-skip" data-fb="skip-prep">不玩了，直接去休息 ➜</button>
+             </div>`
       }
       ${staffTip}
     </div>`
@@ -231,13 +253,13 @@ export function openFatBunnyHub(
           <label>选玩法</label>
           <div class="fb-chips">${GAME_MODES.map(([em, n], i) => `<button type="button" data-fb="gm:${i}" aria-pressed="${i === gameMode}">${em} ${n}</button>`).join('')}</div>
         </div>
-        <button type="button" class="fb-sell-btn" data-fb="sell-game">🚀 做好啦！上架卖游戏（+18 🪙）</button>
+        <button type="button" class="fb-sell-btn" data-fb="sell-game">🚀 做好啦！上架卖游戏（+6 🪙）</button>
       </div>`
     }
 
     if (shopId === 'cake') {
       const base = CAKE_BASES[cakeBase], cream = CAKE_CREAMS[cakeCream], top = CAKE_TOPS[cakeTop]
-      const bonus = state.staff.bearChef ? 4 : 0
+      const bonus = state.staff.bearChef ? 1 : 0
       return `${backBar}<div class="fb-workshop theme-cake">
         <div class="fb-awning">🎂 胖兔来了 蛋糕店${state.staff.bearChef ? ' · 🐻小熊甜点师在岗' : ''}</div>
         <div class="fb-preview-screen">
@@ -261,14 +283,14 @@ export function openFatBunnyHub(
           <label>装饰</label>
           <div class="fb-chips">${CAKE_TOPS.map(([em, n], i) => `<button type="button" data-fb="ct:${i}" aria-pressed="${i === cakeTop}">${em} ${n}</button>`).join('')}</div>
         </div>
-        <button type="button" class="fb-sell-btn" data-fb="sell-cake">🛎️ 摆上橱窗卖蛋糕（+${16 + bonus} 🪙）</button>
+        <button type="button" class="fb-sell-btn" data-fb="sell-cake">🛎️ 摆上橱窗卖蛋糕（+${5 + bonus} 🪙）</button>
       </div>`
     }
 
     if (shopId === 'book') {
       const col = BOOK_COLORS[bookColor], hero = BOOK_HEROES[bookHero], theme = BOOK_THEMES[bookTheme]
       const bookTitle = `《${hero[1]}的${theme}》`
-      const bonus = state.staff.catLibrarian ? 3 : 0
+      const bonus = state.staff.catLibrarian ? 1 : 0
       const storeCards = STORE_BOOKS.map(b => {
         const owned = state.books.some(x => x.id === b.id)
         return `<button type="button" class="fb-mini-book" data-fb="buy-book:${b.id}" style="--book:${b.color}" ${owned || state.coins < b.price ? 'disabled' : ''}>
@@ -296,7 +318,7 @@ export function openFatBunnyHub(
           <label>故事主题</label>
           <div class="fb-chips">${BOOK_THEMES.map((tName, i) => `<button type="button" data-fb="bt:${i}" aria-pressed="${i === bookTheme}">${tName}</button>`).join('')}</div>
         </div>
-        <button type="button" class="fb-sell-btn" data-fb="sell-book">✍️ 用纸和笔写书上架（+${15 + bonus} 🪙）</button>
+        <button type="button" class="fb-sell-btn" data-fb="sell-book">✍️ 用纸和笔写书上架（+${5 + bonus} 🪙）</button>
         <div class="fb-sub-shelf">
           <h4>📚 书店淘好书（买书收藏）</h4>
           <div class="fb-mini-books">${storeCards}</div>
@@ -306,7 +328,7 @@ export function openFatBunnyHub(
 
     if (shopId === 'toy') {
       const model = TOY_MODELS[toyModel], paint = TOY_PAINTS[toyPaint]
-      const bonus = state.staff.monkeyMaker ? 5 : 0
+      const bonus = state.staff.monkeyMaker ? 1 : 0
       return `${backBar}<div class="fb-workshop theme-toy">
         <div class="fb-awning">🖨️ 胖兔来了 玩具店${state.staff.monkeyMaker ? ' · 🐵小猴打印师在岗' : ''}</div>
         <div class="fb-preview-screen">
@@ -326,13 +348,13 @@ export function openFatBunnyHub(
           <div class="fb-chips">${TOY_PAINTS.map(([col, n], i) => `<button type="button" data-fb="tp:${i}" aria-pressed="${i === toyPaint}" ${printing ? 'disabled' : ''}><i class="dot" style="background:${col}"></i>${n}</button>`).join('')}</div>
         </div>
         <button type="button" class="fb-sell-btn" data-fb="print-toy" ${printing ? 'disabled' : ''}>
-          ${printing ? '🖨️ 正在打印涂色…' : `🖨️ 3D 打印涂色并售卖（+${20 + bonus} 🪙）`}
+          ${printing ? '🖨️ 正在打印涂色…' : `🖨️ 3D 打印涂色并售卖（+${7 + bonus} 🪙）`}
         </button>
       </div>`
     }
 
     const guest = SKATE_CUSTOMERS[skateCustomer], col = SKATE_COLORS[skateColor], gear = SKATE_GEAR[skateGear]
-    const bonus = state.staff.dogCoach ? 6 : 0
+    const bonus = state.staff.dogCoach ? 1 : 0
     return `${backBar}<div class="fb-workshop theme-skate">
       <div class="fb-awning">🛼 胖兔来了 轮滑店${state.staff.dogCoach ? ' · 🐶小狗轮滑教练在岗' : ''}</div>
       <div class="fb-preview-screen">
@@ -350,7 +372,7 @@ export function openFatBunnyHub(
         <label>戴安全护具</label>
         <div class="fb-chips">${SKATE_GEAR.map(([em, n], i) => `<button type="button" data-fb="sg:${i}" aria-pressed="${i === skateGear}">${em} ${n}</button>`).join('')}</div>
       </div>
-      <button type="button" class="fb-sell-btn" data-fb="serve-skate">✨ 去赛道滑起来！（+${16 + bonus} 🪙）</button>
+      <button type="button" class="fb-sell-btn" data-fb="serve-skate">✨ 去赛道滑起来！（+${5 + bonus} 🪙）</button>
     </div>`
   }
 
@@ -413,6 +435,8 @@ export function openFatBunnyHub(
   }
 
   function render() {
+    prepCleanup()
+    prepCleanup = () => {}
     const openShopCount = TOOLS.filter(t => state.tools[t.id]).length
     const bodyHtml =
       tab === 'work'
@@ -428,7 +452,7 @@ export function openFatBunnyHub(
         <div class="fb-brand">
           <div class="fb-avatar">${tutuPortrait()}</div>
           <div>
-            <h2>胖兔来了 · 小小创业屋</h2>
+            <h2>胖兔来了</h2>
             <small>歇眼睛挣金币 · 买工具开小店</small>
           </div>
         </div>
@@ -447,6 +471,22 @@ export function openFatBunnyHub(
       ${notice ? `<div class="fb-notice" role="status">${notice}</div>` : ''}
       <div class="fb-content">${bodyHtml}</div>
     </section>`
+    if (tab === 'work' && step === 'play') {
+      const host = dialog.querySelector<HTMLElement>('.prep-play-host')
+      const job = JOBS[selectedJob]
+      if (host) prepCleanup = mountRestPrep(host, {
+        job: job.id as PrepJob,
+        game: selectedPrep,
+        rounds: selectedDuration + 1,
+        sound: options.sound,
+        voice: cue => options.voice?.(cue),
+        onComplete: () => {
+          step = 'ready'
+          options.voice?.('prepReady')
+          render()
+        },
+      })
+    }
   }
 
   dialog.addEventListener(
@@ -470,7 +510,7 @@ export function openFatBunnyHub(
         return
       }
       if (cmd === 'hear-tab') {
-        if (tab === 'work') options.voice?.(step === 'duration' ? DURATIONS[selectedDuration].voice : 'fatBunnyWork')
+        if (tab === 'work') options.voice?.(step === 'play' ? PREP_GAMES[JOBS[selectedJob].id as PrepJob][selectedPrep].cue : step === 'duration' ? DURATIONS[selectedDuration].voice : step === 'game' ? 'prepChoose' : 'fatBunnyWork')
         else if (tab === 'buy') options.voice?.('fatBunnyBuy')
         else if (tab === 'shops') options.voice?.('fatBunnyShops')
         else options.voice?.('fatBunnyIntro')
@@ -502,9 +542,37 @@ export function openFatBunnyHub(
       }
       if (cmd.startsWith('job:')) {
         selectedJob = Number(cmd.slice(4))
-        step = 'duration'
+        selectedPrep = 0
+        step = 'game'
         playFoley('wood', options.sound())
-        options.voice?.(JOBS[selectedJob].voice)
+        options.voice?.('prepChoose')
+        render()
+        return
+      }
+      if (cmd.startsWith('prep:')) {
+        selectedPrep = Number(cmd.slice(5))
+        step = 'duration'
+        playFoley('snap', options.sound())
+        options.voice?.(DURATIONS[selectedDuration].voice)
+        render()
+        return
+      }
+      if (cmd === 'change-prep') {
+        step = 'game'
+        playFoley('wood', options.sound())
+        options.voice?.('prepChoose')
+        render()
+        return
+      }
+      if (cmd === 'begin-prep') {
+        step = 'play'
+        playFoley('snap', options.sound())
+        render()
+        return
+      }
+      if (cmd === 'skip-prep') {
+        step = 'ready'
+        options.voice?.('prepReady')
         render()
         return
       }
@@ -603,18 +671,18 @@ export function openFatBunnyHub(
       if (cmd === 'sell-game') {
         const hero = GAME_HEROES[gameHero], world = GAME_WORLDS[gameWorld], mode = GAME_MODES[gameMode]
         const title = `《${hero[1]}${world[1]}${mode[1]}》`
-        state.games.push({ id: makeId('game'), title, icon: hero[0], color: '#6ca4c9', price: 18, when: Date.now() })
-        state.coins += 18; state.totalEarned += 18
+        state.games.push({ id: makeId('game'), title, icon: hero[0], color: '#6ca4c9', price: 6, when: Date.now() })
+        state.coins += 6; state.totalEarned += 6
         commit()
         playFoley('sparkle', options.sound())
         render()
-        toastCenter(`🎮 游戏 ${title} 大受欢迎，卖出赚了 +18 🪙！`)
+        toastCenter(`🎮 游戏 ${title} 大受欢迎，卖出赚了 +6 🪙！`)
         render()
         return
       }
       if (cmd === 'sell-cake') {
         const base = CAKE_BASES[cakeBase], top = CAKE_TOPS[cakeTop]
-        const earned = 16 + (state.staff.bearChef ? 4 : 0)
+        const earned = 5 + (state.staff.bearChef ? 1 : 0)
         state.cakes.push({ id: makeId('cake'), title: `${top[1]}${base[1]}`, icon: top[0], color: base[0], price: earned, when: Date.now() })
         state.coins += earned; state.totalEarned += earned
         commit()
@@ -627,7 +695,7 @@ export function openFatBunnyHub(
       if (cmd === 'sell-book') {
         const hero = BOOK_HEROES[bookHero], theme = BOOK_THEMES[bookTheme], col = BOOK_COLORS[bookColor]
         const title = `《${hero[1]}的${theme}》`
-        const earned = 15 + (state.staff.catLibrarian ? 3 : 0)
+        const earned = 5 + (state.staff.catLibrarian ? 1 : 0)
         state.books.push({ id: makeId('book'), title, icon: hero[0], color: col, price: earned, when: Date.now(), kind: 'written' })
         state.coins += earned; state.totalEarned += earned
         commit()
@@ -659,7 +727,7 @@ export function openFatBunnyHub(
           if (signal.aborted) return
           printing = false
           const model = TOY_MODELS[toyModel], paint = TOY_PAINTS[toyPaint]
-          const earned = 20 + (state.staff.monkeyMaker ? 5 : 0)
+          const earned = 7 + (state.staff.monkeyMaker ? 1 : 0)
           state.toys.push({ id: makeId('toy'), title: `${paint[1]}${model[1]}`, icon: model[0], color: paint[0], price: earned, when: Date.now() })
           state.coins += earned; state.totalEarned += earned
           commit()
@@ -672,7 +740,7 @@ export function openFatBunnyHub(
       }
       if (cmd === 'serve-skate') {
         const guest = SKATE_CUSTOMERS[skateCustomer]
-        const earned = 16 + (state.staff.dogCoach ? 6 : 0)
+        const earned = 5 + (state.staff.dogCoach ? 1 : 0)
         state.skateServed += 1
         state.coins += earned; state.totalEarned += earned
         skateCustomer = (skateCustomer + 1) % SKATE_CUSTOMERS.length
@@ -688,10 +756,11 @@ export function openFatBunnyHub(
 
   if (!dialog.open) dialog.showModal()
   render()
-  options.voice?.(tab === 'work' ? initialJob ? JOBS[selectedJob].voice : 'fatBunnyWork' : 'fatBunnyIntro')
+  options.voice?.(tab === 'work' ? initialJob ? 'prepChoose' : 'fatBunnyWork' : 'fatBunnyIntro')
 
   return () => {
     window.clearTimeout(printTimer)
+    prepCleanup()
     controller.abort()
     dialog.classList.remove('fat-bunny-dialog')
     dialog.removeAttribute('aria-label')

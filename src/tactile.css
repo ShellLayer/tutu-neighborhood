@@ -299,3 +299,40 @@ dialog button svg {
   .touch-piece, .town-card, .toy-button, .drop-zone, .pull-blanket-sheet, .curtain-panel { transition: none; }
   .pull-arrow, .tactile-burst span { animation: none; }
 }
+
+.topbar button,
+.play-header button,
+.family-menu button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.topbar button > *,
+.play-header button > * {
+  pointer-events: none;
+}
+
+.topbar [data-action="family"],
+.play-tools [data-action="family"] {
+  position: relative;
+  min-width: 58px;
+  min-height: 52px;
+  padding: 9px 13px;
+  transform: none !important;
+  transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+
+.topbar [data-action="family"]::before,
+.play-tools [data-action="family"]::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
+.topbar [data-action="family"]:active,
+.play-tools [data-action="family"]:active {
+  background: #e4ecd8;
+  box-shadow: inset 0 0 0 2px rgba(73, 108, 75, .18);
+}
+
+.family-menu .btn { min-height: 50px; }

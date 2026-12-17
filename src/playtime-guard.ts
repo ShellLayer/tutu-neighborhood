@@ -50,7 +50,8 @@ function update(){
 function tick(){
   const now=Date.now()
   if(visible){
-    const seconds=Math.max(0,(now-lastVisibleAt)/1000)
+    const elapsed=Math.max(0,(now-lastVisibleAt)/1000)
+    const seconds=elapsed>10?0:elapsed
     const before=loadPlaytime()
     const next=tickPlaytime(before,seconds,now)
     if(next!==before)savePlaytime(next)

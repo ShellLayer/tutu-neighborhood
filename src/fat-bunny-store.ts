@@ -74,7 +74,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: 'computer',
     name: '创作小电脑',
     icon: '💻',
-    price: 25,
+    price: 40,
     shopId: 'studio',
     shopName: '胖兔游戏工作室',
     desc: '制作兔兔小游戏，上架卖游戏挣金币',
@@ -84,7 +84,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: 'oven',
     name: '烤箱和裱花器',
     icon: '🎂',
-    price: 30,
+    price: 50,
     shopId: 'cake',
     shopName: '胖兔来了 蛋糕店',
     desc: '烤蛋糕胚、挤奶油，开一家甜甜的蛋糕店',
@@ -94,7 +94,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: 'stationery',
     name: '彩色纸和魔法笔',
     icon: '📖',
-    price: 25,
+    price: 40,
     shopId: 'book',
     shopName: '胖兔来了 书店',
     desc: '写绘本、进好书，开一家温暖的小书店',
@@ -104,7 +104,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: 'printer3d',
     name: '3D 打印机和颜料',
     icon: '🖨️',
-    price: 40,
+    price: 70,
     shopId: 'toy',
     shopName: '胖兔来了 玩具店',
     desc: '打印立体小玩具并上色，摆进玩具橱窗',
@@ -114,7 +114,7 @@ export const TOOLS: readonly ToolDef[] = [
     id: 'skateRack',
     name: '轮滑装备架',
     icon: '🛼',
-    price: 35,
+    price: 60,
     shopId: 'skate',
     shopName: '胖兔来了 轮滑店',
     desc: '给小伙伴挑轮滑鞋和护具，开酷酷轮滑店',
@@ -130,9 +130,9 @@ export const STAFF: readonly StaffDef[] = [
     price: 30,
     shopId: 'cake',
     shopName: '胖兔来了 蛋糕店',
-    bonus: 12,
+    bonus: 2,
     requiresTool: 'oven',
-    desc: '帮蛋糕店烤蛋糕，每次护眼打工额外分红 +12 🪙',
+    desc: '帮蛋糕店烤蛋糕，每次护眼打工额外分红 +2 🪙',
   },
   {
     id: 'catLibrarian',
@@ -141,9 +141,9 @@ export const STAFF: readonly StaffDef[] = [
     price: 25,
     shopId: 'book',
     shopName: '胖兔来了 书店',
-    bonus: 10,
+    bonus: 2,
     requiresTool: 'stationery',
-    desc: '帮书店整理绘本，每次护眼打工额外分红 +10 🪙',
+    desc: '帮书店整理绘本，每次护眼打工额外分红 +2 🪙',
   },
   {
     id: 'monkeyMaker',
@@ -152,9 +152,9 @@ export const STAFF: readonly StaffDef[] = [
     price: 35,
     shopId: 'toy',
     shopName: '胖兔来了 玩具店',
-    bonus: 15,
+    bonus: 3,
     requiresTool: 'printer3d',
-    desc: '帮玩具店打印涂色，每次护眼打工额外分红 +15 🪙',
+    desc: '帮玩具店打印涂色，每次护眼打工额外分红 +3 🪙',
   },
   {
     id: 'dogCoach',
@@ -163,9 +163,9 @@ export const STAFF: readonly StaffDef[] = [
     price: 30,
     shopId: 'skate',
     shopName: '胖兔来了 轮滑店',
-    bonus: 12,
+    bonus: 2,
     requiresTool: 'skateRack',
-    desc: '教大家滑轮滑，每次护眼打工额外分红 +12 🪙',
+    desc: '教大家滑轮滑，每次护眼打工额外分红 +2 🪙',
   },
 ]
 
@@ -178,10 +178,10 @@ export const JOBS: readonly JobDef[] = [
 ]
 
 export const DURATIONS = [
-  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 14, icon: '🌤️', voice: 'workOne' },
-  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 28, icon: '☀️', voice: 'workThree' },
-  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 45, icon: '🌈', voice: 'workFive' },
-  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 80, icon: '🌙', voice: 'workTen' },
+  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 6, icon: '🌤️', voice: 'workOne' },
+  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 16, icon: '☀️', voice: 'workThree' },
+  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 26, icon: '🌈', voice: 'workFive' },
+  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 50, icon: '🌙', voice: 'workTen' },
 ] as const
 
 export const STORE_BOOKS = [
