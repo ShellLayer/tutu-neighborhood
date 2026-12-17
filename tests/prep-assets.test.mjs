@@ -18,3 +18,10 @@ test('all five rest jobs have compact transparent icons',async()=>{
     assert.ok(data.length>3000&&data.length<25000,name)
   }
 })
+
+test('moving boat and balloon scenes have object-free play backgrounds',async()=>{
+  for(const name of ['boat-route-play','balloon-stars-play']){
+    const data=await readFile(new URL(`../public/prep/${name}.webp`,import.meta.url))
+    assert.ok(data.length>10000&&data.length<160000,name)
+  }
+})

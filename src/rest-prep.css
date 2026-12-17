@@ -81,3 +81,69 @@
   .prep-nope>span,.prep-hold-balloon.holding>span {animation:none}
   .prep-route-boat {transition:none}
 }
+
+/* The generated illustration is the actual play board, not just a card cover. */
+.prep-game {min-height:0}
+.prep-play-area {min-height:0;display:block}
+.prep-scene {position:relative;width:min(100%,580px);aspect-ratio:4/3;margin:0 auto 10px;border-radius:18px;background-size:100% 100%;background-position:center;overflow:hidden;border:2px solid #bda77d;box-shadow:inset 0 0 0 2px #fff8e5}
+.scene-hit {position:absolute;z-index:4;translate:-50% -50%;transform:none!important;padding:0;border:0;border-radius:18px;background:transparent;color:#5f4225;touch-action:manipulation;display:grid;place-items:center}
+.scene-hit:focus-visible {outline:4px solid #c77725;outline-offset:0}
+.scene-source-token,.scene-target-token {display:grid;place-items:center;min-width:46px;min-height:46px;padding:5px;border-radius:16px;background:#fff8d8df;border:3px solid #d18c35;box-shadow:0 0 0 6px #fff1a977;font-size:30px;line-height:1;pointer-events:none}
+.scene-source-active .scene-source-token {box-shadow:0 0 0 8px #fff0a4,0 0 20px #e9a936}
+.scene-selected .scene-source-token {background:#e0f3d7;border-color:#579764;box-shadow:0 0 0 5px #d7efcb}
+.scene-target-waiting {pointer-events:none}
+.scene-target-active:hover .scene-target-token {background:#fff0ae}
+.scene-caption {position:absolute;z-index:6;left:50%;bottom:2%;translate:-50% 0;max-width:92%;padding:4px 12px;border-radius:999px;background:#fffdf0e8;border:1.5px solid #bca77b;color:#4e5b42;font-size:13px;font-weight:750;white-space:nowrap;pointer-events:none}
+.scene-nope {box-shadow:inset 0 0 0 4px #d48758;background:#fff0d94d}
+
+.scene-gap {position:absolute;z-index:3;translate:-50% -50%;display:grid;place-items:center;width:18%;height:15%;border-radius:14px;background:#fff4a9a6;border:4px solid #f4cf5d;box-shadow:0 0 20px #ffe169;font-size:40px;color:#966223;pointer-events:none}
+.scene-track-piece>span {display:grid;place-items:center;width:70px;height:52px;border-radius:13px;background:#f3d295df;border:3px solid #9d6d38;font-size:40px;box-shadow:0 4px 0 #6b492b44;pointer-events:none}
+.scene-track-piece:hover>span {background:#fff0b3}
+
+.scene-moving-boat {position:absolute;z-index:3;width:20%;height:28%;object-fit:contain;translate:-50% -50%;pointer-events:none;transition:left .28s ease,top .28s ease;filter:drop-shadow(0 3px 3px #345d5a44)}
+.scene-next-buoy>span,.scene-wait-buoy>span {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f2bd4fe8;border:3px solid #fff2bf;color:#71430c;font-size:20px;font-weight:900;pointer-events:none}
+.scene-next-buoy>span {box-shadow:0 0 0 8px #fff4a9,0 0 18px #f6d95c}
+.scene-wait-buoy>span {opacity:.48}
+
+.scene-star {position:absolute;z-index:2;translate:-50% -50%;font-size:45px;color:#ffe587;opacity:.35;pointer-events:none;text-shadow:0 2px 2px #a47428}
+.scene-star.lit {opacity:1;color:#ffd34f;filter:drop-shadow(0 0 8px #fff0a0)}
+.scene-balloon-control {position:absolute;z-index:5;translate:-50% -50%;width:21%;min-width:76px;padding:0;border:0;background:transparent;transform:none!important;display:grid;justify-items:center;touch-action:manipulation;transition:left .25s ease,top .25s ease}
+.scene-balloon-control>img {width:100%;height:90px;object-fit:contain;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 3px 3px #4d493344)}
+.scene-balloon-control>b {padding:2px 6px;border-radius:999px;background:#fff9e4df;font-size:11px;white-space:nowrap}
+.scene-balloon-control.holding>img {animation:inflate .48s ease-in-out infinite alternate}
+
+.scene-rotor {position:absolute;z-index:3;left:50%;top:40%;width:43%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;transition:rotate .18s ease}
+.scene-rotor>i {position:absolute;left:50%;top:50%;width:46%;height:12%;translate:0 -50%;transform-origin:0 50%;border:3px solid #a87738;border-radius:9px;background:#fff2cfe8;box-shadow:inset 0 0 0 3px #fff8e288}
+.scene-rotor>i:nth-child(1){transform:rotate(45deg)}
+.scene-rotor>i:nth-child(2){transform:rotate(135deg)}
+.scene-rotor>i:nth-child(3){transform:rotate(225deg)}
+.scene-rotor>i:nth-child(4){transform:rotate(315deg)}
+.scene-rotor>b {position:absolute;left:50%;top:50%;translate:-50% -50%;width:18%;aspect-ratio:1;border-radius:50%;background:#d9a44e;border:3px solid #9e6d31}
+.scene-rotor-hit {position:absolute;z-index:4;left:25%;top:0;width:50%;height:80%;padding:0;border:0;border-radius:50%;background:transparent;transform:none!important;touch-action:none}
+.scene-rotor-hit:focus-visible {outline:4px solid #c77d2b}
+
+.scene-radio-replay {position:absolute;z-index:5;left:61%;top:72%;translate:-50% -50%;min-width:74px;min-height:52px;border-radius:18px;border:3px solid #8b7853;background:#fff3c7e8;font-size:22px;box-shadow:0 0 0 5px #fff0a477}
+.scene-sound-card>span {display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#fff9e8b8;border:2px solid #9c8d68;font-size:30px;opacity:.78;pointer-events:none}
+.scene-sound-card:hover>span {opacity:1;background:#fff0b4;border-color:#c37d2d}
+
+.scene-record>span,.scene-record-picked>span {display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--record) 65%,#fff);border:5px solid var(--record);color:#fffdf2;font-size:27px;box-shadow:0 4px 0 #4d3a2733;pointer-events:none}
+.scene-record-picked>span {opacity:.6}
+.scene-record-in-slot {position:absolute;z-index:4;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--record);border:4px solid #fff2c9;color:#fff;font-size:23px;pointer-events:none;box-shadow:0 0 12px #ffeaa0}
+
+@media(max-width:600px){
+  .prep-scene {margin-bottom:7px}
+  .scene-source-token,.scene-target-token {min-width:34px;min-height:34px;padding:3px;border-width:2px;font-size:22px;box-shadow:0 0 0 3px #fff1a977}
+  .scene-caption {font-size:11px;padding:3px 8px}
+  .scene-track-piece>span {width:48px;height:38px;font-size:28px}
+  .scene-next-buoy>span,.scene-wait-buoy>span {width:36px;height:36px;font-size:16px}
+  .scene-balloon-control>img {height:66px}
+  .scene-radio-replay {min-width:58px;min-height:44px;font-size:17px}
+  .scene-sound-card>span {width:42px;height:42px;font-size:24px}
+  .scene-record>span,.scene-record-picked>span {width:45px;height:45px;border-width:3px;font-size:21px}
+  .scene-record-in-slot {width:38px;height:38px;font-size:18px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .scene-moving-boat,.scene-balloon-control,.scene-rotor {transition:none}
+  .scene-balloon-control.holding>img {animation:none}
+}

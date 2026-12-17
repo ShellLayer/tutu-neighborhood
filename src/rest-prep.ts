@@ -4,12 +4,7 @@ import {bindSwirlBowl} from './tactile'
 import type {Cue} from './voice'
 
 export type PrepJob='train'|'boat'|'balloon'|'windmill'|'beacon'
-export type PrepDefinition={
-  id:string
-  name:string
-  icon:string
-  cue:Cue
-}
+export type PrepDefinition={id:string;name:string;icon:string;cue:Cue}
 
 export const PREP_GAMES:Record<PrepJob,readonly [PrepDefinition,PrepDefinition]>={
   train:[
@@ -37,42 +32,45 @@ export const PREP_GAMES:Record<PrepJob,readonly [PrepDefinition,PrepDefinition]>
 export const prepImage=(id:string)=>import.meta.env.BASE_URL+'prep/'+id+'.webp'
 export const restJobIcon=(job:string)=>import.meta.env.BASE_URL+'prep/icon-'+job+'.webp'
 
-type Options={
-  job:PrepJob
-  game:number
-  rounds:number
-  sound:()=>boolean
-  voice:(cue:Cue)=>void
-  onComplete:()=>void
-}
+type Options={job:PrepJob;game:number;rounds:number;sound:()=>boolean;voice:(cue:Cue)=>void;onComplete:()=>void}
+type XY=[number,number]
 
-const matchGames:Record<string,{sample:string;options:string[];names:string[];target:string;notes?:string[]}>= {
-  'train-parcels':{sample:'📦',options:['●','▲','■'],names:['圆形车厢','三角形车厢','方形车厢'],target:'包裹'},
-  'train-tracks':{sample:'🛤️',options:['━','╰','╮'],names:['直铁轨','左弯铁轨','右弯铁轨'],target:'缺口'},
-  'boat-letters':{sample:'✉️',options:['🐻','🐱','🦆'],names:['小熊邮箱','小猫邮箱','小鸭邮箱'],target:'信封邮票'},
-  'balloon-clouds':{sample:'🎈',options:['☁️','🌥️','🌤️'],names:['白云','轻云','太阳云'],target:'云朵'},
-  'windmill-fruit':{sample:'🧺',options:['🍎','🍊','🍐'],names:['苹果晒垫','橘子晒垫','梨晒垫'],target:'果篮'},
-  'beacon-listen':{sample:'📻',options:['🥁','🔔','🐦'],names:['小鼓','铃铛','小鸟'],target:'声音',notes:['drum','bell','chirp']},
+const hit=(id:string,label:string,[x,y]:XY,width=20,height=22,content='',cls='')=>
+  `<button type="button" class="scene-hit ${cls}" data-hit="${id}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${width}%;height:${height}%">${content}</button>`
+
+const twoStepGames:Record<string,{icons:string[];names:string[];sources:XY[];targets:XY[]}>= {
+  'train-parcels':{
+    icons:['●','▲','■'],names:['圆形包裹','三角包裹','方形包裹'],
+    sources:[[39,40],[35,80],[55,80]],targets:[[39,52],[55,52],[70,50]],
+  },
+  'boat-letters':{
+    icons:['🐻','🐱','🦆'],names:['小熊信件','小猫信件','小鸭信件'],
+    sources:[[38,72],[52,79],[74,79]],targets:[[40,43],[58,43],[79,43]],
+  },
+  'balloon-clouds':{
+    icons:['●','▬','♣'],names:['圆云朵','长云朵','三瓣云朵'],
+    sources:[[31,81],[50,81],[69,81]],targets:[[25,25],[54,31],[79,25]],
+  },
+  'windmill-fruit':{
+    icons:['🍎','🍊','🍐'],names:['苹果果篮','橘子果篮','梨果篮'],
+    sources:[[17,84],[50,84],[81,84]],targets:[[18,58],[49,58],[79,58]],
+  },
 }
 
 export function mountRestPrep(host:HTMLElement,options:Options){
   const definition=PREP_GAMES[options.job][options.game]??PREP_GAMES[options.job][0]
   const controller=new AbortController()
-  let finished=false,step=0,round=0,renderTimer=0
   const rounds=Math.max(1,Math.min(4,options.rounds))
-  const cleanup=()=>{
-    controller.abort()
-    window.clearTimeout(renderTimer)
-  }
+  let finished=false,advancing=false,step=0,round=0,renderTimer=0
+  const cleanup=()=>{controller.abort();window.clearTimeout(renderTimer)}
   const complete=()=>{
     if(finished)return
-    finished=true
-    playFoley('sparkle',options.sound())
-    cleanup()
-    options.onComplete()
+    finished=true;playFoley('sparkle',options.sound());cleanup();options.onComplete()
   }
+  const sceneId=definition.id==='boat-route'||definition.id==='balloon-stars'?definition.id+'-play':definition.id
+  const scene=(content:string)=>`<div class="prep-scene" style="background-image:url('${prepImage(sceneId)}')">${content}</div>`
   const shell=(content:string,progress:number,total:number)=>{
-    host.innerHTML=`<div class="prep-game" style="background-image:linear-gradient(rgba(255,252,240,.82),rgba(255,250,232,.94)),url('${prepImage(definition.id)}')">
+    host.innerHTML=`<div class="prep-game">
       <div class="prep-game-title"><span>${definition.icon}</span><b>${definition.name}</b><button type="button" class="prep-hear" aria-label="再听玩法">👂</button></div>
       <div class="prep-progress" aria-label="准备进度">${Array.from({length:total},(_,i)=>`<i class="${i<progress?'lit':''}"></i>`).join('')}</div>
       <div class="prep-play-area">${content}</div>
@@ -81,107 +79,150 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     host.querySelector<HTMLButtonElement>('.prep-hear')!.addEventListener('click',()=>options.voice(definition.cue),{signal:controller.signal})
     host.querySelector<HTMLButtonElement>('.prep-early')!.addEventListener('click',complete,{signal:controller.signal})
   }
+  const retry=(button:HTMLButtonElement)=>{
+    button.classList.remove('scene-nope');void button.offsetWidth;button.classList.add('scene-nope')
+    playFoley('wood',options.sound());options.voice('prepTryAgain')
+  }
   const advance=(total:number,render:()=>void)=>{
-    if(finished)return
-    step++
-    playFoley('snap',options.sound())
+    if(finished||advancing)return
+    advancing=true;step++;playFoley('snap',options.sound())
     if(step>=total){complete();return}
     window.clearTimeout(renderTimer)
-    renderTimer=window.setTimeout(render,180)
+    renderTimer=window.setTimeout(()=>{advancing=false;render()},220)
   }
 
-  function matching(){
-    const config=matchGames[definition.id]
-    const total=rounds
-    let target=0
+  function twoStep(){
+    const config=twoStepGames[definition.id]
+    let selected=false
     function render(){
-      target=(target+1+Math.floor(Math.random()*2))%3
-      shell(`<div class="prep-match-sample"><small>看 ${config.target}</small><b>${config.sample}<i>${config.options[target]}</i></b></div>
-        <div class="prep-match-options">${config.options.map((art,index)=>`<button type="button" data-match="${index}" aria-label="${config.names[index]}"><span>${art}</span><b>${config.names[index]}</b></button>`).join('')}</div>`,step,total)
-      host.querySelectorAll<HTMLButtonElement>('[data-match]').forEach(button=>button.addEventListener('click',()=>{
-        if(Number(button.dataset.match)!==target){
-          button.classList.remove('prep-nope');void button.offsetWidth;button.classList.add('prep-nope')
-          playFoley('wood',options.sound())
-          options.voice('prepTryAgain')
-          return
-        }
-        advance(total,render)
+      const target=step%3
+      const source=hit('source',config.names[target],config.sources[target],21,23,
+        `<span class="scene-source-token">${config.icons[target]}</span>`,selected?'scene-selected':'scene-source-active')
+      const targets=config.targets.map((point,index)=>hit('target'+index,config.names[index]+'的位置',point,22,25,
+        selected?`<span class="scene-target-token">${config.icons[index]}</span>`:'',selected?'scene-target-active':'scene-target-waiting')).join('')
+      shell(scene(source+targets+`<div class="scene-caption">${selected?'再点图片里一样的地方':'先点发光的图片'}</div>`),step,rounds)
+      const sourceButton=host.querySelector<HTMLButtonElement>('[data-hit=source]')!
+      sourceButton.addEventListener('click',()=>{
+        if(selected)return
+        selected=true;playFoley('pop',options.sound());render()
+      },{signal:controller.signal})
+      host.querySelectorAll<HTMLButtonElement>('[data-hit^=target]').forEach(button=>button.addEventListener('click',()=>{
+        if(!selected)return
+        if(Number(button.dataset.hit!.slice(6))!==target){retry(button);return}
+        advance(rounds,render)
       },{signal:controller.signal}))
-      if(config.notes&&options.sound())tapNote(config.notes[target])
+    }
+    render()
+  }
+
+  function tracks(){
+    const gaps:XY[]=[[62,36],[30,52],[79,54]],pieces:XY[]=[[29,82],[51,81],[76,82]]
+    const icons=['━','╰','╮'],names=['直铁轨','左弯铁轨','右弯铁轨']
+    function render(){
+      const gap=step%3
+      const gapArt=`<span class="scene-gap" style="left:${gaps[gap][0]}%;top:${gaps[gap][1]}%">${icons[gap]}</span>`
+      const pieceArt=pieces.map((point,index)=>hit('piece'+index,names[index],point,22,20,`<span>${icons[index]}</span>`,'scene-track-piece')).join('')
+      shell(scene(gapArt+pieceArt+`<div class="scene-caption">点一块合适的铁轨，放进发光缺口</div>`),step,rounds)
+      host.querySelectorAll<HTMLButtonElement>('[data-hit^=piece]').forEach(button=>button.addEventListener('click',()=>{
+        if(Number(button.dataset.hit!.slice(5))!==gap){retry(button);return}
+        advance(rounds,render)
+      },{signal:controller.signal}))
     }
     render()
   }
 
   function route(){
-    const perRound=3,totalActions=rounds*perRound
+    const points:XY[]=[[35,43],[60,64],[67,33]],boatPoints:XY[]=[[15,74],[35,52],[59,69],[79,37]]
+    const totalActions=rounds*3
     function render(){
-      const local=step%perRound
-      const progress=step/totalActions
-      shell(`<div class="prep-route" style="--sail:${12+progress*72}%">
-        <span class="prep-route-boat">⛵</span>
-        ${[0,1,2].map(index=>`<button type="button" class="prep-buoy buoy-${index}" data-buoy="${index}" ${index===local?'':'disabled'} aria-label="第${index+1}个浮标">${index+1}</button>`).join('')}
-      </div>`,Math.floor(step/perRound),rounds)
-      host.querySelector<HTMLButtonElement>(`[data-buoy="${local}"]`)!.addEventListener('click',()=>advance(totalActions,render),{signal:controller.signal})
+      const local=step%3
+      const boat=boatPoints[Math.min(step,3)]
+      const boatArt=`<img class="scene-moving-boat" src="${restJobIcon('boat')}" alt="" style="left:${boat[0]}%;top:${boat[1]}%">`
+      const buoys=points.map((point,index)=>hit('buoy'+index,`第${index+1}个浮标`,point,15,19,
+        `<span>${index+1}</span>`,index===local?'scene-next-buoy':'scene-wait-buoy')).join('')
+      shell(scene(boatArt+buoys),Math.floor(step/3),rounds)
+      host.querySelectorAll<HTMLButtonElement>('[data-hit^=buoy]').forEach(button=>button.addEventListener('click',()=>{
+        if(Number(button.dataset.hit!.slice(4))!==local){retry(button);return}
+        advance(totalActions,render)
+      },{signal:controller.signal}))
     }
     render()
   }
 
   function balloon(){
-    const total=rounds
+    const positions:XY[]=[[24,60],[55,56],[72,43],[86,25]]
     let holdTimer=0,held=false
     function render(){
-      shell(`<div class="prep-balloon-stars">${Array.from({length:total},(_,index)=>`<span class="${index<step?'lit':''}">⭐</span>`).join('')}</div>
-        <button type="button" class="prep-hold-balloon" aria-label="按住气球充气，轻点也可以"><span>🎈</span><b>按住充气 / 轻点</b></button>`,step,total)
-      const button=host.querySelector<HTMLButtonElement>('.prep-hold-balloon')!
+      const position=positions[Math.min(step,positions.length-1)]
+      const stars=positions.slice(1).map((point,index)=>`<span class="scene-star ${index<step?'lit':''}" style="left:${point[0]}%;top:${point[1]}%">★</span>`).join('')
+      const balloonArt=`<button type="button" class="scene-balloon-control" aria-label="按住气球充气，轻点也可以" style="left:${position[0]}%;top:${position[1]}%"><img src="${restJobIcon('balloon')}" alt=""><b>按住 / 轻点</b></button>`
+      shell(scene(stars+balloonArt),step,rounds)
+      const button=host.querySelector<HTMLButtonElement>('.scene-balloon-control')!
       button.addEventListener('pointerdown',()=>{
-        held=false;button.classList.add('holding')
-        window.clearTimeout(holdTimer)
-        holdTimer=window.setTimeout(()=>{held=true;button.classList.remove('holding');advance(total,render)},480)
+        held=false;button.classList.add('holding');window.clearTimeout(holdTimer)
+        holdTimer=window.setTimeout(()=>{held=true;button.classList.remove('holding');advance(rounds,render)},480)
       },{signal:controller.signal})
       button.addEventListener('pointerup',()=>{button.classList.remove('holding');window.clearTimeout(holdTimer)},{signal:controller.signal})
       button.addEventListener('click',()=>{
         if(held){held=false;return}
-        window.clearTimeout(holdTimer);button.classList.remove('holding');advance(total,render)
+        window.clearTimeout(holdTimer);button.classList.remove('holding');advance(rounds,render)
       },{signal:controller.signal})
     }
     render()
   }
 
   function windmill(){
-    const total=rounds
-    shell(`<button type="button" class="prep-windmill" aria-label="画圈转动风车，轻点也可以"><span class="prep-blades">✣</span><b>画圈 / 轻点</b></button>`,step,total)
-    const wheel=host.querySelector<HTMLButtonElement>('.prep-windmill')!
-    const blades=host.querySelector<HTMLElement>('.prep-blades')!
-    bindSwirlBowl({bowl:wheel,spoon:blades,signal:controller.signal,foley:kind=>playFoley(kind,options.sound()),onStep:()=>{
-      step++
-      if(step>=total)complete()
-      else host.querySelectorAll('.prep-progress i').forEach((dot,index)=>dot.classList.toggle('lit',index<step))
-    }})
-    wheel.addEventListener('click',()=>{
-      if(finished)return
-      step++
-      playFoley('swirl',options.sound())
-      if(step>=total)complete()
-      else host.querySelectorAll('.prep-progress i').forEach((dot,index)=>dot.classList.toggle('lit',index<step))
-    },{signal:controller.signal})
+    const rotor='<div class="scene-rotor"><i></i><i></i><i></i><i></i><b></b></div>'
+    const wheel='<button type="button" class="scene-rotor-hit" aria-label="在风车上画圈，轻点也可以"></button>'
+    shell(scene(rotor+wheel+'<div class="scene-caption">在风车上画圈，也可以轻点</div>'),0,rounds)
+    const button=host.querySelector<HTMLButtonElement>('.scene-rotor-hit')!
+    const rotorEl=host.querySelector<HTMLElement>('.scene-rotor')!
+    const turn=()=>{
+      if(finished||advancing)return
+      advancing=true;step++;playFoley('swirl',options.sound())
+      rotorEl.style.rotate=(step*120)+'deg'
+      host.querySelectorAll('.prep-progress i').forEach((dot,index)=>dot.classList.toggle('lit',index<step))
+      if(step>=rounds){complete();return}
+      window.clearTimeout(renderTimer);renderTimer=window.setTimeout(()=>{advancing=false},180)
+    }
+    bindSwirlBowl({bowl:button,spoon:rotorEl,signal:controller.signal,foley:kind=>playFoley(kind,options.sound()),onStep:turn})
+    button.addEventListener('click',turn,{signal:controller.signal})
+  }
+
+  function listen(){
+    const points:XY[]=[[39,42],[60,42],[80,42]],icons=['🥁','🔔','🐦'],names=['小鼓','铃铛','小鸟'],notes=['drum','bell','chirp']
+    function render(){
+      const target=step%3
+      const cards=points.map((point,index)=>hit('sound'+index,names[index],point,20,31,`<span>${icons[index]}</span>`,'scene-sound-card')).join('')
+      shell(scene(cards+'<button type="button" class="scene-radio-replay" aria-label="再听声音">📻 👂</button>'),step,rounds)
+      const play=()=>{if(options.sound())tapNote(notes[target])}
+      host.querySelector<HTMLButtonElement>('.scene-radio-replay')!.addEventListener('click',play,{signal:controller.signal})
+      host.querySelectorAll<HTMLButtonElement>('[data-hit^=sound]').forEach(button=>button.addEventListener('click',()=>{
+        if(Number(button.dataset.hit!.slice(5))!==target){retry(button);play();return}
+        advance(rounds,render)
+      },{signal:controller.signal}))
+      play()
+    }
+    render()
   }
 
   function records(){
     const icons=['⭐','💗','🌿'],colors=['#6296c3','#db849d','#72a276']
-    const picked=new Set<number>()
+    const sources:XY[]=[[36,80],[53,80],[71,80]],slots:XY[]=[[43,45],[56,45],[69,45]]
+    const picked=new Set<number>(),order:number[]=[]
     function render(){
-      shell(`<div class="prep-record-slots">${[0,1,2].map(index=>`<span>${picked.has(index)?icons[index]:'＋'}</span>`).join('')}</div>
-        <div class="prep-records">${icons.map((icon,index)=>`<button type="button" data-record="${index}" style="--record:${colors[index]}" ${picked.has(index)?'disabled':''} aria-label="${['星星唱片','爱心唱片','树叶唱片'][index]}">${icon}</button>`).join('')}</div>
-        <p>怎么排都好听！</p>`,round,rounds)
-      host.querySelectorAll<HTMLButtonElement>('[data-record]').forEach(button=>button.addEventListener('click',()=>{
-        const index=Number(button.dataset.record)
+      const slotArt=order.map((record,index)=>`<span class="scene-record-in-slot" style="left:${slots[index][0]}%;top:${slots[index][1]}%;--record:${colors[record]}">${icons[record]}</span>`).join('')
+      const discs=sources.map((point,index)=>hit('record'+index,['星星唱片','爱心唱片','树叶唱片'][index],point,17,22,
+        `<span style="--record:${colors[index]}">${picked.has(index)?'✓':icons[index]}</span>`,picked.has(index)?'scene-record-picked':'scene-record')).join('')
+      shell(scene(slotArt+discs+'<div class="scene-caption">点三张唱片，怎么排都好听</div>'),round,rounds)
+      host.querySelectorAll<HTMLButtonElement>('[data-hit^=record]').forEach(button=>button.addEventListener('click',()=>{
+        const index=Number(button.dataset.hit!.slice(6))
         if(picked.has(index))return
-        picked.add(index)
-        playFoley('pop',options.sound())
+        picked.add(index);order.push(index);playFoley('pop',options.sound())
         if(picked.size===3){
           round++
           if(round>=rounds){complete();return}
-          picked.clear()
+          picked.clear();order.length=0
         }
         render()
       },{signal:controller.signal}))
@@ -189,11 +230,13 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     render()
   }
 
-  if(definition.id==='boat-route')route()
+  if(definition.id==='train-tracks')tracks()
+  else if(definition.id==='boat-route')route()
   else if(definition.id==='balloon-stars')balloon()
   else if(definition.id==='windmill-turn')windmill()
+  else if(definition.id==='beacon-listen')listen()
   else if(definition.id==='beacon-records')records()
-  else matching()
+  else twoStep()
   options.voice(definition.cue)
   return cleanup
 }
