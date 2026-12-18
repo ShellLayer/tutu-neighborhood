@@ -24,6 +24,10 @@ STORY_STYLE = BASE_STYLE + " 像讲绘本故事一样带着一点温柔的好奇
 STORY = {"comicStart","comicChoice","comicUmbrella","comicCoat","comicEnd"}
 
 
+def is_story(cue):
+    return cue in STORY or cue.startswith("story-")
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -71,7 +75,7 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     by_voice_settings = {}
     for cue in selected:
-        style = STORY_STYLE if cue in STORY else BASE_STYLE
+        style = STORY_STYLE if is_story(cue) else BASE_STYLE
         seed = args.seed if args.seed is not None else catalog["clips"].get(cue,{}).get("seed",48)
         by_voice_settings.setdefault((style,seed),[]).append(cue)
     groups = []

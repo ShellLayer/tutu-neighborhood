@@ -1,5 +1,6 @@
 import { child, icon } from './art'
-import { sticker, stickerAt } from './stickers'
+import { sticker } from './stickers'
+import { tourURL } from './tour-art'
 import { radio } from './home-radio'
 import { control, type Table } from './studio-controls'
 import { note } from './state'
@@ -184,68 +185,54 @@ const stories: StoryBook[] = [
   },
 ]
 
-function rainComicPanel(page:number,choice:string){
-  const clear=page===3, sky=clear?'#e2efe2':'#dbe8e8'
-  const bearX=[301,296,214,259][page],kidX=[48,73,138,169][page]
-  const rainbow=clear?['#e69983','#efbd78','#e8d78c','#91b799','#8db4bc'].map((color,i)=>`<path d="M${58+i*6} 134a${128-i*6} ${102-i*5} 0 0 1 ${256-i*12} 0" fill="none" stroke="${color}" stroke-width="6"/>`).join(''):''
-  const rain=clear?'':Array.from({length:24},(_,i)=>`<path d="m${(i*71+13)%409} ${(i*37+7)%135} -3 8" stroke="#79a4b0" opacity=".56" stroke-width="2.6" stroke-linecap="round"/>`).join('')
-  const tree='<g stroke="#836c51" stroke-width="2.4" stroke-linejoin="round"><path d="m337 178 7-91 16-1 6 92Z" fill="#b68c60"/><path d="m350 119-13-20m16 11 13-16" fill="none"/><path d="M298 81q-2-20 19-25-3-27 24-29 15-15 30 0 25-4 28 20 21 11 10 32 0 19-21 22-17 13-37 1-33 15-53-2-8-10 0-19Z" fill="#8fb799"/><path d="m319 72 8 3 6-5m19-24 8 4 6-5m11 36 6 1 4-4" stroke="#709981" fill="none"/></g>'
-  let bear=stickerAt('bear',bearX,119,62)
-  if(page===2&&choice==='raincoat')bear+=stickerAt('raincoat',bearX+6,147,50)
-  const umbrella=page===2&&choice==='umbrella'?stickerAt('umbrella',kidX+31,78,100,-8):''
-  return `<svg class="comic-panel" role="img" aria-label="${stories[0].aria[page]}" viewBox="0 0 410 206"><rect width="410" height="206" fill="${sky}"/>${rainbow}${cloud(4,11,.94,'#f6f4e6')}${cloud(211,13,.75,'#f4f4e7')}
-    <path d="M0 124q55-55 130-11 68-53 142-17 78-37 138-4v114H0Z" fill="#accbb3"/><path d="M0 146q92-43 201-9 109-40 209-7v76H0Z" fill="#d6d9ab"/>
-    <path d="M0 186q119-60 243-26 93 26 167-6v52H0Z" fill="#ead1a8"/>${tree}${rain}
-    <g fill="#a3c2bb"><ellipse cx="81" cy="186" rx="46" ry="6"/><ellipse cx="325" cy="184" rx="29" ry="3.5"/></g>
-    <g transform="translate(${kidX} 94) scale(.97)">${child()}</g>${bear}${umbrella}
-    <g stroke="#799777" stroke-width="2" fill="none"><path d="m14 171 4 4 4-9m82-16 4 6 4-5m245 19 3 5 4-7"/></g></svg>`
+type StoryWeather = 'rain' | 'snow' | 'fireflies' | 'notes' | 'petals' | 'bubbles' | 'none'
+
+const storyFriends: Record<string, string> = {
+  rain: 'teddy', moon: 'owl', apple: 'hedgehog', shell: 'turtle', bread: 'cat', frog: 'frog',
+  kite: 'dog', sprout: 'chick', snow: 'penguin', train: 'squirrel', firefly: 'hedgehog', rainbow: 'turtle',
+}
+const storyWeather: Record<string, StoryWeather> = {
+  rain: 'rain', moon: 'fireflies', apple: 'petals', shell: 'bubbles', bread: 'none', frog: 'notes',
+  kite: 'none', sprout: 'petals', snow: 'snow', train: 'petals', firefly: 'fireflies', rainbow: 'bubbles',
+}
+const storyProps: Record<string, string> = {
+  umbrella: 'umbrella', raincoat: 'raincoat', scope: 'telescope', lantern: 'lantern', wagon: 'wagon',
+  basket: 'basket', conch: 'conch', starfish: 'starfish', jam: 'jam', drum: 'redDrum', bell: 'bell',
+  butterfly: 'butterfly', fish: 'goldfish', water: 'watering', sun: 'sunflower', coat: 'raincoat',
+  scarf: 'scarf', cart: 'cart', jar: 'jar', torch: 'lantern', mirror: 'mirror', bubble: 'bubbles',
 }
 
-function storyPanel(story:StoryBook,page:number,choiceId:string){
-  if(story.id==='rain')return rainComicPanel(page,choiceId)
-  const clear=page===3
-  const sky=story.sky[clear?1:0]
-  const [h1,h2,h3]=story.hills
-  const kidX=[54,84,136,162][page]
-  const friendX=[312,304,244,274][page]
-  const picked=story.options.find(opt=>opt.id===choiceId)??story.options[0]
-  const isNight=story.mood==='night'
-  const clouds=isNight
-    ? cloud(25,18,.82,'#626c9f')+cloud(245,16,.9,'#7580b5')+
-      (clear?'<circle cx="206" cy="48" r="24" fill="#ffe694"/><circle cx="198" cy="44" r="2.6" fill="#5e4b2b"/><circle cx="214" cy="44" r="2.6" fill="#5e4b2b"/><path d="M200 54q6 6 12 0" fill="none" stroke="#5e4b2b" stroke-width="2.2" stroke-linecap="round"/>':'<circle cx="290" cy="36" r="18" fill="#ffe694" opacity=".6"/>')+
-      Array.from({length:12},(_,i)=>`<circle class="story-twinkle" cx="${34+i*32}" cy="${16+(i*29)%70}" r="${clear?2.4:1.6}" fill="#fff4b8"/>`).join('')
-    : cloud(12,12,.9,'#fffbf0')+cloud(225,14,.78,'#fffbf0')+
-      (clear?'<circle cx="348" cy="38" r="21" fill="#ffe184"/><g stroke="#ffd062" stroke-width="3" stroke-linecap="round"><path d="M348 8v7m0 46v7m-30-30h7m46 0h7"/></g>':'')
-  let extra=''
-  if(story.mood==='autumn'){
-    extra=Array.from({length:clear?6:5},(_,i)=>`<text x="${225+i*28}" y="${168+(i%2)*14}" font-size="22">🍎</text>`).join('')
-    if(clear)extra+='<text x="200" y="138" font-size="38">🥧</text>'
-  }else if(story.mood==='beach'){
-    extra='<path d="M0 144q45-10 95 0t105 0 110 0 100 0v26H0Z" fill="#7ec7df" opacity=".75"/>'+(clear?'<text x="195" y="148" font-size="44">🏰</text>':'<text x="200" y="182" font-size="24">🐚</text><text x="242" y="176" font-size="22">⭐</text>')
-  }else if(story.mood==='kitchen'){
-    extra='<rect x="190" y="130" width="160" height="58" rx="14" fill="#d9aa73" stroke="#9e7346" stroke-width="3"/><text x="224" y="152" font-size="34">🥐</text>'+(clear?'<text x="278" y="152" font-size="34">🍰</text><text x="246" y="114" font-size="24">✨</text>':'')
-  }else if(story.mood==='pond'){
-    extra='<ellipse cx="268" cy="176" rx="98" ry="22" fill="#82c7bd"/><ellipse cx="282" cy="172" rx="34" ry="11" fill="#6db077"/>'+(clear?'<text x="174" y="88" font-size="26">🎵</text><text x="234" y="72" font-size="30">🎶</text><text x="292" y="92" font-size="26">✨</text>':'')
-  }else if(story.mood==='sky'){
-    extra=page>=2?`<path d="M${kidX+56} 128Q${kidX+105} 80 ${245+(clear?35:0)} ${clear?48:76}" fill="none" stroke="#8b7a62" stroke-width="2" stroke-dasharray="4 3"/><text x="${234+(clear?35:0)}" y="${clear?56:84}" font-size="${clear?42:34}">${picked.propEmoji}</text>`:''
-  }else if(story.mood==='garden'){
-    extra=page<2?'<text x="255" y="172" font-size="30">🌱</text>':page===2?'<text x="246" y="168" font-size="46">🌿</text>':'<text x="236" y="150" font-size="68">🌸</text><text x="296" y="116" font-size="30">🪺</text>'
-  }else if(story.mood==='snow'){
-    extra=Array.from({length:clear?14:10},(_,i)=>`<text x="${(i*73+19)%395}" y="${(i*41+18)%150}" font-size="${clear?18:15}">❄️</text>`).join('')+
-      (clear?'<text x="232" y="146" font-size="48">⛄</text><text x="196" y="120" font-size="20">🧣</text>':'')
-  }
-  const prop=page===2?`<text class="story-prop" x="${kidX+66}" y="136" font-size="38">${picked.propEmoji}</text>`:''
-  const cheer=clear?'<text x="128" y="82" font-size="26">✨</text><text x="276" y="82" font-size="26">✨</text>':''
-  return `<svg class="comic-panel" role="img" aria-label="${esc(story.aria[page])}" viewBox="0 0 410 206">
-    <rect width="410" height="206" fill="${sky}"/>${clouds}
-    <path d="M0 124q55-55 130-11 68-53 142-17 78-37 138-4v114H0Z" fill="${h1}"/>
-    <path d="M0 146q92-43 201-9 109-40 209-7v76H0Z" fill="${h2}"/>
-    <path d="M0 186q119-60 243-26 93 26 167-6v52H0Z" fill="${h3}"/>
-    ${extra}
-    <g transform="translate(${kidX} 94) scale(.97)">${child()}</g>
-    <text class="story-friend" x="${friendX}" y="168" font-size="50" text-anchor="middle">${story.friendEmoji}</text>
+function weatherBits(kind: StoryWeather) {
+  if (kind === 'none') return ''
+  const count = { rain: 26, snow: 22, fireflies: 16, notes: 10, petals: 14, bubbles: 12 }[kind]
+  return '<span class="story-weather story-w-' + kind + '" aria-hidden="true">' +
+    Array.from({ length: count }, (_, i) => {
+      const left = (i * 37 + 9) % 100
+      const delay = ((i * 17) % 23) / 10
+      const dur = 0.9 + ((i * 7) % 13) / 10
+      return `<i style="left:${left}%;animation-delay:-${delay}s;animation-duration:${dur.toFixed(2)}s"></i>`
+    }).join('') + '</span>'
+}
+
+function storyPanel(story: StoryBook, page: number, choiceId: string) {
+  const picked = story.options.find(opt => opt.id === choiceId) ?? story.options[0]
+  const friend = storyFriends[story.id] ?? 'teddy'
+  const weather = storyWeather[story.id] ?? 'none'
+  const propArt = storyProps[picked.id]
+  const prop = page === 2 && propArt
+    ? `<img class="story-prop" alt="" draggable="false" src="${tourURL(propArt)}">`
+    : ''
+  const cheer = page === 3
+    ? '<span class="story-cheer" aria-hidden="true">' + [0, 1, 2, 3, 4, 5].map(i =>
+        `<i style="left:${18 + i * 13}%;top:${12 + (i % 3) * 14}%;animation-delay:${(i * 0.37).toFixed(2)}s">✦</i>`).join('') + '</span>'
+    : ''
+  return `<span class="story-stage story-enter" role="img" aria-label="${esc(story.aria[page])}">
+    <img class="story-bg" alt="" draggable="false" src="${import.meta.env.BASE_URL}stories/${story.id}-${page}.webp">
+    ${weatherBits(weather)}
+    <img class="story-friend" alt="" draggable="false" src="${tourURL(friend)}">
+    <span class="story-tutu"><svg viewBox="-20 -10 110 112" aria-hidden="true">${child()}</svg></span>
     ${prop}${cheer}
-  </svg>`
+  </span>`
 }
 
 export function comicBook(t:Table){
@@ -256,7 +243,7 @@ export function comicBook(t:Table){
     const panel=storyPanel(story,page,choice)
     const caption=page===2?picked.actionText:story.captions[page===3?2:page]
     const shelf=`<div class="story-shelf" role="tablist" aria-label="选一本故事书">${stories.map((item,i)=>
-      control('book'+i,item.title,`<b>${item.coverEmoji}</b><span>${item.title}</span>`,
+      control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" src="${import.meta.env.BASE_URL}stories/${item.id}-0.webp"><span>${item.title}</span>`,
         `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}" aria-pressed="${i===storyIndex}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{
@@ -270,12 +257,8 @@ export function comicBook(t:Table){
       note(t.life,'home',picked.diaryText,'read');t.save();recorded=true
       playFoley('sparkle',t.sound())
     }
-    if(story.id==='rain'){
-      const cue:Cue=page===0?'comicStart':page===1?'comicChoice':page===3?'comicEnd':choice==='umbrella'?'comicUmbrella':'comicCoat'
-      t.voice(cue)
-    }else if(page===0){
-      t.voice('read')
-    }
+    const cue = (page===0?`story-${story.id}-0`:page===1?`story-${story.id}-pick`:page===2?`story-${story.id}-${choice}`:`story-${story.id}-3`) as Cue
+    t.voice(cue)
   }
   t.clicks(key=>{
     if(key.startsWith('book')){

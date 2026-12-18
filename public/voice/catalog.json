@@ -2026,6 +2026,366 @@
       "seconds": 4.16,
       "seed": 48
     },
+    "story-apple-0": {
+      "textSha256": "c7524c5bde779124a5156a7737cba591be36caafa5578faabcc66b3d7c04f49e",
+      "audioSha256": "d85312b41dcef517be06e4f8a3d0532fc6abd9812fae1ef75876467ce0f1c744",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-apple-3": {
+      "textSha256": "65c0489f59113d6e3ad85c0ed196bcfa4f41524ecccb6c4856e9249d573d38ca",
+      "audioSha256": "e54eb8da7cf720cf0f21c1602236630a2a1d8dad59459bf6c45a629f77689474",
+      "seconds": 2.48,
+      "seed": 48
+    },
+    "story-apple-basket": {
+      "textSha256": "21d12fcbd7966a56fa804eb176a13e4e0ac9b0f9c7f41f6cd0547ec971d96013",
+      "audioSha256": "76d1a36aa474ccf3497eab5a87695d17fbc20775b670221e51eb493825456536",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "story-apple-pick": {
+      "textSha256": "6ee075949a6ae9e333b202944398c7378cf84dd1e7fb1d28ac8dae80472c514f",
+      "audioSha256": "1bf34418f9ec90479ec274aa1c6ad15a52d377f4849f68ec6c116d4142cda8a7",
+      "seconds": 2.24,
+      "seed": 48
+    },
+    "story-apple-wagon": {
+      "textSha256": "6a575f7c332e99b0c3410c5d6460c7a6331911e32b4036eeb4c5405ebdfe0166",
+      "audioSha256": "fcb1bc9053dc6967ab28c3cecc5e2b2bf1e07f1225b4fe3c030049ef5c8bb7ce",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "story-bread-0": {
+      "textSha256": "7154f196e3a894a210fcd84c437de7771ac74ad57883b8bdfc69d4973ba81888",
+      "audioSha256": "32c41a864aab9a88f496298ed9d696f83f5e96493522bbd9272503a61b6c57b9",
+      "seconds": 4.24,
+      "seed": 48
+    },
+    "story-bread-3": {
+      "textSha256": "f01119a74a3ad2cb457e06aaa85b89a38304dd57956cc1ca87f7a8c05e0d0345",
+      "audioSha256": "d6d747cff71307fb2c307204b83f4faf1ec4d817d86b61fccc5fd79779ec15f7",
+      "seconds": 2.48,
+      "seed": 48
+    },
+    "story-bread-honey": {
+      "textSha256": "59fe942b6e3f581d3711db68a802d83958b48e6a93078611a5fee9b6e5b58be7",
+      "audioSha256": "c6e12ef5fdd0d001f43ddd7c5be60d06fe38980de5073a190d25f418c03eb334",
+      "seconds": 2.96,
+      "seed": 48
+    },
+    "story-bread-jam": {
+      "textSha256": "aaa373db668b749b9298decf380d25cb0fad77227fe396b2c6b83394e92b16d5",
+      "audioSha256": "70fdc3d2166b826ffe4e0ef0b766e255b632a9adfb0e583e59392d96147b7185",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-bread-pick": {
+      "textSha256": "c9e38e64de686b6b597b4e178c3a488b6e0a5a66c56631659c88d5c8e2dfa8b0",
+      "audioSha256": "c4bb7e961258e3dcd656a277f9b2e1635fd6c233681aaacbe68c5efc71a2b893",
+      "seconds": 1.76,
+      "seed": 48
+    },
+    "story-firefly-0": {
+      "textSha256": "730f4fd9b898bfc0aecad819bcb47b067dbc3237f944cc3f4166ead57305ed94",
+      "audioSha256": "6c999bf18ac342e23e6fd0c5780f17b8a73e3399ffdfd155aee2929f755781ee",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "story-firefly-3": {
+      "textSha256": "bf0e4aa0cef1494a92a509a6bebc61bd361139217303fff7112f8146df3e97b1",
+      "audioSha256": "785c934b66d4bece9a305a70aafe2a5bfdfae59ee6031621a4241987579abce6",
+      "seconds": 2.88,
+      "seed": 48
+    },
+    "story-firefly-jar": {
+      "textSha256": "485a2cb2b2137d0cf800eebd45acb4dc63b2a7c4aaf8028f52336d6711ce0d1c",
+      "audioSha256": "2dd4a74bac50fd4b75f0de18a02852a3fc7effdb64ce9728b015245a9c51a389",
+      "seconds": 2.56,
+      "seed": 48
+    },
+    "story-firefly-pick": {
+      "textSha256": "a20f310d05a857e139bd5bdb9df8b582a2250213aa0570e6e24bdbb7582fe3ea",
+      "audioSha256": "ec319f2671e1181f7dcbae7f0d1060768113d3c580791d29e1e1c557fcff2b99",
+      "seconds": 2.32,
+      "seed": 48
+    },
+    "story-firefly-torch": {
+      "textSha256": "9186e661dcce1563b620f249552d678b3746d1d0ee8649e05158ebec54fae2a0",
+      "audioSha256": "525864f583c63109131210d54c42377ceb5d96afcd10ac98eddf20e95b7081d3",
+      "seconds": 2.56,
+      "seed": 48
+    },
+    "story-frog-0": {
+      "textSha256": "648c3ab0c7284faa6bfd2ea71c1e065fc21053047334fe5738134a3f5bc5e959",
+      "audioSha256": "1720048fa3928107b2fc68e4a0e80432cd33e63eaf94f1b6d7bd86388f0b4fda",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "story-frog-3": {
+      "textSha256": "987057b89a6bc927af09ad1251f395e4d7e6dc1456325f63c458a4fbc24f005b",
+      "audioSha256": "b7133932cd696aa4263530874c25d96ed250f81ce937ac7ff7c8a15d3c3607b5",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-frog-bell": {
+      "textSha256": "ffd1e26041af5550e411d7ac4f311cb8919273d347aa7eb8cf855dc081ac144c",
+      "audioSha256": "26716cf90f102d7abf3811de152fdb361fea6a405d81fac0e303062385b21aea",
+      "seconds": 2.64,
+      "seed": 48
+    },
+    "story-frog-drum": {
+      "textSha256": "2f6de4bc12a57c80c49e0a692f7867397b56624ba95133becd0d43eff1453481",
+      "audioSha256": "a3fcc8df7b4e501dc72f463927e11efac3e89c27039b9a0f5d67388f14f371c8",
+      "seconds": 2.96,
+      "seed": 48
+    },
+    "story-frog-pick": {
+      "textSha256": "2b94eeb91ecb25f47ade4e13d15bb80341414f39de7ceecf3600004d566d39d0",
+      "audioSha256": "6c054abab48acde637a73f2cbe863a8825e8a48efaa7e1f5c43b133bea82529b",
+      "seconds": 1.68,
+      "seed": 48
+    },
+    "story-kite-0": {
+      "textSha256": "47aefeecf4e2a077b1f9fa103fe4a6518467c23bd3555b00452a64c546abcc9d",
+      "audioSha256": "0de8e6ebc825b578f9a05d8042ff1efeecb7486f606d42024e3e22dbf410fea7",
+      "seconds": 2.4,
+      "seed": 48
+    },
+    "story-kite-3": {
+      "textSha256": "54dfa504de8448c6f86daa1d7ee9e8a98d924b58989b0ea40200527cf3b07441",
+      "audioSha256": "e181679d53b90c575105c27054d874e4f2aa211b73997f7dc4e39ac726656c24",
+      "seconds": 6.4,
+      "seed": 48
+    },
+    "story-kite-butterfly": {
+      "textSha256": "e6f872408e2b3e597ef2bdb5ad60d9fad85e5abea754ace8b8932a1b23b960c4",
+      "audioSha256": "8e8ff3b0d75d2c43f3ff4b42986ff0999d5e18d98216d62c996f06610020242e",
+      "seconds": 3.04,
+      "seed": 48
+    },
+    "story-kite-fish": {
+      "textSha256": "66bff72bbb934177d1d0b8350f3efab57f57e3220dfcb119177d9b951552825d",
+      "audioSha256": "bc8a7340424936ef4464620df817642de115da1395262d3112897ac9a029628d",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-kite-pick": {
+      "textSha256": "bdcc942135c49c3d04689c2769b2dfda28d6bb9020f0e499757d3fd268ebc6b4",
+      "audioSha256": "c0c7a83d8acb25cf32836e811b6d2ca5c3b10c598a1508b4cab401f7c16ae94f",
+      "seconds": 1.68,
+      "seed": 48
+    },
+    "story-moon-0": {
+      "textSha256": "05a1664c736357b3a8758e16a865072b014a3c03ef10eebadce2b91d2aecaa44",
+      "audioSha256": "92585e8d1b9d430d4f51a1a05e250144f61962fdfabe56f1660695179cef6e52",
+      "seconds": 2.24,
+      "seed": 48
+    },
+    "story-moon-3": {
+      "textSha256": "6cf80eba6b806e5ee3cc9489365f03a8bda5110c091b0eb59c2ff00f8c0c37e7",
+      "audioSha256": "d30f99538c51283094186a14da6ff7a77813dbfce30f47d63b910f806bbd14cb",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-moon-lantern": {
+      "textSha256": "d015b74f69c9b2389735fd7717b107e0f886f0ca89e4ab40b915d3aa20088a01",
+      "audioSha256": "482fe3faa2490fcb04db35de3e897338c2bf19b0739a9d2584ff7fa2584d7829",
+      "seconds": 2.64,
+      "seed": 48
+    },
+    "story-moon-pick": {
+      "textSha256": "a669a42add9fe27b67f95b6438b38aad84adb3e4a6cd05275a76ae107b62c26d",
+      "audioSha256": "cd6ccc7c96ef16bff4ecf0775be9a3c228f751541037c56c87f2d47677f782e8",
+      "seconds": 1.76,
+      "seed": 48
+    },
+    "story-moon-scope": {
+      "textSha256": "2050c2d469e76d83f2f363c2ab361402526e3198c62e0c5260a9da353ef8407c",
+      "audioSha256": "6770212c1a27c3e40eba78d872771dfabe1ee2d92cd577263b4bbf4b4ef0e41c",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "story-rain-0": {
+      "textSha256": "31d56f71bf7f7a0e9fe4c98e528730bcc2e73ef71eeb02952ae4dbf21b8bd96d",
+      "audioSha256": "6cc80863ba4c917e4f7708c8ac4ec4abade54a2a1829ef20606f4e60abdf5938",
+      "seconds": 3.36,
+      "seed": 48
+    },
+    "story-rain-3": {
+      "textSha256": "b612e43a2620e53a3f612a87feaeab93268257c7df31a7fc8847f46d4a34ab1d",
+      "audioSha256": "edadb2cfd47f03ab9515db2162536539baaf00b9232c546141ce9fd615d78a0a",
+      "seconds": 2.64,
+      "seed": 48
+    },
+    "story-rain-pick": {
+      "textSha256": "411cebd6a3d9e5977fb6033ae9fef0160ea54dbc3996aecf82008877b565d527",
+      "audioSha256": "c952f0fe2a6dcf30ffb2b5ae3f7e4538bbf6ca264bf24f17eb1f775f9c68af28",
+      "seconds": 3.12,
+      "seed": 48
+    },
+    "story-rain-raincoat": {
+      "textSha256": "8141d004498df6baece162e65cc650c423a4dd36fc7f832c3ede4c77932ae1e9",
+      "audioSha256": "394f18c240d7ab5def362fa3e7c1d1b8aa5332a3659b616a15d37433db6a7494",
+      "seconds": 3.44,
+      "seed": 48
+    },
+    "story-rain-umbrella": {
+      "textSha256": "4d0343ca4a8e84ba2952b48080c60ba15ae63b40723d91083d937d6dc09cf2bc",
+      "audioSha256": "846971389faa3ac516ec5217de81e9992cfb01beb1d0ba61a0a0dce6e405d836",
+      "seconds": 2.32,
+      "seed": 48
+    },
+    "story-rainbow-0": {
+      "textSha256": "0d592aadb0e35349cf63a3ccbdaedbf8e4507015db5358c68c7498a3714c249d",
+      "audioSha256": "3bb57ea12eb871527225546c9f506f8e7bee10b3deb71406fd944ce620546f77",
+      "seconds": 2.16,
+      "seed": 48
+    },
+    "story-rainbow-3": {
+      "textSha256": "8469ddf5d64085c12a978ecdac7031ca01168d7a35727561c161fe192cd2603c",
+      "audioSha256": "da11e3b4f4d5c7fb9a16c50dd79f9857d19e60910950dc3bcee274560b8fed6b",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "story-rainbow-bubble": {
+      "textSha256": "2284f9ddc4774ba1babc642e3cb72c76b7745ec6bcbed33b1e43383d0c9572a4",
+      "audioSha256": "2f352bfa7845810a4c4a277a926884797e1399a9a14b92044acbe6e1afec2561",
+      "seconds": 3.2,
+      "seed": 48
+    },
+    "story-rainbow-mirror": {
+      "textSha256": "6f5ff8fe9eb56c1ea687d6099066644c55c934524b65577b54ed57e2e65755e7",
+      "audioSha256": "5113fcbe6362f0d74bcc9b24c19ceec50fb17fae09db198a08aa80ea885db601",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "story-rainbow-pick": {
+      "textSha256": "25f20b396fae2bca4b000dcadfefcc83c2c92f280240593d0e89b557264b8d27",
+      "audioSha256": "b1bf93269e94c56780921ac2912b3f7ca3f7ee3fae10788c13b5a7f9fd77fc44",
+      "seconds": 1.6,
+      "seed": 48
+    },
+    "story-shell-0": {
+      "textSha256": "e975c99144eefb211e9ef3b71d1a9c9c10e58222659704f2aa25d2a3d4f3ef5c",
+      "audioSha256": "b8a775fb0c1679f9ecfe15c8218e09bbe10e67642c43776e3b6d41ad51805c74",
+      "seconds": 2.56,
+      "seed": 48
+    },
+    "story-shell-3": {
+      "textSha256": "ce2c3f4a706c8afb0e8e7f6026d737963e61295f2a90f455dfac6adc595766ee",
+      "audioSha256": "3d6185cf352c196e924cb6c3517bbe1da7d0b9cad2b453f3c0ef76301ca3a116",
+      "seconds": 2.4,
+      "seed": 48
+    },
+    "story-shell-conch": {
+      "textSha256": "3c331b7d5ed77201e7a0c186fdbe90d0bfd83f23873de3571ca52d9367231a07",
+      "audioSha256": "b781d674e7cab78e2f552b0aa051e4097e429d680be565a0147272da4e136396",
+      "seconds": 3.76,
+      "seed": 48
+    },
+    "story-shell-pick": {
+      "textSha256": "71859b1cb745cda3088b95573d56b4bb21eb88ad64ccf715a36143c7531ca691",
+      "audioSha256": "e6f73a3a8dc220fea63a6931dd834807f2c235ae4d60b5d8c16a789b5b74bc9d",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "story-shell-starfish": {
+      "textSha256": "150ce31320cdaf9d040d91a4e3cce22a9a81969e8e488171456283bbfff80ef5",
+      "audioSha256": "f03c38144043e468fe0884bb74a5a6843fc35ed6a788cff558e37a1bb0b89299",
+      "seconds": 4.0,
+      "seed": 48
+    },
+    "story-snow-0": {
+      "textSha256": "6416dfdfa0a777951f1392a0c4dc7d559e05cee4d2fbc1ddf86180adcc89409a",
+      "audioSha256": "7d0f2cdc754bc1ec0738a6c689d1fb2568fe7e725e1af1a1c55fc137eeff30ca",
+      "seconds": 2.56,
+      "seed": 48
+    },
+    "story-snow-3": {
+      "textSha256": "74700f91e386275ef08111c8bd61b98adfcc9389287f0606409fb84f2a87a4cb",
+      "audioSha256": "ea7aa337ded71d37bb28a4f4224e798a1eff109d2e4d170e3b06a53a6556fdea",
+      "seconds": 3.04,
+      "seed": 48
+    },
+    "story-snow-coat": {
+      "textSha256": "a5ee667754ec70fdf73d7ce19d8841b37fbd00e55d125dfff1deac3a4f32bfb4",
+      "audioSha256": "992b6652b529410e98a32ff0e25343e5e95743feec38a41ca969e06b6d50f0c3",
+      "seconds": 2.24,
+      "seed": 48
+    },
+    "story-snow-pick": {
+      "textSha256": "91b18760b231f29524a8c4d17c51bd9625302efd5bc4bd82a688d5ec6bbe24f6",
+      "audioSha256": "2e1e996f76b3b4564e53bb1d396c70ae0930c335f95a25fa5f0ae966d9190fdc",
+      "seconds": 2.0,
+      "seed": 48
+    },
+    "story-snow-scarf": {
+      "textSha256": "f42bf57a98625c5a133a5053607506e3ccef432b8b1e057e54b111eefd6b273f",
+      "audioSha256": "e819974f7d36499939b04ba2e5ebe26057442c15802cf75b085daf6b3dfb5a79",
+      "seconds": 2.48,
+      "seed": 48
+    },
+    "story-sprout-0": {
+      "textSha256": "102cd2624ffc84606a867ee288e335962a8f0009612ccaf47eeb94a807d08471",
+      "audioSha256": "51d207529b0a2d25f484f4c876d8f9ff8deb796aea8cade047efc49e22dd1276",
+      "seconds": 2.72,
+      "seed": 48
+    },
+    "story-sprout-3": {
+      "textSha256": "d16684bd2ffc771a10d8be8fc7f22a377cc387bc618c18decd9423a10275a197",
+      "audioSha256": "6c352b68eff7beab2440ee6548e78961105f272484ae357edc87792ddefc404c",
+      "seconds": 2.8,
+      "seed": 48
+    },
+    "story-sprout-pick": {
+      "textSha256": "1e5c96b7ef1c1565176d096e39690c315f7d5a17a8ba918bf66f361d4aee2647",
+      "audioSha256": "58173d010b78d28d345a38dabef2966b752f61fed180adea966f41ccb9820adb",
+      "seconds": 1.52,
+      "seed": 48
+    },
+    "story-sprout-sun": {
+      "textSha256": "199bfe95b4bb33d2ed419c0d96a43f744c4a8014cae0d06b18f749768c3649b8",
+      "audioSha256": "a6c31ef1e2d9fce208ef5fe262274107ab9616702cb3deb873e6c0f6275334ac",
+      "seconds": 3.04,
+      "seed": 48
+    },
+    "story-sprout-water": {
+      "textSha256": "4ca023f664b17ddf1d58993d0e6244e6138f56d95419de58d276987fbf24c2b5",
+      "audioSha256": "c27bde598a0f9e2d4f22c1e8cc43e1524b6d1049ab541e5bd4a712e20ce29693",
+      "seconds": 4.16,
+      "seed": 48
+    },
+    "story-train-0": {
+      "textSha256": "3ed25d2f35fb562844a153c7d508cff3f8f7e9d0cd83eab2a705ac78b7f271cc",
+      "audioSha256": "3451216e8aa31c6eaf8b060b3b74dd3816e287eae0811f8828382da9b89eea16",
+      "seconds": 2.16,
+      "seed": 48
+    },
+    "story-train-3": {
+      "textSha256": "e01e03a012d5e37a2b7c9cd6c72861a943795f5e18b50b17d0c16fa6f5b6e43a",
+      "audioSha256": "080275e26e8cace1739009d4d73538ec528f89b556f9b2c84e0820d058ca2588",
+      "seconds": 2.88,
+      "seed": 48
+    },
+    "story-train-basket": {
+      "textSha256": "629cc5c5ec5e3a503fd2b3a1723ef2dc4c76e7c148cffd6fb0884abe75571985",
+      "audioSha256": "88777c4caed05cad7efa19ed438b7bd97eb46a9a6b28b918a0ea0d61e53fba2f",
+      "seconds": 2.88,
+      "seed": 48
+    },
+    "story-train-cart": {
+      "textSha256": "198053b3ee7b79c8384db155123efdd73ed7b744c3d4626952f525cee94c8980",
+      "audioSha256": "483cceeda846defd1b8085539dbd66d8b6f89fd8e151d6e3253f1db27b046863",
+      "seconds": 2.56,
+      "seed": 48
+    },
+    "story-train-pick": {
+      "textSha256": "d2a5e826bc05080ca7ba78335ef8c0de287329eccc23b511e1e87ea9208c1e0f",
+      "audioSha256": "7d4be111c9166a85e015958f9d1120093a5b9dbc6f5d318ac83daeb10956d8c7",
+      "seconds": 1.84,
+      "seed": 48
+    },
     "sundae": {
       "textSha256": "a8f8022dcf08b07cc6dc6aff457bdd7f01a2681db3fdea14f62c1bc8b9ee8334",
       "audioSha256": "68787d40c9ef9997fedc40af6ec69f3e0b060de63470b68ce248c21db65d0583",

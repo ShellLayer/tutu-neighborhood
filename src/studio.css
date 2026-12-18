@@ -74,6 +74,7 @@
 .track-del {position:absolute;top:-6px;right:-6px;width:28px;height:28px;min-width:28px;min-height:28px;border-radius:50%;background:#fff4e2;border:1.5px solid #c98f6d;color:#994635;font-size:16px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 4px #4f352430}
 .music-manage {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .music-tool-btn {min-height:46px;padding:6px 14px;border-radius:14px;border:1.5px solid #c9b58f;background:#fff7e2;font-size:15px;box-shadow:0 2px 0 #c9b58f77}
+.music-file-input {display:none!important}
 .music-drawer {margin-top:12px;padding:12px;border-radius:16px;border:1.5px solid #d5c4a1;background:#fffdf6}
 .music-search-form,.music-url-form {display:flex;gap:8px;flex-wrap:wrap}
 .music-search-input,.music-url-form input {flex:1 1 160px;min-height:42px;padding:6px 11px;border-radius:12px;border:1.5px solid #cbb996;background:#fff;font-size:14px;color:#433c30}
@@ -96,10 +97,11 @@
 .story-tab {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border-radius:14px;border:1.5px solid var(--book,#c8b896);background:#fffdf3;font-size:12px;line-height:1.15;text-align:center}
 .story-tab span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .story-tab[aria-pressed=true] {background:#fff1c4;box-shadow:0 2px 0 #c7a96d}
-.story-tab b {font-size:20px;line-height:1}
+.story-cover {width:40px;height:27px;object-fit:cover;border-radius:6px;border:1px solid #ffffffaa;box-shadow:0 1px 3px #5b43264d}
 @media(max-width:560px){.story-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.story-tab{font-size:11px;min-height:48px}}
-.story-opt {display:inline-flex!important;align-items:center;gap:6px;padding:6px 12px!important;font-size:16px!important}
-.story-opt small {font-size:15px}
+.comic-choices {flex-wrap:wrap;justify-content:center;margin-top:8px}
+.story-opt {display:inline-flex!important;align-items:center;gap:6px;padding:6px 12px!important;font-size:16px!important;white-space:nowrap;flex:0 0 auto}
+.story-opt small {font-size:15px;white-space:nowrap}
 .story-opt-emoji {font-size:28px;line-height:1}
 .story-twinkle {animation:story-blink 2.2s ease-in-out infinite}
 .story-prop {animation:story-bob 1.8s ease-in-out infinite}
@@ -108,10 +110,38 @@
 .storybook-page {animation:page-in .3s ease}
 .panel-turn {transition:transform .16s ease}
 .panel-turn:active {transform:scale(.985)}
+
+/* Illustrated storybook: one painted page, layered characters and weather. */
+.story-stage {position:relative;display:block;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:#fffaf0;isolation:isolate;box-shadow:inset 0 0 0 2px #ffffff88}
+.story-stage.story-enter {animation:story-page-in .5s cubic-bezier(.2,.8,.3,1)}
+.story-bg {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;user-select:none}
+.story-friend {position:absolute;right:3%;bottom:-1%;width:25%;height:auto;z-index:3;filter:drop-shadow(0 5px 5px #3b2a1a30);animation:story-bob 2.5s ease-in-out infinite;user-select:none}
+.story-tutu {position:absolute;left:1.5%;bottom:-2%;width:33%;height:84%;z-index:4;display:flex;align-items:flex-end;justify-content:center;animation:story-bob 2.9s ease-in-out infinite}
+.story-tutu svg {width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #3b2a1a28)}
+.story-prop {position:absolute;left:26%;bottom:9%;width:18%;height:auto;z-index:5;filter:drop-shadow(0 4px 4px #3b2a1a30);animation:story-prop-pop .55s ease-out both;user-select:none}
+.story-cheer {position:absolute;inset:0;z-index:6;pointer-events:none}
+.story-cheer i {position:absolute;color:#ffd76b;font-size:22px;font-style:normal;text-shadow:0 0 8px #ffe9a8;animation:story-twinkle 1.6s ease-in-out infinite}
+.story-weather {position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.story-weather i {position:absolute;display:block}
+.story-w-rain i {top:-14%;width:2px;height:13%;border-radius:2px;background:linear-gradient(#a9cfd8,#dceff2);animation:story-rain-fall 1s linear infinite}
+.story-w-snow i {top:-8%;width:7px;height:7px;border-radius:50%;background:#fffdf6;box-shadow:0 0 5px #ffffffcc;animation:story-snow-fall 3.6s linear infinite}
+.story-w-fireflies i {top:24%;width:5px;height:5px;border-radius:50%;background:#ffe98a;box-shadow:0 0 11px 5px #ffe98a88;animation:story-firefly 2.8s ease-in-out infinite}
+.story-w-notes i {bottom:26%;color:#fff6cf;font-size:20px;line-height:1;text-shadow:0 1px 2px #8a6b3a55;animation:story-note-float 4.2s ease-in-out infinite}
+.story-w-notes i::before {content:"♪"}
+.story-w-petals i {top:-8%;width:9px;height:6px;border-radius:60% 40% 60% 40%;background:#f2b3a0;opacity:.85;animation:story-petal-fall 4.4s linear infinite}
+.story-w-bubbles i {bottom:-6%;width:10px;height:10px;border:2px solid #ffffffcc;border-radius:50%;background:#e8f8ff44;animation:story-bubble-rise 4.6s ease-in infinite}
 @keyframes story-blink {0%,100%{opacity:.4}50%{opacity:1}}
 @keyframes story-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes story-rain {from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@keyframes story-page-in {from{opacity:0;transform:translateY(10px) scale(.982)}to{opacity:1;transform:none}}
+@keyframes story-prop-pop {from{opacity:0;transform:translateY(10px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes story-rain-fall {from{transform:translateY(-20px) rotate(8deg)}to{transform:translateY(560px) rotate(8deg)}}
+@keyframes story-snow-fall {0%{transform:translate(0,-10px) rotate(0)}50%{transform:translate(12px,180px) rotate(160deg)}100%{transform:translate(-6px,360px) rotate(360deg)}}
+@keyframes story-firefly {0%,100%{opacity:.15;transform:translate(0,0) scale(.8)}50%{opacity:1;transform:translate(9px,-14px) scale(1.15)}}
+@keyframes story-note-float {0%{opacity:0;transform:translate(0,16px) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-96px) rotate(10deg)}}
+@keyframes story-petal-fall {0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(-34px,400px) rotate(240deg)}}
+@keyframes story-bubble-rise {0%{opacity:0;transform:translate(0,10px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-16px,-260px) scale(1.1)}}
 @keyframes page-in {from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}
 @keyframes record-spin {to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.deck-disc,.story-twinkle,.story-prop,.comic-panel .story-friend,.comic-panel path[stroke="#79a4b0"],.storybook-page{animation:none}.tonearm{transition:none}}
+@media(prefers-reduced-motion:reduce){.deck-disc,.story-twinkle,.story-prop,.story-friend,.story-tutu,.story-cheer i,.story-weather i,.story-stage.story-enter,.comic-panel .story-friend,.comic-panel path[stroke="#79a4b0"],.storybook-page{animation:none}.tonearm{transition:none}}
 @media(max-width:370px){.studio-body{padding:8px}.tools{gap:3px}.paint-palette{gap:2px}.paint-palette button{min-width:44px}.studio-actions .studio-ok{padding:0 6px}}

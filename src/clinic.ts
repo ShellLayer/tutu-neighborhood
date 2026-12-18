@@ -1,5 +1,5 @@
 import { tutuPortrait } from './art'
-import { roomImage } from './indoors'
+import { toySceneURL } from './toy-scene'
 import { playSong, stopSong, tapNote } from './music'
 import type { ClinicCard } from './state'
 import { card, shuffle, touch, type NextStop, type TownTable } from './town-table'
@@ -56,7 +56,7 @@ function checkIn(t:TownTable){
 }
 
 function examine(t:TownTable,visit:ClinicCard){
-  t.backdrop(roomImage('hospital',2))
+  t.backdrop(toySceneURL('hospital'))
   const patient=portrait(visit.patient)
   const person='<div class="patient-picture">'+patient+'<b>'+cutout(visit.reason)+'</b></div>'
   const atDesk=(tools:string)=>'<div class="clinic-row doctor-desk">'+tools+'</div>'

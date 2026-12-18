@@ -1,6 +1,6 @@
 import { itemArt } from './picnic-art'
 import type { Item, Memories } from './state'
-import { roomImage } from './indoors'
+import { toySceneURL } from './toy-scene'
 import { cutout } from './tour-art'
 import { card, shuffle, touch, type TownTable } from './town-table'
 import { tapNote } from './music'
@@ -44,7 +44,7 @@ export function shopping(t:TownTable,key:Shop){
     return '<div class="day-cart '+type+'">'+cutout(type)+'<div>'+inBasket()+'</div></div>'
   }
   function choose(){
-    t.backdrop(roomImage(store,store==='supermarket'?0:3))
+    t.backdrop(toySceneURL(store==='supermarket'?'shop':'market'))
     const full=cart.length===3
     const available=fruit?fruitNames:shelves.map(id=>goods[id][0])
     const canBuy=(i:number)=>fruit?!picked.includes(i):!full&&fits(t.life,[...cart,shelves[i]])
@@ -103,7 +103,7 @@ export function shopping(t:TownTable,key:Shop){
     })
   }
   function scan(){
-    t.backdrop(roomImage('supermarket',1))
+    t.backdrop(toySceneURL('shop'))
     const scanned=new Set<number>()
     function belt(){
       const items=cart.map((id,i)=>touch('scan'+i,'扫描'+goods[id][0],picture(id),'belt-item',scanned.has(i))).join('')

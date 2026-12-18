@@ -1,6 +1,6 @@
 import { avatarIcon, tutuPortrait } from './art'
 import { sheet } from './creations'
-import { roomImage } from './indoors'
+import { toySceneURL } from './toy-scene'
 import { tapNote } from './music'
 import { itemArt } from './picnic-art'
 import {earnCoinsButton,spendCoins,walletBalance,walletPrices} from './wallet'
@@ -187,7 +187,7 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
 function hello(t:TownTable){
   const trip:SchoolTrip=t.life.schoolTrip?.stage==='outbound'?t.life.schoolTrip:
     {adult:'mother',transport:'walk',stage:'outbound',story:'draw',badge:0}
-  t.backdrop(roomImage('school',6))
+  t.backdrop(toySceneURL('school'))
   t.view('老师早！',group(avatarIcon(240)+touch('teacher','和老师打招呼','👋','teacher-wave'),'morning-gate'),'',undefined,'teacher')
   t.voice('seeTeacher')
   t.listen(id=>{
@@ -237,7 +237,7 @@ function pickup(t:TownTable){
 }
 
 function shareDay(t:TownTable){
-  t.backdrop(roomImage('home',6))
+  t.backdrop(toySceneURL('home'))
   const trip=t.life.schoolTrip
   const adult=trip?.adult??'mother'
   function tell(story:SchoolTrip['story']){
@@ -276,7 +276,7 @@ function resume(t:TownTable,trip:SchoolTrip,restart:()=>void){
 export function playOuting(t:TownTable,key:OutingGame){
   const trip=t.life.schoolTrip
   if(key==='schoolRun'){
-    const begin=()=>{t.backdrop(roomImage('home',6));chooseAdult(t,false,adult=>pack(t,adult))}
+    const begin=()=>{t.backdrop(toySceneURL('home'));chooseAdult(t,false,adult=>pack(t,adult))}
     return trip?.stage==='outbound'?resume(t,trip,begin):begin()
   }
   if(key==='schoolHello')return hello(t)

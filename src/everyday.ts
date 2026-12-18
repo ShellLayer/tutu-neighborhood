@@ -1,5 +1,5 @@
 import { tutuPortrait } from './art'
-import { roomImage } from './indoors'
+import { toySceneURL } from './toy-scene'
 import { tapNote } from './music'
 import { card, shuffle, touch, type TownTable } from './town-table'
 import type { DailyKey } from './town-games'
@@ -136,7 +136,7 @@ function sleepGame(t:TownTable,nap:boolean){
 function wash(t:TownTable,brush:boolean){
   const count=brush?6:3,clean=new Set<number>()
   const tool=brush?'toothbrush':'facecloth'
-  t.backdrop(brush?roomImage('home',2):tourURL('mirror'))
+  t.backdrop(brush?toySceneURL('bathroom'):tourURL('mirror'))
   function surface(working=false){
     const marks=Array.from({length:count},(_,i)=>touch('wipe'+i,brush?'刷刷牙':'擦一擦',
       clean.has(i)?'✨':'<i></i>','smudge mark-'+i,clean.has(i)||!working)).join('')
@@ -191,7 +191,7 @@ function wash(t:TownTable,brush:boolean){
 
 function bubbleBath(t:TownTable){
   const popped=new Set<number>()
-  t.backdrop(roomImage('home',5))
+  t.backdrop(toySceneURL('home'))
   t.view('请大人放好水，带小鸭子入浴','',touch('bath','小鸭子下水',cutout('duck')),undefined,'bath')
   t.voice('bathStart')
   function foam(){
@@ -270,7 +270,7 @@ function duckPond(t:TownTable){
   const spots=[[18,30],[49,19],[80,38],[66,77],[27,70]]
   let last=[48,56],before=last
   const visited=new Set<number>()
-  t.backdrop(roomImage('home',5))
+  t.backdrop(toySceneURL('home'))
   function pond(){
     const targets=spots.map(([x,y],i)=>'<div style="left:'+x+'%;top:'+y+'%">'+touch('bubble'+i,'游到泡泡旁',cutout('bubbles'),'duck-target',visited.has(i))+'</div>').join('')
     return '<div class="duck-pond">'+targets+'<b style="--from-x:'+before[0]+'%;--from-y:'+before[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+cutout('duck')+'</b></div>'
