@@ -37,35 +37,39 @@ function sweets(t:TownTable,key:'iceBuy'|'lollipop'){
     const tray=step===0?bases.map((v,i)=>choice('base'+i,(ice?['蛋筒','小杯']:['草莓味','橘子味','苹果味'])[i],toyArt(v))).join(''):
       step===1?(ice?toppings.map((v,i)=>choice('top'+i,['草莓球','巧克力球','香草球'][i],toyArt(v))):ribbons.map((r,i)=>choice('top'+i,['蝴蝶结','小花','小星星'][i],r))).join(''):
       card('wrap',ice?['🛍️','装好带走']:['🎁','包上糖纸'])
-    t.view(step===0?(ice?'挑个蛋筒或小杯，拖到柜台上':'挑一根喜欢的糖，拖到柜台上'):step===1?(ice?'舀一个冰淇淋球，拖到蛋筒上':'给糖棒系个装饰，拖到糖上'):'把它带回家',scene(),tray)
+    t.view(step===0?(ice?'挑个蛋筒或小杯，拖到柜台上':'挑一根喜欢的糖，拖到柜台上'):step===1?(ice?'舀一个冰淇淋球，拖到蛋筒上':'给糖棒系个装饰，拖到糖上'):(ice?'把袋子拖到冰淇淋上，装好带走':'把糖纸拖到棒棒糖上，包好'),scene(),tray)
     if(step<2)bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .town-card',targetsSelector:'[data-drop="order"]',
       signal:t.stepSignal(),foley:t.foley,onDrop:id=>pick(id)})
+    else bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .town-card',targetsSelector:'[data-drop="order"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>wrap()})
   }
   function pick(id:string){
     if(step===0&&/^base[0-2]$/.test(id)&&bases[Number(id.at(-1))]){base=bases[Number(id.at(-1))];step=1;show();return}
     if(step===1&&/^top[0-2]$/.test(id)){extra=Number(id.at(-1));step=2;show()}
   }
+  function wrap(){
+    if(step!==2)return
+    const price=ice?walletPrices.iceCream:walletPrices.lollipop
+    if(t.life.bag[ice?'sundae':'lollipop']>=99){t.view('书包里已经装满啦',scene(),'');t.voice('inventoryFull');return}
+    const payment=spendCoins(price,ice?'购买冰淇淋':'购买棒棒糖')
+    if(!payment.ok){
+      t.view(`${ice?'冰淇淋':'棒棒糖'} ${price} 🪙，还差 ${payment.missing} 🪙`,scene(),earnCoinsButton())
+      t.voice('fatBunnyNeedCoins')
+      t.listen(()=>{})
+      return
+    }
+    step=3
+    t.finish(ice?'冰淇淋买好啦':'棒棒糖包好啦',scene(),key,()=>{
+      if(doActivity(t.life,t.place,key)===fullBagMessage){refundCoins(price);return false}
+      if(ice)t.life.iceCreams.push({base:base as IceCream['base'],scoops:[toppings[extra] as 'pinkScoop'|'vanillaScoop'|'chocoScoop']})
+      else t.life.candies.push({flavor:base as Candy['flavor'],ribbon:extra})
+      return true
+    })
+  }
   show();t.voice(ice?'chooseIce':'makePop')
   t.listen(id=>{
     pick(id)
-    if(step===2&&id==='wrap'){
-      const price=ice?walletPrices.iceCream:walletPrices.lollipop
-      if(t.life.bag[ice?'sundae':'lollipop']>=99){t.view('书包里已经装满啦',scene(),'');t.voice('inventoryFull');return}
-      const payment=spendCoins(price,ice?'购买冰淇淋':'购买棒棒糖')
-      if(!payment.ok){
-        t.view(`${ice?'冰淇淋':'棒棒糖'} ${price} 🪙，还差 ${payment.missing} 🪙`,scene(),earnCoinsButton())
-        t.voice('fatBunnyNeedCoins')
-        t.listen(()=>{})
-        return
-      }
-      step=3
-      t.finish(ice?'冰淇淋买好啦':'棒棒糖包好啦',scene(),key,()=>{
-        if(doActivity(t.life,t.place,key)===fullBagMessage){refundCoins(price);return false}
-        if(ice)t.life.iceCreams.push({base:base as IceCream['base'],scoops:[toppings[extra] as 'pinkScoop'|'vanillaScoop'|'chocoScoop']})
-        else t.life.candies.push({flavor:base as Candy['flavor'],ribbon:extra})
-        return true
-      })
-    }
+    if(step===2&&id==='wrap')wrap()
   })
 }
 function fishTank(t:TownTable){

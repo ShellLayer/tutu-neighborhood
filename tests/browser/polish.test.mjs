@@ -115,3 +115,21 @@ test('the forest rhythm game rings each note and finishes after three rounds',as
   await p.waitForTimeout(900)
   assert.equal(await p.locator('text=唱完一支森林小曲').count(),1)
 })
+
+test('an ice cream can be bagged by dragging the bag onto the finished sweet',async t=>{
+  const p=await open(t)
+  await visit(p,'mall',1);await game(p,'iceBuy')
+  await p.locator('[data-town="base0"]').waitFor()
+  const drag=async(source,target)=>{
+    const from=await p.locator(source).boundingBox(),to=await p.locator(target).boundingBox()
+    await p.mouse.move(from.x+from.width/2,from.y+from.height/2)
+    await p.mouse.down()
+    await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10})
+    await p.mouse.up()
+    await p.waitForTimeout(250)
+  }
+  await drag('[data-town="base0"]','[data-drop="order"]')
+  await drag('[data-town="top0"]','[data-drop="order"]')
+  await drag('[data-town="wrap"]','[data-drop="order"]')
+  await p.locator('text=冰淇淋买好啦').waitFor({timeout:8000})
+})
