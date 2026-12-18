@@ -79,20 +79,32 @@ test('the forest rhythm game rings each note and finishes after three rounds',as
   const p=await open(t)
   await visit(p,'woods',1);await game(p,'forestSong')
   await p.locator('.echo-source').first().waitFor()
+  await p.evaluate(()=>{
+    const sequence=[]
+    const record=()=>{
+      document.querySelectorAll('.echo-source.ringing').forEach(element=>{
+        const id=element.getAttribute('data-town')
+        if(id&&sequence.at(-1)!==id)sequence.push(id)
+      })
+    }
+    record()
+    window.__echoObserver=new MutationObserver(record)
+    window.__echoObserver.observe(document.querySelector('.town-stage')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})
+    window.__echoSequence=sequence
+  })
   const hint=()=>p.locator('.town-hint').innerText()
   async function record(){
-    const sequence=[];let last=''
+    const start=Date.now()
+    while(Date.now()-start<1200){
+      if((await hint()).includes('看一看'))break
+      await p.waitForTimeout(30)
+    }
     const end=Date.now()+10000
     while(Date.now()<end){
       if((await hint()).includes('轮到兔兔'))break
-      const ringing=p.locator('.echo-source.ringing')
-      if(await ringing.count()){
-        const id=await ringing.first().getAttribute('data-town')
-        if(id&&id!==last){sequence.push(id);last=id}
-      }else last=''
       await p.waitForTimeout(30)
     }
-    return sequence
+    return p.evaluate(()=>{const sequence=window.__echoSequence||[];const copy=[...sequence];sequence.length=0;return copy})
   }
   for(let round=1;round<=3;round++){
     const sequence=await record()

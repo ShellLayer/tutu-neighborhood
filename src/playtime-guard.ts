@@ -8,7 +8,7 @@ import {formatPlaytime} from '../shared/playtime.mjs'
 import {beginPlaytime,loadPlaytime,savePlaytime,tickPlaytime} from './parent-controls'
 import {isEyeFrozen} from './eye-freeze'
 
-let overlay:HTMLElement|undefined,timer=0,lastVisibleAt=0,visible=!document.hidden
+let overlay:HTMLElement|undefined,lastVisibleAt=0,visible=!document.hidden
 let openParent:(onDone:()=>void)=>void=()=>{}
 let speak:(cue:Cue)=>void=()=>{}
 let sound:()=>boolean=()=>false
@@ -117,7 +117,7 @@ export function mountPlaytimeGuard(options:{openParent:(onDone:()=>void)=>void;v
   lastVisibleAt=Date.now();lastInputAt=Date.now()
   const markInput=()=>{lastInputAt=Date.now()}
   for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'])document.addEventListener(type,markInput,{passive:true,capture:true})
-  timer=window.setInterval(tick,500)
+  window.setInterval(tick,500)
   document.addEventListener('visibilitychange',()=>{
     visible=!document.hidden
     if(document.hidden){

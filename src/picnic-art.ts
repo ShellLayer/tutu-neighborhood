@@ -41,7 +41,7 @@ export function tileArt(symbol:string,art?:string){
   return symbol
 }
 export function carriedArt(id:string,life:Memories,size:number){
-  let art=''
+  let art:string
   if(id==='sundae'){
     const ice=life.iceCreams[0],scoops=ice?.scoops??['vanillaScoop']
     art='<i class="carry-base">'+toyArt(ice?.base??'cup')+'</i>'

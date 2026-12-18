@@ -94,7 +94,7 @@ export async function openProgress(apply:(slot:Slot)=>void, warn:(message:string
     return access(current=>{
       if(current.generation!==expected)throw new RangeError('另一页已清空存档。')
       try{return {...current,revision:current.revision+1,played:true,save:mergeProgress(baseline,desired,current.save)}}
-      catch(error){throw new RangeError(error instanceof Error?error.message:'另一页刚更新了存档。')}
+      catch(error){throw new RangeError(error instanceof Error?error.message:'另一页刚更新了存档。',{cause:error})}
     }).then(slot=>{
       baseline=desired
       if(--pending===0){

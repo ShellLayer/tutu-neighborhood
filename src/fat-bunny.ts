@@ -62,7 +62,7 @@ export function openFatBunnyHub(
 ) {
   const controller = new AbortController()
   const { signal } = controller
-  let state = loadFatBunny()
+  const state = loadFatBunny()
   let tab: TabId = initialTab
   let activeShop: ShopId | null = null
   let selectedJob = 0

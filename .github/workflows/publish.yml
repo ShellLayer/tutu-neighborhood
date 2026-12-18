@@ -25,6 +25,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run lint
       - run: node --test tests/*.test.mjs
       - run: npm run build:pages
         env:

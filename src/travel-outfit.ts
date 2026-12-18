@@ -43,7 +43,7 @@ export async function takeDeparture() {
   const hash = location.hash
   if (hash !== '#tutu-dressed' && !hash.startsWith('#tutu-outfit=')) return false
   history.replaceState(history.state, '', location.pathname + location.search)
-  let portrait:string|null = null, lookText:string|null = null
+  let portrait:string|null, lookText:string|null = null
   try {
     if (hash === '#tutu-dressed') {
       portrait = sessionStorage.getItem(handoffKey)

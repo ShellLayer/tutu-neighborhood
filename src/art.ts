@@ -227,7 +227,7 @@ export function mapArt() {
     '<path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#pond-glow)" stroke="#cae2c6" stroke-width="5"/>'+
     '<path d="M530 204q49-47 117-15 46 21 8 48-18 17-70 13-61 9-62-15t7-31Z" fill="url(#waterlines)"/>'+
     pondLife+riverBridge+
-    Array.from({length:76},(unused,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+
+    Array.from({length:76},(_,index)=>grass((index*137+23)%980,(index*73+31)%594)).join('')+
     '<g fill="none" stroke-linecap="round"><path d="M293 178q40 37 83 15t69 22" stroke="#d5c49b" stroke-width="10"/><path d="M293 178q40 37 83 15t69 22" stroke="#f5ead0" stroke-width="6.5"/><path d="M542 349q36 59 72 49t81-33" stroke="#d5c49b" stroke-width="10"/><path d="M542 349q36 59 72 49t81-33" stroke="#f5ead0" stroke-width="6.5"/></g>'+
     flowers.map(([fx,fy,color])=>flowerCluster(fx,fy,color)).join('')+
     bushes.map(([bx,by,scale,color])=>bush(bx,by,scale,color)).join('')+

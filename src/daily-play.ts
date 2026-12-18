@@ -181,7 +181,7 @@ export function setTable(t:Table) {
   }
   bindDragToTargets({root:t.body,sourcesSelector:'[data-studio="chopsticks"]',targetsSelector:'.family-seat',
     signal:t.signal,foley:kind=>playFoley(kind,t.sound()),idAttribute:'studio',onDrop:(_id,target)=>setSeat(target)})
-  t.clicks((key,button)=>{
+  t.clicks((key)=>{
     if(key==='done'&&set.size===3){t.done('table','table');return}
     setSeat(key)
   })

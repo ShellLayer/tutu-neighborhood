@@ -6,6 +6,8 @@
 
 用电脑浏览器打开[兔兔漫游记](https://shelllayer.github.io/tutu-neighborhood/)。首次默认打开手绘街区，直接点「用这张地图」即可开始。家长也可以拖动房子，在「调道路」里拖动路口，门口的小路会自动接上街道。地图、画作和积木保存在当前浏览器。
 
+手机和平板可以用浏览器的「添加到主屏幕」把游戏当成独立 App 打开；游戏带应用图标和启动颜色，不需要额外安装。
+
 源码和 GitHub Pages 同属[这个公开仓库](https://github.com/ShellLayer/tutu-neighborhood)。向 `main` 分支推送改动后，GitHub Actions 会运行 `npm run build:pages`，将构建结果直接发布到同一个试玩网址。家庭存档留在玩家浏览器，高德安全密钥由地图服务端读取。
 
 ## 怎么开始玩
@@ -16,6 +18,8 @@ Windows 双击 **启动兔兔.cmd**，用浏览器访问 <http://127.0.0.1:47321
 npm ci
 npm run dev
 ```
+
+开发检查使用 `npm run lint`（ESLint + typescript-eslint）、`npm run build`（含 TypeScript 未使用检查）和 `node --test tests/*.test.mjs`。GitHub Actions 在每次推送后先跑 lint，再跑单元测试、浏览器回归和 Pages 构建。
 
 1. **家长布置地图。** 拖动建筑或先选地点再轻点地图。点「调道路」可拖动九个路口，也可先选号再点附近的位置。点「用这张地图」采用当前布局。
 2. **把“出发”交给孩子。** 确认布局后会出现兔兔的封面。下次从同一浏览器打开，点“出发”就能接着玩。需要搬家或换园时，打开“家长”，点“调整手绘地图”。改好点“保存地图”，点“取消调整”可回到原来的布局。

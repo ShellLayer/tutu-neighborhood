@@ -56,7 +56,7 @@ import { openFatBunnyHub } from './fat-bunny'
 import { isEyeFrozen, resumeEyeFreezeIfNeeded } from './eye-freeze'
 import {loadFatBunny,type FatBunnyState} from './fat-bunny-store'
 import {WORK_SITES,workSiteArt} from './work-sites'
-import {beginPlaytime,configurePlaytime,hasParentPin,loadPlaytime,setParentPin,setPlaytimeLimit,verifyParentPin} from './parent-controls'
+import {configurePlaytime,hasParentPin,loadPlaytime,setParentPin,setPlaytimeLimit,verifyParentPin} from './parent-controls'
 import {isPlaytimeBlocked,mountPlaytimeGuard} from './playtime-guard'
 import {formatPlaytime} from '../shared/playtime.mjs'
 import {playFoley} from './foley'
@@ -218,7 +218,7 @@ function setupPanel(){
       (known?button('cancel-layout','取消调整','btn secondary'):'')+'</div>'
   }
   const count=confirmed(pins()),current=pins()[active],available=mode==='demo'||!!street||officialMap,all=count===ids.length
-  return '<div class="progress-meta"><h2>确认入口</h2><b>'+count+' / 5</b></div><div class="progress-track" aria-label="已确认 '+count+' 个地点">'+ids.map((unused,index)=>'<i class="'+(index<count?'lit':'')+'"></i>').join('')+'</div><div class="places-list">'+ids.map(id=>{
+  return '<div class="progress-meta"><h2>确认入口</h2><b>'+count+' / 5</b></div><div class="progress-track" aria-label="已确认 '+count+' 个地点">'+ids.map((_,index)=>'<i class="'+(index<count?'lit':'')+'"></i>').join('')+'</div><div class="places-list">'+ids.map(id=>{
     const selected=active===id,ok=pins()[id].confirmed
     return button('place',placeBadge(id,32)+'<span class="place-text"><strong>'+places[id].name+'</strong></span><span class="state-pill '+(ok?'ok':selected?'here':'')+'">'+(ok?icon('check',13)+'已确认':selected?'选点中':'待确认')+'</span>','place-row '+(selected?'current':''),'data-place="'+id+'" aria-pressed="'+selected+'" aria-label="设置'+places[id].name+'"')
   }).join('')+'</div><div class="panel-actions">'+(!all?button('confirm',icon('check',18)+'确认「'+places[active].small+'」的位置','btn primary',!available||!current.point?'disabled':''):'')+
@@ -811,10 +811,6 @@ function showParentPin(mode:'create'|'verify'|'change'='verify',after:()=>void=p
 }
 function family(){
   parentMenu()
-}
-function requestParentForBreak(){
-  if(hasParentPin())showParentPin('verify',()=>{configurePlaytime(loadPlaytime().minutes);close();parents()})
-  else showParentPin('create',()=>{close();parents()})
 }
 function showPlaytimeSettings(){
   const current=loadPlaytime()

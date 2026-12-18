@@ -1,0 +1,15 @@
+{
+  "name": "兔兔漫游记",
+  "short_name": "兔兔漫游记",
+  "description": "陪兔兔去幼儿园画画，回家搭积木，带上礼物去看爷爷奶奶。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f7ef",
+  "theme_color": "#f8f7ef",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

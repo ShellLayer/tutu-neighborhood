@@ -93,7 +93,8 @@ function shareToys(t:TownTable){
   const {bear,bunnyPlush,pandaPlush}=t.life.bag
   const toys=[['teddy',bear],['bunny',bunnyPlush],['panda',pandaPlush]] as const
   const names=['小熊','小兔','熊猫']
-  let toy='',turns:number[]=[],handed=false
+  let toy='',handed=false
+  const turns:number[]=[]
   function show(){
     const players=classmates.map((person,i)=>{
       const selected=turns.includes(i)

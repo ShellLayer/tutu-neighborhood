@@ -358,7 +358,7 @@ test('official map coordinates can confirm all five entrances and start without 
   await field.waitFor()
   assert.equal(await p.getByRole('link',{name:/去高德选点/}).getAttribute('href'),'https://amap.com/ssr/coordinate-picker')
   await field.fill('abc');await tap(p,'预览入口');assert.match(await p.locator('#coordinate-note').innerText(),/经度和纬度/)
-  for(const [i,id] of places.entries()){
+  for(const [i] of places.entries()){
     const point=(113.63+i*0.002).toFixed(6)+',34.751000'
     await field.fill(point);await tap(p,'预览入口')
     assert.equal(new URL(await p.locator('.official-map').getAttribute('src')).searchParams.get('lng'),String(Number(point.split(',')[0])))

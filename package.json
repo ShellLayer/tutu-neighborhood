@@ -9,14 +9,20 @@
     "start:lan": "node server/start.mjs --lan",
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir dist-pages",
+    "lint": "eslint .",
+    "check": "tsc --noEmit && eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "phaser": "3.90.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "playwright": "1.65.1",
     "typescript": "5.9.3",
+    "typescript-eslint": "^8.76.0",
     "vite": "8.4.0"
   }
 }
