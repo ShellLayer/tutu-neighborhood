@@ -1,6 +1,8 @@
 import {playFoley} from './foley'
 import {tapNote} from './music'
 import {bindSwirlBowl} from './tactile'
+import {bindDragToTargets} from './gesture'
+import {tileArt} from './picnic-art'
 import type {Cue} from './voice'
 
 export type PrepJob='train'|'boat'|'balloon'|'windmill'|'beacon'
@@ -36,7 +38,7 @@ type Options={job:PrepJob;game:number;rounds:number;sound:()=>boolean;voice:(cue
 type XY=[number,number]
 
 const hit=(id:string,label:string,[x,y]:XY,width=20,height=22,content='',cls='')=>
-  `<button type="button" class="scene-hit ${cls}" data-hit="${id}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${width}%;height:${height}%">${content}</button>`
+  `<button type="button" class="scene-hit ${cls}" data-hit="${id}" data-town="${id}" aria-label="${label}" style="left:${x}%;top:${y}%;width:${width}%;height:${height}%">${content}</button>`
 
 const twoStepGames:Record<string,{icons:string[];names:string[];sources:XY[];targets:XY[]}>= {
   'train-parcels':{
@@ -71,7 +73,7 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   const scene=(content:string)=>`<div class="prep-scene" style="background-image:url('${prepImage(sceneId)}')">${content}</div>`
   const shell=(content:string,progress:number,total:number)=>{
     host.innerHTML=`<div class="prep-game">
-      <div class="prep-game-title"><span>${definition.icon}</span><b>${definition.name}</b><button type="button" class="prep-hear" aria-label="再听玩法">👂</button></div>
+      <div class="prep-game-title"><span class="prep-title-icon"><img src="${restJobIcon(options.job)}" alt=""></span><b>${definition.name}</b><button type="button" class="prep-hear" aria-label="再听玩法">${tileArt('👂')}</button></div>
       <div class="prep-progress" aria-label="准备进度">${Array.from({length:total},(_,i)=>`<i class="${i<progress?'lit':''}"></i>`).join('')}</div>
       <div class="prep-play-area">${content}</div>
       <button type="button" class="prep-early">准备好了，直接出发 ➜</button>
@@ -111,6 +113,13 @@ export function mountRestPrep(host:HTMLElement,options:Options){
         if(Number(button.dataset.hit!.slice(6))!==target){retry(button);return}
         advance(rounds,render)
       },{signal:controller.signal}))
+      bindDragToTargets({root:host,sourcesSelector:'[data-hit=source]',targetsSelector:'[data-hit^=target]',
+        signal:controller.signal,foley:kind=>playFoley(kind,options.sound()),
+        onDrop:(_id,hot)=>{
+          const index=Number(hot.slice(6))
+          if(index!==target){const miss=host.querySelector<HTMLButtonElement>('[data-hit="'+hot+'"]');if(miss)retry(miss);return}
+          advance(rounds,render)
+        }})
     }
     render()
   }
@@ -120,13 +129,20 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     const icons=['━','╰','╮'],names=['直铁轨','左弯铁轨','右弯铁轨']
     function render(){
       const gap=step%3
-      const gapArt=`<span class="scene-gap" style="left:${gaps[gap][0]}%;top:${gaps[gap][1]}%">${icons[gap]}</span>`
+      const gapArt=`<span class="scene-gap" data-town="gap" style="left:${gaps[gap][0]}%;top:${gaps[gap][1]}%">${icons[gap]}</span>`
       const pieceArt=pieces.map((point,index)=>hit('piece'+index,names[index],point,22,20,`<span>${icons[index]}</span>`,'scene-track-piece')).join('')
       shell(scene(gapArt+pieceArt+`<div class="scene-caption">点一块合适的铁轨，放进发光缺口</div>`),step,rounds)
       host.querySelectorAll<HTMLButtonElement>('[data-hit^=piece]').forEach(button=>button.addEventListener('click',()=>{
         if(Number(button.dataset.hit!.slice(5))!==gap){retry(button);return}
         advance(rounds,render)
       },{signal:controller.signal}))
+      bindDragToTargets({root:host,sourcesSelector:'[data-hit^=piece]',targetsSelector:'.scene-gap',
+        signal:controller.signal,foley:kind=>playFoley(kind,options.sound()),
+        onDrop:(_id,_hot)=>{
+          const index=Number(_id.slice(5))
+          if(index!==gap){const miss=host.querySelector<HTMLButtonElement>('[data-hit="piece'+index+'"]');if(miss)retry(miss);return}
+          advance(rounds,render)
+        }})
     }
     render()
   }
@@ -209,23 +225,33 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   function records(){
     const icons=['⭐','💗','🌿'],colors=['#6296c3','#db849d','#72a276']
     const sources:XY[]=[[36,80],[53,80],[71,80]],slots:XY[]=[[43,45],[56,45],[69,45]]
-    const picked=new Set<number>(),order:number[]=[]
+    const picked=new Set<number>(),order:(number|undefined)[]=[undefined,undefined,undefined]
+    function place(index:number,slot:number){
+      if(slot<0||picked.has(index)||order[slot]!==undefined)return
+      picked.add(index);order[slot]=index;playFoley('pop',options.sound())
+      if(order.filter(v=>v!==undefined).length===3){
+        round++
+        if(round>=rounds){complete();return}
+        picked.clear();order[0]=order[1]=order[2]=undefined
+      }
+      render()
+    }
     function render(){
-      const slotArt=order.map((record,index)=>`<span class="scene-record-in-slot" style="left:${slots[index][0]}%;top:${slots[index][1]}%;--record:${colors[record]}">${icons[record]}</span>`).join('')
+      const slotArt=slots.map((point,index)=>{
+        const record=order[index]
+        return `<span class="scene-record-slot${record===undefined?'':' filled'}" data-town="slot${index}" style="left:${point[0]}%;top:${point[1]}%;--record:${record===undefined?'#fff6cf':colors[record]}">${record===undefined?'':icons[record]}</span>`
+      }).join('')
       const discs=sources.map((point,index)=>hit('record'+index,['星星唱片','爱心唱片','树叶唱片'][index],point,17,22,
         `<span style="--record:${colors[index]}">${picked.has(index)?'✓':icons[index]}</span>`,picked.has(index)?'scene-record-picked':'scene-record')).join('')
-      shell(scene(slotArt+discs+'<div class="scene-caption">点三张唱片，怎么排都好听</div>'),round,rounds)
+      shell(scene(slotArt+discs+'<div class="scene-caption">把三张唱片拖到唱片架上，怎么排都好听</div>'),round,rounds)
       host.querySelectorAll<HTMLButtonElement>('[data-hit^=record]').forEach(button=>button.addEventListener('click',()=>{
         const index=Number(button.dataset.hit!.slice(6))
         if(picked.has(index))return
-        picked.add(index);order.push(index);playFoley('pop',options.sound())
-        if(picked.size===3){
-          round++
-          if(round>=rounds){complete();return}
-          picked.clear();order.length=0
-        }
-        render()
+        place(index,order.findIndex(v=>v===undefined))
       },{signal:controller.signal}))
+      bindDragToTargets({root:host,sourcesSelector:'[data-hit^=record]',targetsSelector:'.scene-record-slot',
+        signal:controller.signal,foley:kind=>playFoley(kind,options.sound()),
+        onDrop:(id,hot)=>place(Number(id.slice(6)),Number(hot.slice(4)))})
     }
     render()
   }

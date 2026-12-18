@@ -192,7 +192,15 @@ export function sortBags(t:TownTable){
       '<b>'+images(i)+'</b><i>'+bag.map(picture).join('')+'</i>','sorting-bag',!sorting)).join('')
     const center='<div class="sorting">'+parcels+'</div>'
     if(!sorting){t.finish('帮客人分装好了',center,'playDone');return}
-    t.view('放到哪个袋子里？',center,'<div class="pack-next">'+picture(queue[0])+'</div>',undefined,'bag'+Math.floor(grocery.indexOf(queue[0])/2))
+    t.view('把商品拖进对应的袋子',center,touch('next','把商品放进袋子',picture(queue[0]),'pack-next'),undefined,'bag'+Math.floor(grocery.indexOf(queue[0])/2))
+    bindDragToTargets({root:t.root,sourcesSelector:'.pack-next',targetsSelector:'.sorting-bag',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>{
+        const slot=Math.floor(grocery.indexOf(queue[0])/2)
+        if(hot!=='bag'+slot){t.voice('grocerySort');return}
+        bags[slot].push(queue.shift()!)
+        if(t.sound())tapNote('bell')
+        show()
+      }})
   }
   t.listen(id=>{
     const slot=Math.floor(grocery.indexOf(queue[0])/2)

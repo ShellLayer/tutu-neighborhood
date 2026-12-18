@@ -30,7 +30,8 @@ export function itemArt(item:PicnicItem){
 }
 const materialSymbols:Record<string,Material>={'🏯':'sandTower','🌉':'sandGate','🚩':'sandFlag','🧱':'brick','🪟':'window','🌿':'ivy','🍜':'noodles','🌷':'tulip','🌼':'daisy','🌻':'sunflower','⚙️':'gear','🍁':'leaf','🌸':'blossom','🌱':'sprout'}
 const homeSymbols:Record<string,HomeItem>={'🧼':'soap','🪥':'brush','🦷':'tooth','🚿':'tap','🚰':'tap','👐🏻':'hands','🙌🏻':'hands','🤲':'hands','🪴':'soil'}
-export function tileArt(symbol:string){
+export function tileArt(symbol:string,art?:string){
+  if(art)return cutout(art)
   const name=artForSymbol(symbol)
   if(name)return cutout(name)
   if(foodSymbols[symbol])return itemArt(foodSymbols[symbol])

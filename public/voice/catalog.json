@@ -1156,11 +1156,23 @@
       "seconds": 2.16,
       "seed": 48
     },
+    "playtimeDone": {
+      "textSha256": "583209d14c2fb402419d6eb9683a0cbaed4ef36efea72f32b2cafa2e2a6ca7f3",
+      "audioSha256": "6fcf2468dc4d381605de1c05a7f02069a39c6246b7779309ab282faf20536140",
+      "seconds": 4.72,
+      "seed": 48
+    },
     "playtimeRest": {
       "textSha256": "0c4433125b604ec8e0f5e413e6a0919e40e8ac27798e1c37a8ab0410df781f7e",
       "audioSha256": "696e08974719d6cfb6f08bd069fa711fae08016faa6210c4ffd1524b9bc4cbc6",
       "seconds": 4.8,
       "seed": 52
+    },
+    "playtimeSoon": {
+      "textSha256": "b2561f401042d0567f5b3c577074b392309e08adffecfcf24b64a3cc4da42c39",
+      "audioSha256": "6d4ba25b77f67cc30e5ffaaacff2252538f9f9bd26a28f25cacbfdd2e47e5b6e",
+      "seconds": 2.88,
+      "seed": 48
     },
     "plaza0": {
       "textSha256": "5c20b8a7fb559ac02636ef545e0a088bb513510f8dc942ced0ffda92925b9153",

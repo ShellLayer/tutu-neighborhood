@@ -132,7 +132,7 @@ function shop(t:TownTable){
   }
   const packed:string[]=[]
   function basket(){
-    return '<div class="packed-basket">'+itemArt('basket')+'<b>'+packed.map(tileArt).join('')+'</b></div>'
+    return '<div class="packed-basket">'+itemArt('basket')+'<b>'+packed.map(v=>tileArt(v)).join('')+'</b></div>'
   }
   function show(){
     const target=list[packed.length]

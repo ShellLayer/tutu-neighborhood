@@ -1,4 +1,4 @@
-export type Tile = readonly [picture:string,name:string]
+export type Tile = readonly [picture:string,name:string,art?:string]
 export type Pattern = 'find'|'make'|'steps'|'trail'|'echo'
 export type PictureGame = {kind:Pattern; label:string; icon:string; pieces:readonly Tile[]; result:string}
 function game(kind:Pattern,label:string,icon:string,result:string,...pieces:Tile[]):PictureGame {
@@ -7,8 +7,8 @@ function game(kind:Pattern,label:string,icon:string,result:string,...pieces:Tile
 
 export const pictureGames = {
   braveSticker:game('make','勇气奖章','🏅','勇气奖章做好了',['💗','爱心'],['☁️','白云'],['🌻','向日葵']),
-  togetherBlocks:game('make','一起搭积木','🧱','大家一起搭好啦',['🟦','蓝方块'],['🟨','黄色拱门'],['🔺','红屋顶']),
-  mixPaint:game('make','调颜色','🎨','调出了自己的颜色',['🟠','橙色'],['🟣','紫色'],['🟢','绿色']),
+  togetherBlocks:game('make','一起搭积木','🧱','大家一起搭好啦',['🟦','蓝方块','blueCube'],['🟨','黄色拱门','yellowArch'],['🔺','红屋顶','redRoof']),
+  mixPaint:game('make','调颜色','🎨','调出了自己的颜色',['🟠','橙色','orangePaint'],['🟣','紫色','purplePaint'],['🟢','绿色','greenPaint']),
   trackMedal:game('make','做奖牌','🏅','奖牌做好啦',['🎀','彩带'],['⭐','星星'],['💗','爱心']),
   pineFind:game('find','找森林宝贝','🌰','找到了森林的宝贝',['🌰','橡果'],['🌲','松果'],['🍁','枫叶']),
   forestSong:game('echo','听鸟声','🐦','唱完一支森林小曲',['🐦','蓝鸟'],['🕊️','白鸽'],['🐦‍⬛','灰鸽']),
@@ -30,7 +30,7 @@ export const pictureGames = {
   findPillow:game('find','找枕头','🌙','找齐三个小枕头',['⭐','星星'],['🌙','月亮'],['☁️','白云']),
   growGreens:game('steps','种青菜','🥬','收了一把青菜',['🌱','种小苗'],['💧','浇浇水'],['🥬','摘青菜']),
   gardenBugs:game('find','找小虫','🐞','认识了菜园的朋友',['🐞','瓢虫'],['🦋','蝴蝶'],['🐌','蜗牛']),
-  checkers:game('trail','陪爷爷跳棋','🔴','彩色棋子到家啦',['🔴','红棋'],['🟡','黄棋'],['🔵','蓝棋']),
+  checkers:game('trail','陪爷爷跳棋','🔴','彩色棋子到家啦',['🔴','红棋','redChecker'],['🟡','黄棋','yellowChecker'],['🔵','蓝棋','blueChecker']),
   oldPhotos:game('find','看老照片','🖼️','在照片里找到了家人的回忆',['🚲','自行车'],['📻','收音机'],['🪁','风筝']),
   waterFlowers:game('steps','给花浇水','🌷','阳台的花儿绽开了',['🪴','找花盆'],['💧','浇点水'],['🌷','看花开']),
   arrangeFlowers:game('make','插一瓶花','💐','插好了一瓶花',['🌷','郁金香'],['🌼','小雏菊'],['🌻','向日葵']),
@@ -44,7 +44,7 @@ export const pictureGames = {
   height:game('steps','给小熊量身高','📏','记下了小熊的身高',['🧸','站一站'],['📏','贴尺子'],['⭐','贴星星']),
   orderFood:game('make','点一碗烩面','🍜','点好了自己的烩面',['🥬','青菜'],['🍅','番茄'],['🥚','鸡蛋']),
   carryTray:game('find','帮忙送餐','🍽️','把三份餐送对了桌',['🍜','烩面'],['🥟','饺子'],['🥣','小米粥']),
-  stretchNoodles:game('steps','跟师傅扯面','👨‍🍳','跟师傅做了一碗烩面',['🟡','揉面团'],['🤲','拉面片'],['🍜','师傅盛面']),
+  stretchNoodles:game('steps','跟师傅扯面','👨‍🍳','跟师傅做了一碗烩面',['🟡','揉面团','dough'],['🤲','拉面片'],['🍜','师傅盛面']),
   pinchBuns:game('make','捏花馍','🥯','捏好了小花馍',['🐰','小兔'],['🌸','小花'],['🐟','小鱼']),
   flyKite:game('trail','放风筝','🪁','风筝飞过了草坪',['🌱','草地'],['🌳','树梢'],['☁️','云边']),
   findKite:game('find','找风筝','🦋','认出了天空的风筝',['🦋','蝴蝶'],['🐟','金鱼'],['🐦','燕子']),
@@ -54,13 +54,13 @@ export const pictureGames = {
   petalPrint:game('make','拼花瓣画','🎨','拼出了一朵海棠',['🌸','花瓣'],['🍃','叶子'],['🦋','蝴蝶']),
   birdSong:game('echo','听小鸟唱歌','🐦','和林子里的鸟儿合唱',['🐦','蓝鸟'],['🕊️','白鸽'],['🦜','绿鸟']),
   spotNest:game('find','找鸟巢','🪺','在林间找到了鸟巢',['🪺','鸟巢'],['🪶','羽毛'],['🐣','雏鸟']),
-  roofShapes:game('find','找厂房形状','🏭','找到了老厂房的图形',['🔺','尖屋顶'],['🟫','方砖'],['⚙️','齿轮']),
-  brickPattern:game('make','拼红砖墙','🧱','拼好了红砖花墙',['🧱','红砖'],['🪟','花窗'],['🌿','爬山虎']),
+  roofShapes:game('find','找厂房形状','🏭','找到了老厂房的图形',['🔺','尖屋顶','redRoof'],['🟫','方砖','brick'],['⚙️','齿轮','gear']),
+  brickPattern:game('make','拼红砖墙','🧱','拼好了红砖花墙',['🧱','红砖','brick'],['🪟','花窗'],['🌿','爬山虎']),
   stampPrint:game('make','做拓印','🎨','印下了二砂的花纹',['⚙️','齿轮纹'],['🍁','叶脉纹'],['🌼','花朵纹']),
-  gearTrail:game('trail','转彩色齿轮','⚙️','三个齿轮一起转了',['🔴','红齿轮'],['🟡','黄齿轮'],['🔵','蓝齿轮']),
+  gearTrail:game('trail','转彩色齿轮','⚙️','三个齿轮一起转了',['🔴','红齿轮','redGear'],['🟡','黄齿轮','yellowGear'],['🔵','蓝齿轮','blueGear']),
   sandCastle:game('make','堆沙堡','🏰','沙堡建好啦',['🏯','小塔'],['🌉','拱门'],['🚩','小旗']),
   sandShells:game('find','寻沙中宝贝','🐚','找到了沙里的宝贝',['🐚','贝壳'],['🌟','海星'],['🪨','小石头']),
-  rainbowSteps:game('trail','跳彩虹石','🌈','跳过了彩虹小路',['🔴','红石头'],['🟡','黄石头'],['🔵','蓝石头']),
+  rainbowSteps:game('trail','跳彩虹石','🌈','跳过了彩虹小路',['🔴','红石头','redStone'],['🟡','黄石头','yellowStone'],['🔵','蓝石头','blueStone']),
   bubbles:game('trail','追泡泡','🫧','碰到了三颗大泡泡',['🫧','左边的泡泡'],['🫧','上面的泡泡'],['🫧','右边的泡泡'])
 } as const
 

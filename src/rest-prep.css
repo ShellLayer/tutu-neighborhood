@@ -18,6 +18,9 @@
 .prep-game {position:relative;min-height:410px;padding:12px;border:2px solid #bda77d;border-radius:22px;background-size:cover;background-position:center;overflow:hidden}
 .prep-game-title {display:flex;align-items:center;gap:8px;position:relative;z-index:2}
 .prep-game-title>span {font-size:30px}
+.prep-title-icon {width:40px;height:40px;display:grid;place-items:center}
+.prep-title-icon img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #5a3c1f33)}
+.prep-hear img {width:70%;height:70%;object-fit:contain}
 .prep-game-title>b {font-size:19px;color:#3d4d38}
 .prep-hear {margin-left:auto;width:48px;height:48px;border-radius:50%;border:2px solid #b99d60;background:#fff0b9;font-size:24px}
 .prep-progress {display:flex;justify-content:center;gap:6px;margin:5px 0 10px}
@@ -129,6 +132,10 @@
 .scene-record>span,.scene-record-picked>span {display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--record) 65%,#fff);border:5px solid var(--record);color:#fffdf2;font-size:27px;box-shadow:0 4px 0 #4d3a2733;pointer-events:none}
 .scene-record-picked>span {opacity:.6}
 .scene-record-in-slot {position:absolute;z-index:4;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--record);border:4px solid #fff2c9;color:#fff;font-size:23px;pointer-events:none;box-shadow:0 0 12px #ffeaa0}
+.scene-record-slot {position:absolute;z-index:3;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:4px dashed #fff3c4c9;background:#fff8e026;color:#fffdf2;font-size:23px;box-shadow:0 0 12px #ffeaa055;transition:background .15s,border-color .15s,transform .15s}
+.scene-record-slot.filled {background:var(--record);border-style:solid;border-color:#fff2c9;color:#fff;box-shadow:0 0 14px #ffeaa0}
+.scene-record-slot.drop-hot {background:#fff3a8;border-color:#e9a936;transform:scale(1.08)}
+.scene-gap.drop-hot {background:#ffe98a;border-color:#e9a936;transform:scale(1.06)}
 
 @media(max-width:600px){
   .prep-scene {margin-bottom:7px}

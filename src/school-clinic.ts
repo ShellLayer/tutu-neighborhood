@@ -9,6 +9,7 @@ import { card, shuffle, touch, type NextStop, type TownTable } from './town-tabl
 import type { OutingGame } from './town-games'
 import { cutout, tourURL } from './tour-art'
 import { visitClinic } from './clinic'
+import { bindDragToTargets } from './gesture'
 
 const gate:NextStop={place:'school',part:6,play:'schoolHello',tile:['🏫','去幼儿园']}
 const classroom:NextStop={place:'school',part:0,tile:['📚','进教室']}
@@ -62,11 +63,20 @@ function pack(t:TownTable,adult:Caregiver){
   function show(){
     const contents=[...picked].map(supply).join('')
     const shelf=goods.map(id=>touch(id,schoolSupplies[id],supply(id),'',picked.has(id))).join('')
-    const center=group(cutout(adult)+'<div class="packing-school">'+cutout('backpack')+'<div>'+contents+'</div></div>'+tutuPortrait())
+    const center=group(cutout(adult)+'<div class="packing-school" data-town="bag">'+cutout('backpack')+'<div>'+contents+'</div></div>'+tutuPortrait())
     const remaining=goods.find(id=>!picked.has(id))
     const marking=picked.size===3
     const marks=labels.map((label,i)=>touch('badge'+i,label,badge(i))).join('')
-    t.view(marking?'给书包选个图案':'选三样装进小书包',center,marking?marks:shelf,picked.size,marking?'badge0':remaining)
+    t.view(marking?'给书包选个图案':'把三样东西拖进小书包',center,marking?marks:shelf,picked.size,marking?'badge0':remaining)
+    if(!marking)bindDragToTargets({root:t.root,sourcesSelector:'.town-tray>.touch-piece',targetsSelector:'[data-town="bag"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>add(id)})
+  }
+  function add(id:string){
+    if(picked.size>=3||!Object.hasOwn(schoolSupplies,id))return
+    picked.add(id as SchoolSupply)
+    if(t.sound())tapNote('bell')
+    if(picked.size===3)t.voice('packMark')
+    show()
   }
   show();t.voice('packSchool')
   t.listen(id=>{
@@ -81,11 +91,7 @@ function pack(t:TownTable,adult:Caregiver){
       })
       return
     }
-    if(picked.size>=3||!Object.hasOwn(schoolSupplies,id))return
-    picked.add(id as SchoolSupply)
-    if(t.sound())tapNote('bell')
-    if(picked.size===3)t.voice('packMark')
-    show()
+    add(id)
   })
 }
 

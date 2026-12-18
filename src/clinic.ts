@@ -60,7 +60,7 @@ function examine(t:TownTable,visit:ClinicCard){
   const patient=portrait(visit.patient)
   const person='<div class="patient-picture">'+patient+'<b>'+cutout(visit.reason)+'</b></div>'
   const atDesk=(tools:string)=>'<div class="clinic-row doctor-desk">'+tools+'</div>'
-  const desk=atDesk(touch('greet','和医生说话','👋','teacher-wave')+person)
+  const desk=atDesk(touch('greet','和医生说话',cutout('handHold'),'teacher-wave')+person)
   let step=0,beats=0
   function show(){
     if(step===0){

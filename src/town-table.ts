@@ -7,7 +7,7 @@ import type { Cue } from './voice'
 import { tileArt, materialArt, homeArt } from './picnic-art'
 
 export function card(id:string,tile:Tile,disabled=false,count?:number){
-  return '<button type="button" class="town-card" data-town="'+id+'" aria-label="'+tile[1]+'"'+(disabled?' disabled':'')+'><i aria-hidden="true">'+tileArt(tile[0])+'</i><b>'+tile[1]+'</b>'+(count===undefined?'':'<small>×'+count+'</small>')+'</button>'
+  return '<button type="button" class="town-card" data-town="'+id+'" aria-label="'+tile[1]+'"'+(disabled?' disabled':'')+'><i aria-hidden="true">'+tileArt(tile[0],tile[2])+'</i><b>'+tile[1]+'</b>'+(count===undefined?'':'<small>×'+count+'</small>')+'</button>'
 }
 export function object(icon:string,text=''){
   return '<div class="town-object"><i aria-hidden="true">'+tileArt(icon)+'</i>'+(text?'<strong>'+text+'</strong>':'')+'</div>'
@@ -34,7 +34,7 @@ export function craftMaterial(key:keyof typeof pictureGames,index:number){
   if(key==='braveSticker')return cutout(['heartStamp','cloudStamp','sunStamp'][index])
   if(key==='togetherBlocks')return cutout(['blueBlock','archBlock','roofBlock'][index])
   if(key==='mixPaint')return '<b style="color:'+mixColors[index]+'">✿</b>'
-  return key==='pinchBuns'?homeArt((['rabbitBun','flowerBun','fishBun'] as const)[index]):tileArt(pictureGames[key].pieces[index][0])
+  return key==='pinchBuns'?homeArt((['rabbitBun','flowerBun','fishBun'] as const)[index]):tileArt(pictureGames[key].pieces[index][0],pictureGames[key].pieces[index][2])
 }
 export function craftPicture(key:keyof typeof pictureGames,picks:readonly number[],slots?:readonly number[]){
   const g=pictureGames[key]

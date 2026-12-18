@@ -8,7 +8,7 @@ test('an unlimited play setting stays available without starting a timer',()=>{
   assert.deepEqual(beginPlaytime(state),state)
 })
 
-test('visible play time reaches a mandatory five-minute break and then starts fresh',()=>{
+test('visible play time reaches a mandatory five-minute break and waits for the child',()=>{
   let state=beginPlaytime(normalizePlaytime({minutes:15}),1000)
   state=tickPlaytime(state,900,901000)
   assert.equal(state.remaining,0)
@@ -17,14 +17,27 @@ test('visible play time reaches a mandatory five-minute break and then starts fr
   state=tickPlaytime(state,299,1200000)
   assert.equal(state.breakRemaining,1)
   state=tickPlaytime(state,1,1201000)
-  assert.equal(state.breakStartedAt,0)
-  assert.equal(state.remaining,900)
-  assert.equal(state.startedAt,1201000)
+  assert.equal(state.breakRemaining,0)
+  assert.equal(state.startedAt,1000)
+  const next=beginPlaytime(state,1300000)
+  assert.equal(next.startedAt,1300000)
+  assert.equal(next.remaining,900)
+  assert.equal(next.breakStartedAt,0)
+})
+
+test('a break runs on wall-clock time even while the page is hidden',()=>{
+  let state={minutes:10,startedAt:1000,remaining:0,breakStartedAt:1000,breakRemaining:300}
+  state=tickPlaytime(state,0,61000)
+  assert.equal(state.breakRemaining,240)
 })
 
 test('an unfinished break cannot be bypassed by reloading or changing its counter',()=>{
   const value={minutes:20,startedAt:1000,remaining:0,breakStartedAt:901000,breakRemaining:250}
-  assert.deepEqual(normalizePlaytime(value,902000),value)
-  assert.equal(normalizePlaytime({...value,breakRemaining:99999},902000).breakStartedAt,0)
+  const normalized=normalizePlaytime(value,902000)
+  assert.equal(normalized.breakStartedAt,901000)
+  assert.equal(normalized.breakRemaining,299)
   assert.equal(normalizePlaytime({...value,minutes:200},902000).minutes,0)
+  const done=normalizePlaytime(value,1300000)
+  assert.equal(done.breakRemaining,0)
+  assert.equal(done.startedAt,1000)
 })

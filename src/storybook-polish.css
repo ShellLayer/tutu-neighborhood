@@ -1,0 +1,107 @@
+/* Storybook polish: a paper grain over the whole toy world and springy
+   micro-interactions. Everything here is decorative and respects
+   prefers-reduced-motion, so the game stays playable without it. */
+
+:root {
+  --storybook-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147482999;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 52%, #6b4a2a14 100%);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: .05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.6'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+dialog[open] .town-work,
+dialog[open] .prep-game {
+  animation: storybook-pop .34s var(--storybook-spring);
+}
+
+@keyframes storybook-pop {
+  from { opacity: 0; transform: translateY(12px) scale(.965); }
+}
+
+.town-card,
+.touch-piece {
+  transition: transform .24s var(--storybook-spring), box-shadow .24s ease;
+}
+
+.town-card:hover,
+.touch-piece:hover {
+  transform: translateY(-3px);
+}
+
+.town-card:active,
+.touch-piece:active {
+  transform: scale(.94);
+}
+
+
+/* Navigation rooms are still photographic. A warm wash and the same paper
+   grain pull them into the storybook palette until they are repainted. */
+.room-window canvas {
+  filter: saturate(1.02) contrast(.95) brightness(1.02);
+}
+
+.room-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.6'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fff6df24 0%, #f6e6c21f 55%, #c99a5a2b 100%);
+  background-size: 220px 220px, 100% 100%;
+  opacity: .5;
+  mix-blend-mode: soft-light;
+}
+
+
+/* Place postcards are photo thumbnails; warm them to the map's palette. */
+.postcard-picture {
+  position: relative;
+  isolation: isolate;
+}
+
+.postcard-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #fff6df2e 0%, #f6e6c224 55%, #c99a5a33 100%);
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] .town-work,
+  dialog[open] .prep-game {
+    animation: none;
+  }
+  .town-card,
+  .touch-piece {
+    transition: none;
+  }
+  .town-card:hover,
+  .touch-piece:hover,
+  .town-card:active,
+  .touch-piece:active {
+    transform: none;
+  }
+}

@@ -1,8 +1,8 @@
 import { tutuPortrait } from './art'
 import { cutout } from './tour-art'
 import { card, touch, shuffle, saveCreation, craftMaterial, craftPicture, type TownTable } from './town-table'
-import { tapNote } from './music'
 import { bindDragToTargets } from './gesture'
+import { tapNote } from './music'
 
 const classmates=['friendBlue','friendGold','friendGreen']
 const studentNames=['乐乐','朵朵','小宇']
@@ -83,9 +83,18 @@ function shareToys(t:TownTable){
       return touch('friend'+i,'借给'+studentNames[i],cutout(person)+signal,'playmate',handed||selected)
     }).join('')
     const center='<div class="share-circle">'+players+'</div>'
-    const tray=handed?touch('return','把玩具传回来',cutout(toy),'return-toy'):cutout(toy)
+    const tray=handed?touch('return','把玩具传回来',cutout(toy),'return-toy'):touch('share','把娃娃递给朋友',cutout(toy),'share-toy-drag')
     if(!handed&&turns.length===3){t.finish('大家轮流玩了娃娃',center,'playTogether');return}
-    t.view(handed?'点娃娃，传回来':'轮到谁玩呢？',center,'<div class="sharing-toy">'+tray+'</div>',turns.length,handed?'return':'friend'+classmates.findIndex((_,i)=>!turns.includes(i)))
+    t.view(handed?'点娃娃，传回来':'把娃娃拖给一位朋友',center,'<div class="sharing-toy">'+tray+'</div>',turns.length,handed?'return':'friend'+classmates.findIndex((_,i)=>!turns.includes(i)))
+    if(!handed)bindDragToTargets({root:t.root,sourcesSelector:'.share-toy-drag',targetsSelector:'.playmate',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>{
+        if(!/^friend[0-2]$/.test(hot))return
+        const i=Number(hot.slice(6))
+        if(turns.includes(i))return
+        turns.push(i);handed=true
+        if(t.sound())tapNote('piano')
+        show()
+      }})
   }
   const choices=toys.map(([image,owned],i)=>touch('pick'+i,(owned?'书包里的':'教室的')+names[i],cutout(image)+
     (owned?'<b>🎒</b>':''),'friend-choice')).join('')

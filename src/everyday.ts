@@ -8,6 +8,7 @@ import { homeArt } from './picnic-art'
 import { shopping, sortBags, toyPairs } from './shopping'
 import { playWithFriends } from './friends'
 import { bindDragToZone, bindPullUp, bindScrubSurface, bindSlideCurtain, bindSwirlBowl } from './tactile'
+import { bindDragToTargets } from './gesture'
 
 export function playDay(t:TownTable,key:DailyKey){
   t.voice(`try-${key}`)
@@ -113,7 +114,7 @@ function sleepGame(t:TownTable,nap:boolean){
     if(handle&&sheet)bindPullUp({handle,sheet,signal:t.stepSignal(),foley:t.foley,onComplete:(x,y)=>finishTuck(x,y)})
   }
   function dreams(){
-    const stars=dream.map((name,i)=>touch('star'+i,'梦里的星星',found.has(i)?cutout(name):'⭐','dream-star star-'+i,found.has(i))).join('')
+    const stars=dream.map((name,i)=>touch('star'+i,'梦里的星星',found.has(i)?cutout(name):cutout('star'),'dream-star star-'+i,found.has(i))).join('')
     const wake=found.size===3
     t.view(wake?'睡醒啦，伸个懒腰':'点星星，做个甜甜的梦',scene('<div class="blanket-edge"></div>'+stars),
       wake?card('wake',['☀️','起床']):'',undefined,wake?'wake':'star'+dream.findIndex((_,i)=>!found.has(i)))
@@ -126,7 +127,7 @@ function sleepGame(t:TownTable,nap:boolean){
       }else if(wake&&id==='wake'){
         t.backdrop(tourURL(nap?'napRoom':'nightAwake'))
         sleeping=false
-        t.finish(nap?'和小朋友睡了个午觉':'兔兔一觉睡到天亮',scene('<span class="rise-sun">☀️</span>'),'restRise')
+        t.finish(nap?'和小朋友睡了个午觉':'兔兔一觉睡到天亮',scene('<span class="rise-sun">'+cutout('sunflower')+'</span>'),'restRise')
       }
     })
   }
@@ -191,7 +192,7 @@ function wash(t:TownTable,brush:boolean){
 
 function bubbleBath(t:TownTable){
   const popped=new Set<number>()
-  t.backdrop(toySceneURL('home'))
+  t.backdrop(toySceneURL('bathroom'))
   t.view('请大人放好水，带小鸭子入浴','',touch('bath','小鸭子下水',cutout('duck')),undefined,'bath')
   t.voice('bathStart')
   function foam(){
@@ -246,7 +247,7 @@ function bubbleBath(t:TownTable){
       t.voice('bathSoap')
     }else if(id==='soap'){
       t.foley('pop')
-      t.view('搓搓小手和小脚','<div class="bath-scrub">'+touch('hands','搓小手',homeArt('hands'))+touch('feet','洗小脚','🦶🏻')+'</div>','',undefined,'hands')
+      t.view('搓搓小手和小脚','<div class="bath-scrub">'+touch('hands','搓小手',homeArt('hands'))+touch('feet','洗小脚',cutout('foot'))+'</div>','',undefined,'hands')
       t.voice('bathScrub')
       const soaped=new Set<string>()
       t.listen(part=>{
@@ -256,7 +257,7 @@ function bubbleBath(t:TownTable){
         if(soaped.size===1){
           const hand=part==='hands'
           t.view(hand?'再洗洗小脚':'再搓搓小手','<div class="bath-scrub">'+cutout('foam')+
-            touch(hand?'feet':'hands',hand?'洗小脚':'搓小手',hand?'🦶🏻':homeArt('hands'))+'</div>','',undefined,hand?'feet':'hands')
+            touch(hand?'feet':'hands',hand?'洗小脚':'搓小手',hand?cutout('foot'):homeArt('hands'))+'</div>','',undefined,hand?'feet':'hands')
           return
         }
         t.backdrop(tourURL('bathFoam'));t.voice('bathPop');foam()
@@ -270,21 +271,25 @@ function duckPond(t:TownTable){
   const spots=[[18,30],[49,19],[80,38],[66,77],[27,70]]
   let last=[48,56],before=last
   const visited=new Set<number>()
-  t.backdrop(toySceneURL('home'))
+  t.backdrop(toySceneURL('bathroom'))
   function pond(){
     const targets=spots.map(([x,y],i)=>'<div style="left:'+x+'%;top:'+y+'%">'+touch('bubble'+i,'游到泡泡旁',cutout('bubbles'),'duck-target',visited.has(i))+'</div>').join('')
-    return '<div class="duck-pond">'+targets+'<b style="--from-x:'+before[0]+'%;--from-y:'+before[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+cutout('duck')+'</b></div>'
+    return '<div class="duck-pond">'+targets+'<button type="button" class="duck-handle" data-town="duck" aria-label="拖动小鸭子去追泡泡" style="--from-x:'+before[0]+'%;--from-y:'+before[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+cutout('duck')+'</button></div>'
   }
-  function show(){t.view('让小鸭子去追泡泡',pond(),'',undefined,'bubble'+spots.findIndex((_,i)=>!visited.has(i)))}
-  show()
-  t.listen(id=>{
-    if(!/^bubble[0-4]$/.test(id))return
-    const i=Number(id.slice(-1))
-    visited.add(i);before=last;last=spots[i]
+  function visit(index:number){
+    if(visited.has(index))return
+    visited.add(index);before=last;last=spots[index]
     if(t.sound())tapNote('chirp')
     if(visited.size===5)t.finish('小鸭子游了一大圈',pond(),'duckSong')
     else show()
-  })
+  }
+  function show(){
+    t.view('拖动小鸭子，去追泡泡',pond(),'',undefined,'bubble'+spots.findIndex((_,i)=>!visited.has(i)))
+    bindDragToTargets({root:t.root,sourcesSelector:'[data-town="duck"]',targetsSelector:'.duck-target',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,target)=>visit(Number(target.slice(6)))})
+  }
+  show()
+  t.listen(id=>{if(/^bubble[0-4]$/.test(id))visit(Number(id.slice(-1)))})
 }
 
 function eggKitchen(t:TownTable){
@@ -333,7 +338,7 @@ function eggKitchen(t:TownTable){
     t.listen(id=>addIngredient(id))
   }
   function mix(){
-    const spoon=touch('mix','搅鸡蛋',cutout('eggs')+'<b style="rotate:'+mixed*90+'deg">🥄</b>','egg-mix')
+    const spoon=touch('mix','搅鸡蛋',cutout('eggs')+'<b style="rotate:'+mixed*90+'deg">'+cutout('spoon')+'</b>','egg-mix')
     t.view('按住勺子画圈搅一搅',spoon,'',mixed,'mix')
     const bowlEl=t.stage.querySelector<HTMLElement>('button[data-town="mix"]')
     const spoonEl=bowlEl?.querySelector<HTMLElement>('b')
@@ -361,7 +366,7 @@ function eggKitchen(t:TownTable){
     if(id==='market'){t.travel('market',3);return}
     if(id==='tomatoEgg'||id==='friedRice'){
       chosen=id
-      t.view('把鸡蛋打进碗里',touch('egg','敲开鸡蛋','🥚','egg-crack'),'',undefined,'egg')
+      t.view('把鸡蛋打进碗里',touch('egg','敲开鸡蛋',cutout('egg'),'egg-crack'),'',undefined,'egg')
       t.voice('eggCrack')
     }else if(id==='egg'){
       t.foley('crack')

@@ -916,6 +916,7 @@
 .playtime-overlay { position: fixed; inset: 0; z-index: 99998; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 25%, #e6e6f3, #c7d8dd); }
 .playtime-card { width: min(470px, 94vw); padding: 28px; border: 3px solid #99a9b3; border-radius: 30px; background: #fffaf0; text-align: center; box-shadow: 0 16px 40px #354b5755; }
 .playtime-moon { font-size: 42px; }
+.playtime-moon img { width: 1.2em; height: 1.2em; object-fit: contain; vertical-align: -.22em; filter: drop-shadow(0 3px 3px #6b4a2a33); }
 .playtime-avatar { width: 120px; height: 120px; margin: auto; }
 .playtime-avatar svg { width: 100%; height: 100%; }
 .playtime-card h2 { margin: 6px 0; color: #3f5261; }
@@ -924,7 +925,12 @@
 .playtime-break-note { font-size: 14px; }
 .playtime-parent { min-height: 48px; padding: 8px 18px; border: 1.5px solid #aab2b6; border-radius: 999px; background: #f5f2e8; color: #5c656a; font-weight: 750; }
 .playtime-hear { position: absolute; top: 20px; right: 22px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #c8b47f; background: #fff0b8; font-size: 26px; }
+.playtime-hear img { width: 66%; height: 66%; object-fit: contain; }
 .playtime-card { position: relative; }
+.playtime-resume { display: block; min-height: 58px; margin: 14px auto 4px; padding: 10px 30px; border: 2px solid #7fa38a; border-radius: 999px; background: #dff0d7; color: #2d5a3b; font-size: 20px; font-weight: 900; box-shadow: 0 4px 0 #9dbfa4; }
+.playtime-resume:active { transform: translateY(2px); box-shadow: 0 2px 0 #9dbfa4; }
+.playtime-notice { position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 99997; padding: 8px 18px; border-radius: 999px; border: 1.5px solid #d8c69c; background: #fff9e6f2; color: #5d5138; font-size: 14px; font-weight: 750; box-shadow: 0 6px 18px #3b4a4a22; pointer-events: none; animation: playtime-notice-in .3s ease; }
+@keyframes playtime-notice-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .fb-emoji { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .fb-emoji > i { font-style: normal; font-size: 26px; }
 .fb-job-place { font-size: 12px; color: #7b765c; }

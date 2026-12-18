@@ -10,7 +10,15 @@ const symbols:Record<string,string>={
   '🪁':'kite','🫧':'bubbles','🍎':'apple','🍐':'pear','🍒':'cherry','🌻':'sunflower','💐':'bouquet',
   '🍲':'cooking','🧑🏻‍⚕️':'stethoscope','🥢':'sticks','🩺':'stethoscope','🎫':'ticket',
   '🛼':'skate','🍦':'ice','🍭':'lollipop','🥪':'sandwich','🌽':'corn','🐟':'goldfish',
-  '🐞':'bug','🐌':'snail','🪺':'nest','🐚':'shell','📚':'book','🥟':'dumpling'
+  '🐞':'bug','🐌':'snail','🪺':'nest','🐚':'shell','📚':'book','🥟':'dumpling',
+  '☁️':'cloud','⭐':'star','🔶':'diamond','🌀':'ripple','🛌':'quilt','🚲':'bicycle','📻':'radio',
+  '🐘':'elephant','🦊':'fox','🐋':'whale','🌹':'rose','🪑':'chair','👁️':'eye','👂':'ear','🎵':'musicNote',
+  '📏':'ruler','🥣':'porridge','🐰':'bunny','🌳':'tree','🌊':'wave','🍃':'leaf','🦜':'parrot','🪶':'feather',
+  '🐣':'chick','🪨':'stone','⛲':'fountain','🔖':'bookmark','👨‍🍳':'chef','⚙️':'gear','🏰':'castle',
+  '🏭':'ersha','🏥':'hospital','🌈':'rainbow','🧱':'brick','🍁':'leaf','🧼':'bubbles','🧸':'teddy',
+  '🥬':'cabbage','🔴':'redChecker','🌷':'blossom','🍊':'fruits','🍜':'noodles','🍽️':'dinner','🥯':'bun',
+  '🌸':'blossom','☀️':'sunflower','🦶🏻':'foot','🦶':'foot','🥄':'spoon','🪜':'ladder','💧':'drop','🏠':'home','🫂':'handHold','🙈':'teddy','🛝':'slide','💦':'drop','✨':'star','💤':'moon','〰️':'noodles','🟫':'brick','🔺':'redRoof','🟦':'blueCube','🟨':'yellowArch','🟠':'orangePaint',
+  '🟣':'purplePaint','🟢':'greenPaint','🔵':'blueChecker'
 }
 const icons:Record<string,string>={
   schoolRun:'backpack',schoolHello:'teacher',schoolPickup:'handHold',dayStory:'lunchBag',

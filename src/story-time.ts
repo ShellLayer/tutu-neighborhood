@@ -331,32 +331,30 @@ export function recordPlayer(t:Table){
       const key=btn.getAttribute('data-studio')
       btn.setAttribute('aria-pressed',String((key==='open-search'&&drawer==='search')||(key==='open-import'&&drawer==='import')))
     })
-    if(drawer==='none'){drawerEl.hidden=true;drawerEl.innerHTML='';return}
+    if(drawer==='none'){drawerEl.hidden=true;drawerEl.innerHTML='';delete drawerEl.dataset.mode;return}
     drawerEl.hidden=false
+    // Keep the form (and whatever the parent typed) across result updates.
+    if(drawerEl.dataset.mode!==drawer){
+      drawerEl.dataset.mode=drawer
     if(drawer==='search'){
       const chips=quickQueries.map(q=>control('q:'+q,'搜'+q,q,'class="music-chip"')).join('')
-      const rows=searchResults.map((song,idx)=>{
-        const saved=tracks.some(item=>item.url===song.url)
-        return `<div class="search-song">
-          ${song.cover?`<img alt="" loading="lazy" decoding="async" src="${esc(song.cover)}">`:'<i aria-hidden="true">🎵</i>'}
-          <div class="song-meta"><b>${esc(song.name)}</b><small>${esc(song.artist)}</small></div>
-          <div class="song-ops">
-            ${control('preview:'+idx,'试听'+song.name,'▶','class="song-op"')}
-            ${control('add:'+idx,saved?'已在唱片架':'加入唱片架',saved?'✓':'＋','class="song-op add"'+(saved?' disabled':''))}
-          </div>
-        </div>`
-      }).join('')
       drawerEl.innerHTML=`<form class="music-search-form">
-          <input type="search" class="music-search-input" placeholder="搜儿歌、摇篮曲、钢琴曲…" aria-label="搜索免费音乐" maxlength="40">
-          <button type="submit" class="music-go-btn">${searching?'搜索中…':'搜索'}</button>
+          <input type="search" class="music-search-input" placeholder="搜儿歌、摇篮曲、钢琴曲…" aria-label="搜索免费音乐" maxlength="40" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="music-go-btn">搜索</button>
         </form>
         <div class="music-chips">${chips}</div>
-        <p class="music-tip">${esc(searchStatus||'免费在线曲库支持试听并一键收入唱片架；想整首离线播放可点「导歌 / 贴链接」。')}</p>
-        <div class="search-song-list">${rows}</div>`
+        <p class="music-tip"></p>
+        <div class="search-song-list"></div>`
       const form=drawerEl.querySelector<HTMLFormElement>('.music-search-form')!
       const input=drawerEl.querySelector<HTMLInputElement>('.music-search-input')!
+      let composing=false
+      input.addEventListener('compositionstart',()=>{composing=true})
+      input.addEventListener('compositionend',()=>{composing=false})
+      // Enter that only confirms an IME candidate must not start a search.
+      input.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.isComposing||composing))ev.preventDefault()})
       form.addEventListener('submit',ev=>{
         ev.preventDefault()
+        if(composing)return
         void runSearch(input.value)
       })
     }else{
@@ -384,6 +382,26 @@ export function recordPlayer(t:Table){
           noticeEl.textContent=error instanceof Error?error.message:'请输入有效的音频网址'
         }
       })
+    }
+    return
+    }
+    if(drawer==='search'){
+      const go=drawerEl.querySelector<HTMLButtonElement>('.music-go-btn')
+      if(go)go.textContent=searching?'搜索中…':'搜索'
+      const tip=drawerEl.querySelector<HTMLElement>('.music-tip')
+      if(tip)tip.textContent=searchStatus||'免费在线曲库支持试听并一键收入唱片架；想整首离线播放可点「导歌 / 贴链接」。'
+      const list=drawerEl.querySelector<HTMLElement>('.search-song-list')
+      if(list)list.innerHTML=searchResults.map((song,idx)=>{
+        const saved=tracks.some(item=>item.url===song.url)
+        return `<div class="search-song">
+          ${song.cover?`<img alt="" loading="lazy" decoding="async" src="${esc(song.cover)}">`:'<i aria-hidden="true">🎵</i>'}
+          <div class="song-meta"><b>${esc(song.name)}</b><small>${esc(song.artist)}</small></div>
+          <div class="song-ops">
+            ${control('preview:'+idx,'试听'+song.name,'▶','class="song-op"')}
+            ${control('add:'+idx,saved?'已在唱片架':'加入唱片架',saved?'✓':'＋','class="song-op add"'+(saved?' disabled':''))}
+          </div>
+        </div>`
+      }).join('')
     }
   }
 

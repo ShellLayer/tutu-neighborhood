@@ -49,10 +49,10 @@ const findCovers:Partial<Record<Key,string>>={
 export function findInScene(t:TownTable,key:Key){
   const game=pictureGames[key],order=shuffle([0,1,2]),found:number[]=[]
   const cover=findCovers[key]??'paper'
-  function picture(symbol:string){
-    if(key==='findPillow')return '<span class="pillow-pattern">'+homeArt('pillow')+'<b>'+tileArt(symbol)+'</b></span>'
-    if(key==='findKite')return '<span class="kite-pattern">'+tileArt('🪁')+'<b>'+tileArt(symbol)+'</b></span>'
-    return tileArt(symbol)
+  function picture(symbol:string,art?:string){
+    if(key==='findPillow')return '<span class="pillow-pattern">'+homeArt('pillow')+'<b>'+tileArt(symbol,art)+'</b></span>'
+    if(key==='findKite')return '<span class="kite-pattern">'+tileArt('🪁')+'<b>'+tileArt(symbol,art)+'</b></span>'
+    return tileArt(symbol,art)
   }
   const positions=shuffle([[18,39],[68,25],[42,66],[80,69],[27,75],[48,31]]).slice(0,3)
   function bindLens(){
@@ -74,12 +74,12 @@ export function findInScene(t:TownTable,key:Key){
   }
   function show(retry=false){
     const goal=order[found.length],tile=game.pieces[goal]
-    const objects=game.pieces.map(([symbol,name],i)=>{
+    const objects=game.pieces.map(([symbol,name,art],i)=>{
       const [x,y]=positions[i]
-      return '<button type="button" class="find-object" data-town="'+i+'" aria-label="'+name+'" style="left:'+x+'%;top:'+y+'%"'+(found.includes(i)?' disabled':'')+'>'+picture(symbol)+'</button>'
+      return '<button type="button" class="find-object" data-town="'+i+'" aria-label="'+name+'" style="left:'+x+'%;top:'+y+'%"'+(found.includes(i)?' disabled':'')+'>'+picture(symbol,art)+'</button>'
     }).join('')
-    const sample='<div class="find-sample"><b aria-hidden="true">🔎</b>'+picture(tile[0])+'</div>'
-    const collection='<div class="found-items">'+found.map(i=>picture(game.pieces[i][0])).join('')+'</div>'
+    const sample='<div class="find-sample"><b aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="10" cy="10" r="6.4" fill="#cfeaff" stroke="#7a5a2e" stroke-width="2"/><path d="M15 15l5 5" stroke="#7a5a2e" stroke-width="3" stroke-linecap="round"/></svg></b>'+picture(tile[0],tile[2])+'</div>'
+    const collection='<div class="found-items">'+found.map(i=>picture(game.pieces[i][0],game.pieces[i][2])).join('')+'</div>'
     t.view(retry?'再看看这个样子':'用放大镜照一照，找一找',
       '<div class="find-field" data-cover="'+cover+'">'+sample+objects+collection+
       '<div class="find-cover '+cover+'" aria-hidden="true"></div><div class="find-lens" aria-hidden="true"></div></div>',
@@ -93,7 +93,7 @@ export function findInScene(t:TownTable,key:Key){
     if(i!==order[found.length]){show(true);return}
     found.push(i)
     if(found.length<3){show();return}
-    t.finish(game.result,'<div class="specimen-tray">'+found.map(n=>'<i>'+picture(game.pieces[n][0])+'</i>').join('')+'</div>','playDone')
+    t.finish(game.result,'<div class="specimen-tray">'+found.map(n=>'<i>'+picture(game.pieces[n][0],game.pieces[n][2])+'</i>').join('')+'</div>','playDone')
   })
 }
 
@@ -123,7 +123,7 @@ export function changeScene(t:TownTable,key:keyof typeof sequences){
     if(key==='washHands')return homeArt((['soap','tap','towel'] as const)[i])
     if((key==='growGreens'||key==='waterFlowers')&&i===1)return homeArt('can')
     if(key==='layQuilt'&&i!==1)return homeArt(i===0?'pillow':'quilt')
-    return tileArt(game.pieces[i][0])
+    return tileArt(game.pieces[i][0],game.pieces[i][2])
   }
   function drawing(done=false){
     const effect=held?game.pieces[step][0]:step?effects[step-1]:''
@@ -138,7 +138,7 @@ export function changeScene(t:TownTable,key:keyof typeof sequences){
     if(key==='stretchNoodles'&&step===2)subject='<b class="noodle-ribbons"></b>'
     return '<div class="process-scene process-'+key+'" data-stage="'+step+'"><div class="process-history">'+effects.slice(0,step).map(v=>'<i>'+v+'</i>').join('')+'</div>'+
       '<button type="button" class="work-object" data-town="apply" aria-label="'+(done?game.result:game.pieces[step][1])+'"'+(!held||done?' disabled':'')+'>'+
-      '<span class="changing-object">'+subject+'</span><i class="tool-effect">'+(held?tool(step):tileArt(effect))+'</i></button></div>'
+      '<span class="changing-object">'+subject+'</span><i class="tool-effect">'+(held?tool(step):(key==='stretchNoodles'&&effect==='🤲'?homeArt('hands'):tileArt(effect)))+'</i></button></div>'
   }
   function show(){
     const choices=game.pieces.map((v,i)=>'<button type="button" class="town-card'+(held&&step===i?' in-hand':'')+'" data-town="'+i+'" aria-label="'+v[1]+'"'+(i<step?' disabled':'')+'><i>'+tool(i)+'</i><b>'+v[1]+'</b></button>').join('')
@@ -187,13 +187,13 @@ export function followScene(t:TownTable,key:Key){
   const visited:number[]=[]
   let last=[10,74],before=last
   function scene(){
-    const stopArt=(symbol:string)=>key==='gearTrail'?materialArt('gear'):tileArt(symbol)
-    const buttons=game.pieces.map(([symbol,name],i)=>'<button type="button" class="route-stop'+(visited.includes(i)?' reached':'')+'" aria-label="'+name+'" data-town="'+i+'" style="left:'+stops[i][0]+'%;top:'+stops[i][1]+'%"'+(visited.includes(i)?' disabled':'')+'>'+stopArt(symbol)+'</button>').join('')
+    const stopArt=(symbol:string,art?:string)=>key==='gearTrail'?materialArt('gear'):tileArt(symbol,art)
+    const buttons=game.pieces.map(([symbol,name,art],i)=>'<button type="button" class="route-stop'+(visited.includes(i)?' reached':'')+'" aria-label="'+name+'" data-town="'+i+'" style="left:'+stops[i][0]+'%;top:'+stops[i][1]+'%"'+(visited.includes(i)?' disabled':'')+'>'+stopArt(symbol,art)+'</button>').join('')
     const trace=[[10,74],...visited.map(i=>stops[i])].map(s=>s.join(',')).join(' ')
     const whole=[[10,74],...stops].map(s=>s.join(',')).join(' ')
     const actor=key==='gearTrail'?'':tileArt(game.icon)
     const next=[0,1,2].find(i=>!visited.includes(i))
-    const hand=next===undefined?'':'<span class="route-hand" aria-hidden="true" style="left:'+stops[next][0]+'%;top:'+stops[next][1]+'%">☝️</span>'
+    const hand=next===undefined?'':'<span class="route-hand" aria-hidden="true" style="left:'+stops[next][0]+'%;top:'+stops[next][1]+'%">'+tileArt('🐰')+'</span>'
     return '<div class="route-field route-'+key+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
       '<polyline class="route-whole" points="'+whole+'" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>'+
       '<polyline class="route-trace" points="'+trace+'" fill="none" stroke="#ffbe4d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'+buttons+hand+
