@@ -6,6 +6,7 @@ import { card, shuffle, touch, type TownTable } from './town-table'
 import { tapNote } from './music'
 import {cartTotal,earnCoinsButton,refundCoins,spendCoins,walletBalance,walletPrices} from './wallet'
 import { bindDragToTargets } from './gesture'
+import { haptic } from './motion'
 
 const goods={
   tomato:['番茄','tomato'],greens:['青菜','cabbage'],bun:['面包','bun'],fruitBasket:['水果篮','fruits'],
@@ -243,6 +244,7 @@ export function toyPairs(t:TownTable){
     if(deck[i]===deck[first]){
       matched.add(i);matched.add(first);first=-1
       if(t.sound())tapNote('bell')
+      haptic()
       render()
     }else{
       second=i;render()

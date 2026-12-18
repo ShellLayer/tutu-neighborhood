@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
+import { createGzip } from 'node:zlib'
 import { parseEnv } from 'node:util'
 import { networkInterfaces } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
@@ -66,8 +67,16 @@ const server = createServer(async (req, res) => {
     }
     const meta = await stat(file)
     if (!meta.isFile()) { res.writeHead(404).end(); return }
-    const ext=extname(file)
+    const ext=extname(file),type=types[ext]||'application/octet-stream'
     const audio=ext==='.mp3'||ext==='.wav'
+    const compressible=/^(?:text\/|image\/svg\+xml|application\/(?:javascript|json|manifest|xml))/.test(type)
+    const gzip=compressible&&/\bgzip\b/.test(req.headers['accept-encoding']||'')
+    const cacheControl=name.startsWith('assets/')?'public, max-age=31536000, immutable':'no-cache'
+    const etag='"'+meta.size.toString(16)+'-'+Math.floor(meta.mtimeMs).toString(16)+(gzip?'-gzip':'')+'"'
+    if((req.headers['if-none-match']||'').split(',').map(value=>value.trim()).includes(etag)){
+      res.writeHead(304,{ETag:etag,'Cache-Control':cacheControl}).end()
+      return
+    }
     let start=0, end=meta.size-1
     const requested=audio&&req.headers.range
     if(requested){
@@ -82,11 +91,12 @@ const server = createServer(async (req, res) => {
       }
     }
     res.writeHead(requested?206:200, {
-      'Content-Type': types[ext] || 'application/octet-stream',
-      'Content-Length': end-start+1,
+      'Content-Type': type,
+      ...(gzip?{'Content-Encoding':'gzip','Vary':'Accept-Encoding'}:{'Content-Length':end-start+1}),
       ...(audio?{'Accept-Ranges':'bytes'}:{}),
       ...(requested?{'Content-Range':`bytes ${start}-${end}/${meta.size}`} : {}),
-      'Cache-Control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'Cache-Control': cacheControl,
+      'ETag': etag,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'SAMEORIGIN',
@@ -95,8 +105,14 @@ const server = createServer(async (req, res) => {
     if (req.method === 'HEAD') { res.end(); return }
     const stream = createReadStream(file,requested?{start,end}:undefined)
     stream.on('error', () => res.destroy())
-    res.on('close', () => stream.destroy())
-    stream.pipe(res)
+    if(gzip){
+      const zipper=createGzip()
+      res.on('close', () => { stream.destroy(); zipper.destroy() })
+      stream.pipe(zipper).pipe(res)
+    }else{
+      res.on('close', () => stream.destroy())
+      stream.pipe(res)
+    }
   } catch {
     if (!res.headersSent) res.writeHead(404)
     res.end()

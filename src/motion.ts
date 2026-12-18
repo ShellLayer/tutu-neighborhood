@@ -5,6 +5,10 @@
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const supportsLinear = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timing-function', 'linear(0, 1)')
 
+export function haptic(pattern: number | number[] = 8) {
+  try { navigator.vibrate?.(pattern) } catch {}
+}
+
 export const spring = () =>
   supportsLinear
     ? 'linear(0, 0.008, 0.032 2.4%, 0.071 4.8%, 0.124 7.2%, 0.253 11.4%, 0.397 14.8%, 0.569 18.4%, 0.769 22.2%, 0.892 25.4%, 0.973 28.2%, 1.013 30.8%, 1.022 34.4%, 1.017 38.2%, 0.999 43.4%, 0.982 49.2%, 0.973 56%, 0.973 64%, 0.982 74.4%, 0.995 88%, 1)'

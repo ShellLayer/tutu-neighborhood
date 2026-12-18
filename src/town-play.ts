@@ -14,7 +14,7 @@ import { card, object, type TownTable } from './town-table'
 import { playFoley, type FoleyKind } from './foley'
 import { spawnBurst, type BurstKind } from './tactile'
 import { toySceneURL, toyTheme } from './toy-scene'
-import { bounce, celebrate, popIn, shake } from './motion'
+import { bounce, celebrate, haptic, popIn, shake } from './motion'
 
 type Actions=StudioActions & {travel:TownTable['travel']}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
@@ -106,7 +106,6 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
   const melody=shuffled(),tones=key==='orchestra'?['piano','drum','violin']:
     ['doveSong','forestSong','birdSong'].includes(key)?['chirp','coo','trill']:['drum','bell','xylophone']
   let round=1, position=0, demonstrating=false, timer=0
-  const haptic=(pattern:number|number[]=8)=>{try{navigator.vibrate?.(pattern)}catch{}}
   t.signal.addEventListener('abort',()=>window.clearTimeout(timer),{once:true})
   function ring(i:number){if(t.sound())tapNote(tones[i])}
   function board(message:string,sounding=-1){

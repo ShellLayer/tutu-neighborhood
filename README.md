@@ -199,4 +199,6 @@ npm start
 
 `npm start` 在同一个站点提供 `dist/` 游戏文件和地图接口。平台注入 `PORT` 时服务默认监听 `0.0.0.0`，可用 `HOST` 覆盖。在开发机直接运行则默认监听 `127.0.0.1:47321`。开发调试使用 `npm run dev`，检查构建结果也可使用 `npm run preview`。本机同时启动多个实例时需选择不同端口。
 
+Node 服务自带 `/healthz` 健康检查；静态 HTML/CSS/JS/JSON/SVG 会按 `Accept-Encoding` gzip 压缩，并带 ETag/304 与 `nosniff`、`Referrer-Policy`、`Permissions-Policy` 等安全头。
+
 GitHub Pages 提供静态网页。高德请求由配置好的 HTTPS 地图服务处理，同一套逻辑也可以在局域网主机上运行。安全密钥只作为运行环境变量提供，游戏构建和 GitHub 仓库都不需要它。[GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)

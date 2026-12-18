@@ -30,6 +30,11 @@ jobs:
       - run: npm run build:pages
         env:
           VITE_MAP_SERVICE_URL: ${{ vars.MAP_SERVICE_URL }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: ${{ runner.os }}-playwright-
       - run: npx playwright install --with-deps chromium webkit
       - run: node --test tests/browser/*.test.mjs
       - uses: actions/upload-pages-artifact@v4
