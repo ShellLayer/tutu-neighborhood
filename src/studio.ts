@@ -8,16 +8,26 @@ import { comicBook, recordPlayer } from './story-time'
 import { bakery, picnic, setTable, weighVegetables } from './daily-play'
 import { classPhoto } from './class-photo'
 import { playFoley } from './foley'
+import { bindDragToTargets } from './gesture'
+import { toySceneURL, type ToyTheme } from './toy-scene'
 
 const titles={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的礼物',read:'兔兔绘本屋',listenMusic:'兔兔点唱机',
   picnic:'和小熊野餐',classPhoto:'兔兔照相馆',table:'一起摆筷子',bun:'小小面包店',tomato:'称番茄',greens:'称青菜'}
 export type StudioKey=keyof typeof titles
 export const isStudio=(key:string):key is StudioKey=>Object.hasOwn(titles,key)
+const studioThemes:Record<StudioKey,ToyTheme>={
+  draw:'gallery',blocks:'home',fridge:'home',read:'shop',listenMusic:'home',picnic:'park',
+  classPhoto:'school',table:'kitchen',bun:'shop',tomato:'market',greens:'market'
+}
 export function openStudio(dialog:HTMLDialogElement,key:StudioKey,actions:StudioActions){
   const controller=new AbortController(), signal=controller.signal
   dialog.classList.add('studio-dialog')
   dialog.setAttribute('aria-label',titles[key])
   dialog.innerHTML=`<section class="workshop" data-studio-room="${key}"><header>${sticker(key,40)}<h2>${titles[key]}</h2><button type="button" class="studio-ear" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" class="studio-close" aria-label="收起来">${icon('close',24)}</button></header><div class="studio-body"></div></section>`
+  const shell=dialog.querySelector<HTMLElement>('.workshop')!
+  shell.style.backgroundImage='linear-gradient(#fffaf1d9,#fffaf1e6),url("'+toySceneURL(studioThemes[key])+'")'
+  shell.style.backgroundSize='cover'
+  shell.style.backgroundPosition='center'
   if(!dialog.open)dialog.showModal()
   const body=dialog.querySelector<HTMLElement>('.studio-body')!
   const table:Table={...actions,body,signal,clicks(run){
@@ -147,6 +157,16 @@ function blocks(t:Table){
     cells[i].setAttribute('aria-label',`第${Math.floor(i/columns)+1}排第${i%columns+1}格，${toyNames[board[i]]||'空位'}`)
   }
   cells.forEach((_,i)=>cell(i))
+  bindDragToTargets({root:t.body,sourcesSelector:'.block-pieces button[data-studio]',targetsSelector:'.block-board button[data-studio]',
+    signal:t.signal,foley:kind=>playFoley(kind,t.sound()),idAttribute:'studio',
+    onDrop:(id,target)=>{
+      if(!tools.includes(id))return
+      const i=Number(target.slice(4))
+      if(!Number.isInteger(i)||!cells[i])return
+      const next=id==='remove'?'':id
+      if(board[i]===next)return
+      history.push({i,previous:board[i]});board[i]=next;cell(i);playFoley('wood',t.sound());t.life.board=[...board];t.save();undo.disabled=!history.length
+    }})
   t.clicks((key,button)=>{
     if(tools.includes(key)){
       piece=key;t.body.querySelectorAll('.block-pieces button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)))

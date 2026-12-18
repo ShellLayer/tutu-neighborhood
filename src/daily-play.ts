@@ -6,6 +6,8 @@ import { control, type Table } from './studio-controls'
 import { actorImage } from './travel-outfit'
 import { carriedArt, itemArt, spriteAt } from './picnic-art'
 import {earnCoinsButton,spendCoins,walletBalance,walletPrices} from './wallet'
+import { bindDragToTargets } from './gesture'
+import { playFoley } from './foley'
 
 const action=(key:string,label:string,art:string,disabled=false)=>control(key,label,art+'<span>'+label+'</span>','class="life-go"'+(disabled?' disabled':''))
 const label=(key:string,name:string,art:string,selected:boolean)=>control(key,name,art+'<span>'+name+'</span>','aria-pressed="'+selected+'"')
@@ -38,6 +40,8 @@ export function weighVegetables(t:Table,kind:'tomato'|'greens') {
     add.disabled=count>=max;pack.disabled=!count
   }
   update();t.voice('weighVeg')
+  bindDragToTargets({root:t.body,sourcesSelector:'[data-studio="add"]',targetsSelector:'.produce-scale',
+    signal:t.signal,foley:kind=>playFoley(kind,t.sound()),idAttribute:'studio',onDrop:()=>{if(!packed&&count<max){count++;update()}}})
   t.clicks(key=>{
     if(packed)return
     if(key==='add'&&count<max){count++;update();return}
@@ -96,6 +100,7 @@ function picnicMenu(life:Memories) {
 }
 export function picnic(t:Table) {
   let snack='', served=false
+  let dragAbort:AbortController|undefined
   let menu=picnicMenu(t.life)
   const buddies:Record<string,string>={bear:'小熊'}
   if(t.life.bag.bunnyPlush)buddies.bunnyPlush=itemNames.bunnyPlush
@@ -106,6 +111,32 @@ export function picnic(t:Table) {
     const guests=Object.keys(buddies).length>1?'<div class="life-choices picnic-friends">'+Object.entries(buddies).map(([id,name])=>label('friend-'+id,'邀请'+name,carriedArt(id,t.life,30),id===buddy)).join('')+'</div>':''
     t.body.innerHTML=`${guests}<div class="picnic-mat">${guest('tutu','兔兔',avatarIcon(104))}${guest('buddy',buddies[buddy],carriedArt(buddy,t.life,89))}</div>
       <div class="life-choices picnic-menu">${Object.entries(menu).map(([key,name])=>label(key,name,carriedArt(key,t.life,40),key===snack)).join('')}</div>`
+    dragAbort?.abort();dragAbort=new AbortController()
+    bindDragToTargets({root:t.body,sourcesSelector:'.picnic-menu button',targetsSelector:'.picnic-guest',
+      signal:dragAbort.signal,foley:kind=>playFoley(kind,t.sound()),idAttribute:'studio',onDrop:(id,target)=>{snack=id;serve(target==='tutu'?'tutu':'buddy')}})
+  }
+  function serve(guestKey:string){
+    if(!snack||served||!(guestKey==='tutu'||guestKey==='buddy'))return
+    const portion=carriedArt(snack,t.life,42)
+    if(Object.hasOwn(breadNames,snack)){
+      if(!t.life.bag.bun)return
+      const at=t.life.breads.indexOf(snack as Bread)
+      if(at>=0)t.life.breads.splice(at,1)
+      t.life.bag.bun--
+    }else if(snack==='sundae'||snack==='lollipop'){
+      if(!t.life.bag[snack])return
+      t.life.bag[snack]--
+      if(snack==='sundae')t.life.iceCreams.shift()
+      else t.life.candies.shift()
+    }
+    served=true
+    const button=t.body.querySelector<HTMLButtonElement>('[data-studio="'+guestKey+'"]')
+    if(button){button.querySelector('.snack-plate')!.innerHTML=portion;button.classList.add('got-snack')}
+    t.body.querySelectorAll<HTMLButtonElement>('.picnic-guest').forEach(b=>{b.disabled=true})
+    t.body.querySelector('.picnic-friends')?.remove()
+    note(t.life,'home','给'+(guestKey==='buddy'?buddies[buddy]:'兔兔')+'分了'+menu[snack],snack)
+    t.body.querySelector('.picnic-menu')!.innerHTML=action('again','再分一份',icon('replay',28))+action('done','吃好啦',icon('check',28))
+    t.save();t.voice('picnicDone')
   }
   render();t.voice('picnic')
   t.clicks((key,button)=>{
@@ -121,27 +152,7 @@ export function picnic(t:Table) {
       snack=key;t.body.querySelectorAll('.picnic-menu button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
       t.body.querySelectorAll<HTMLButtonElement>('.picnic-guest').forEach(b=>b.disabled=false);t.voice('giveSnack');return
     }
-    if(!snack||!(key==='tutu'||key==='buddy'))return
-    const portion=carriedArt(snack,t.life,42)
-    if(Object.hasOwn(breadNames,snack)){
-      if(!t.life.bag.bun)return
-      const at=t.life.breads.indexOf(snack as Bread)
-      if(at>=0)t.life.breads.splice(at,1)
-      t.life.bag.bun--
-    }else if(snack==='sundae'||snack==='lollipop'){
-      if(!t.life.bag[snack])return
-      t.life.bag[snack]--
-      if(snack==='sundae')t.life.iceCreams.shift()
-      else t.life.candies.shift()
-    }
-    served=true
-    button.querySelector('.snack-plate')!.innerHTML=portion
-    button.classList.add('got-snack')
-    t.body.querySelectorAll<HTMLButtonElement>('.picnic-guest').forEach(b=>{b.disabled=true})
-    t.body.querySelector('.picnic-friends')?.remove()
-    note(t.life,'home','给'+(key==='buddy'?buddies[buddy]:'兔兔')+'分了'+menu[snack],snack)
-    t.body.querySelector('.picnic-menu')!.innerHTML=action('again','再分一份',icon('replay',28))+action('done','吃好啦',icon('check',28))
-    t.save();t.voice('picnicDone')
+    serve(key)
   })
 }
 
@@ -153,12 +164,13 @@ export function setTable(t:Table) {
   ]
   const set=new Set<string>()
   t.body.innerHTML=`<div class="family-table">${faces.map(([key,name,face])=>control(key,'给'+name+'摆筷子','<i class="seat-face">'+face+'</i><span>'+name+'</span><i class="dinner-plate"></i>','class="family-seat"')).join('')}</div>
-    <div class="life-footer" role="status">${sticker('table',50)}</div>`
+    <div class="life-footer" role="status"><button type="button" class="chopstick-stack" data-studio="chopsticks" aria-label="拿起一双筷子">${sticker('table',50)}</button></div>`
   t.voice('setPlaces')
-  t.clicks((key,button)=>{
-    if(key==='done'&&set.size===3){t.done('table','table');return}
+  function setSeat(key:string){
     if(!faces.some(([id])=>id===key)||set.has(key))return
-    set.add(key);button.classList.add('is-set');button.disabled=true
+    set.add(key)
+    const button=t.body.querySelector<HTMLButtonElement>('[data-studio="'+key+'"]')
+    if(button){button.classList.add('is-set');button.disabled=true}
     if(set.size===3){
       doActivity(t.life,'grand','table')
       const dish=t.life.meal.endsWith('饺子')?'dumplings':'meal'
@@ -166,5 +178,11 @@ export function setTable(t:Table) {
       t.body.querySelector('.life-footer')!.innerHTML=action('done','开饭啦',sticker(dish,34))
       t.save();t.voice('table')
     }
+  }
+  bindDragToTargets({root:t.body,sourcesSelector:'[data-studio="chopsticks"]',targetsSelector:'.family-seat',
+    signal:t.signal,foley:kind=>playFoley(kind,t.sound()),idAttribute:'studio',onDrop:(_id,target)=>setSeat(target)})
+  t.clicks((key,button)=>{
+    if(key==='done'&&set.size===3){t.done('table','table');return}
+    setSeat(key)
   })
 }

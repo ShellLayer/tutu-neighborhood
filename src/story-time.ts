@@ -43,7 +43,7 @@ type StoryBook = {
   sky: [string, string]
   hills: [string, string, string]
   friendEmoji: string
-  mood: 'rain' | 'night' | 'autumn' | 'beach' | 'kitchen' | 'pond' | 'sky' | 'garden'
+  mood: 'rain' | 'night' | 'autumn' | 'beach' | 'kitchen' | 'pond' | 'sky' | 'garden' | 'snow'
   captions: [string, string, string]
   aria: [string, string, string, string]
   options: [StoryOption, StoryOption]
@@ -138,6 +138,50 @@ const stories: StoryBook[] = [
       { id: 'sun', label: '晒暖阳', emoji: '☀️', actionText: '暖洋洋晒晒太阳', diaryText: '陪小树苗晒太阳等小鸟飞来唱歌', propEmoji: '☀️' },
     ],
   },
+  {
+    id: 'snow', title: '下雪啦', coverEmoji: '❄️', color: '#7fa6c4',
+    sky: ['#dfeaf2', '#eef5f8'], hills: ['#cfdbe4', '#e3ecf1', '#f4f8f9'],
+    friendEmoji: '🐧', mood: 'snow',
+    captions: ['雪花飘下来啦', '穿什么出门玩雪？', '小雪人堆好啦！'],
+    aria: ['窗外飘起洁白的雪花', '兔兔挑选暖和的出门衣物', '兔兔和小企鹅在雪地里堆雪人', '小雪人戴着围巾笑眯眯'],
+    options: [
+      { id: 'coat', label: '厚外套', emoji: '🧥', actionText: '穿上外套堆雪人', diaryText: '穿上厚外套和小企鹅堆了一个小雪人', propEmoji: '🧥' },
+      { id: 'scarf', label: '红围巾', emoji: '🧣', actionText: '围上围巾暖乎乎', diaryText: '围着红围巾和小企鹅在雪地里打雪仗', propEmoji: '🧣' },
+    ],
+  },
+  {
+    id: 'train', title: '小火车运果子', coverEmoji: '🚂', color: '#c98a52',
+    sky: ['#f3e6cc', '#faeed6'], hills: ['#d8bc8c', '#e6cfa4', '#f0dfb8'],
+    friendEmoji: '🐿️', mood: 'autumn',
+    captions: ['果子熟透啦', '用谁把果子运回家？', '小火车鸣笛出发！'],
+    aria: ['秋天果园里果子挂满枝头', '兔兔挑选运果子的车', '兔兔和小松鼠把果子装上车', '小火车载着果子开回树屋'],
+    options: [
+      { id: 'cart', label: '小货车', emoji: '🚃', actionText: '推着货车运果子', diaryText: '用小货车帮小松鼠把果子运回家', propEmoji: '🚃' },
+      { id: 'basket', label: '大果篮', emoji: '🧺', actionText: '提着果篮装满香果', diaryText: '用大果篮帮小松鼠装满香甜果子', propEmoji: '🧺' },
+    ],
+  },
+  {
+    id: 'firefly', title: '萤火虫小灯', coverEmoji: '🪰', color: '#5f6fa8',
+    sky: ['#2f3564', '#272e59'], hills: ['#4f5e86', '#68779c', '#8a93ad'],
+    friendEmoji: '🦔', mood: 'night',
+    captions: ['天黑了，路看不清', '拿什么照亮小路？', '萤火虫排成小灯笼！'],
+    aria: ['夜晚的小路黑黑的', '兔兔挑选照亮小路的工具', '兔兔和小刺猬提着灯往前走', '一群萤火虫把小路照得亮亮的'],
+    options: [
+      { id: 'jar', label: '玻璃小罐', emoji: '🫙', actionText: '装进点点萤火虫', diaryText: '用玻璃小罐装萤火虫照亮回家的小路', propEmoji: '🫙' },
+      { id: 'torch', label: '小手电', emoji: '🔦', actionText: '打开手电照照亮', diaryText: '用小手电和小刺猬找到回家的路', propEmoji: '🔦' },
+    ],
+  },
+  {
+    id: 'rainbow', title: '雨后的彩虹桥', coverEmoji: '🌈', color: '#6fa8c9',
+    sky: ['#cfe8f4', '#e2f3fa'], hills: ['#a9d3bd', '#c8e3c2', '#f0dfae'],
+    friendEmoji: '🐢', mood: 'beach',
+    captions: ['雨停啦，太阳出来啦', '用什么接住彩虹？', '彩虹桥搭到海边啦！'],
+    aria: ['雨后天空出现一道彩虹', '兔兔挑选接彩虹的小工具', '兔兔和小海龟在沙滩上追彩虹', '彩虹桥一直搭到大海边'],
+    options: [
+      { id: 'mirror', label: '小镜子', emoji: '🪞', actionText: '镜子里映出彩虹', diaryText: '用小镜子把彩虹映在沙滩上', propEmoji: '🪞' },
+      { id: 'bubble', label: '泡泡水', emoji: '🫧', actionText: '吹出彩虹泡泡', diaryText: '和小海龟吹出装满彩虹的泡泡', propEmoji: '🫧' },
+    ],
+  },
 ]
 
 function rainComicPanel(page:number,choice:string){
@@ -186,6 +230,9 @@ function storyPanel(story:StoryBook,page:number,choiceId:string){
     extra=page>=2?`<path d="M${kidX+56} 128Q${kidX+105} 80 ${245+(clear?35:0)} ${clear?48:76}" fill="none" stroke="#8b7a62" stroke-width="2" stroke-dasharray="4 3"/><text x="${234+(clear?35:0)}" y="${clear?56:84}" font-size="${clear?42:34}">${picked.propEmoji}</text>`:''
   }else if(story.mood==='garden'){
     extra=page<2?'<text x="255" y="172" font-size="30">🌱</text>':page===2?'<text x="246" y="168" font-size="46">🌿</text>':'<text x="236" y="150" font-size="68">🌸</text><text x="296" y="116" font-size="30">🪺</text>'
+  }else if(story.mood==='snow'){
+    extra=Array.from({length:clear?14:10},(_,i)=>`<text x="${(i*73+19)%395}" y="${(i*41+18)%150}" font-size="${clear?18:15}">❄️</text>`).join('')+
+      (clear?'<text x="232" y="146" font-size="48">⛄</text><text x="196" y="120" font-size="20">🧣</text>':'')
   }
   const prop=page===2?`<text class="story-prop" x="${kidX+66}" y="136" font-size="38">${picked.propEmoji}</text>`:''
   const cheer=clear?'<text x="128" y="82" font-size="26">✨</text><text x="276" y="82" font-size="26">✨</text>':''

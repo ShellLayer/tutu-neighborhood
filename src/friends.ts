@@ -2,6 +2,7 @@ import { tutuPortrait } from './art'
 import { cutout } from './tour-art'
 import { card, touch, shuffle, saveCreation, craftMaterial, craftPicture, type TownTable } from './town-table'
 import { tapNote } from './music'
+import { bindDragToTargets } from './gesture'
 
 const classmates=['friendBlue','friendGold','friendGreen']
 const studentNames=['乐乐','朵朵','小宇']
@@ -24,6 +25,15 @@ function passBall(t:TownTable){
     }).join('')
     const ball=touch('catch','接球',cutout('playBall'),'rolling-ball '+(catching?'coming-back from-'+friend:''),!catching)
     t.view(catching?'快接住皮球':'谁举手了？','<div class="ball-circle"><div>'+players+'</div>'+ball+'</div>','',round,catching?'catch':'pass'+friend)
+    if(catching)bindDragToTargets({root:t.root,sourcesSelector:'[data-town="catch"]',targetsSelector:'.playmate',
+      signal:t.stepSignal(),foley:t.foley,onDrop:catchBall})
+  }
+  function catchBall(){
+    if(!catching)return
+    catching=false
+    if(t.sound())tapNote('bell')
+    if(++round===3)t.finish('和大家传了三轮球',cheer(),'playTogether')
+    else show()
   }
   show()
   t.listen(id=>{
@@ -33,11 +43,7 @@ function passBall(t:TownTable){
       if(t.sound())tapNote('drum')
       t.voice('ballBack');show();return
     }
-    if(id!=='catch')return
-    if(t.sound())tapNote('bell')
-    catching=false
-    if(++round===3)t.finish('和大家传了三轮球',cheer(),'playTogether')
-    else show()
+    if(id==='catch')catchBall()
   })
 }
 
@@ -115,6 +121,16 @@ export function classBlocks(t:TownTable){
     const stage='<div class="friends-build">'+helper+'<div class="class-board">'+picture()+sites+'</div></div>'
     const controls=blocksOffered+card('undo',['↶','退一步'],!pieces.size)+card('save',['📒','收好'],pieces.size<3)
     t.view(full?'放进作品盒吧':'接过积木，选一个位置',stage,controls,undefined,full?'save':'place'+[0,1,2].find(i=>!pieces.has(i+3)||pieces.size>=3&&!pieces.has(i)))
+    bindDragToTargets({root:t.root,sourcesSelector:'[data-town^="block"]',targetsSelector:'.build-slot',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(id,target)=>{chosen=Number(id.slice(5));place(Number(target.slice(5)))}})
+  }
+  function place(col:number){
+    const slot=target(col)
+    if(pieces.has(slot))return
+    pieces.set(slot,chosen)
+    if(t.sound())tapNote('xylophone')
+    chosen=pieces.size<3?1:2
+    render()
   }
   t.voice('try-togetherBlocks');render()
   t.listen(id=>{
@@ -125,11 +141,8 @@ export function classBlocks(t:TownTable){
     if(id==='undo'&&pieces.size)pieces.delete([...pieces.keys()].at(-1)!)
     if(/^block[0-2]$/.test(id)){chosen=Number(id.slice(-1));t.voice('friendBuild')}
     if(/^place[0-2]$/.test(id)){
-      const slot=target(Number(id.slice(-1)))
-      if(pieces.has(slot))return
-      pieces.set(slot,chosen)
-      if(t.sound())tapNote('xylophone')
-      chosen=pieces.size<3?1:2
+      place(Number(id.slice(-1)))
+      return
     }
     render()
   })

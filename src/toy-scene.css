@@ -1,0 +1,261 @@
+/* A picture-book toy table: every mini-game opens onto a painted scene,
+   with chunky wooden tokens instead of flat buttons. */
+.town-dialog#dialog {
+  border: 3px solid #d8c39a;
+  border-radius: 24px;
+  background: #fffaf1;
+  box-shadow: 0 18px 48px #3b2c1a4d, 0 0 0 6px #fff8e8 inset;
+}
+.town-board {
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center 42%;
+  background-color: #f3e6cd;
+}
+.town-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(120% 90% at 50% 38%, transparent 42%, #3b2a171f 100%),
+    linear-gradient(180deg, #fff8e866 0%, transparent 26%, transparent 70%, #2f21120f 100%);
+}
+.town-board::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, #b98a55, #8d6038);
+  border-top: 2px solid #e9c894;
+  box-shadow: 0 -4px 12px #3a271229;
+}
+.town-board > * { position: relative; z-index: 2; }
+
+/* Chunky toy tokens. */
+.town-card, .town-object {
+  border: 3px solid #d9c39b;
+  background: linear-gradient(180deg, #fffdf6, #fff3d8);
+  box-shadow: 0 5px 0 #c9ab74, 0 8px 14px #4a341c2b;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  touch-action: manipulation;
+}
+.town-card:not(:disabled):active, .town-object:active {
+  transform: translateY(4px) scale(.97);
+  box-shadow: 0 1px 0 #c9ab74, 0 2px 5px #4a341c22;
+}
+.town-card.in-hand, .town-card[data-suggest], .town-card[aria-pressed="true"] {
+  border-color: #ef9f4e;
+  box-shadow: 0 5px 0 #d98a3d, 0 0 0 5px #ffd98d8c, 0 8px 16px #4a341c2e;
+  animation: token-wiggle .5s ease;
+}
+.town-card:disabled { opacity: .45; box-shadow: 0 3px 0 #c9ab74; }
+.town-card.pouring { rotate: var(--tilt, 0deg); }
+.town-card i { filter: drop-shadow(0 3px 3px #4a341c2b); }
+@keyframes token-wiggle {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -4deg; }
+  65% { rotate: 4deg; }
+}
+
+/* Drag ghost used by the toy-table gestures. */
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -60%) rotate(-5deg) scale(1.08);
+  filter: drop-shadow(0 10px 10px #3a27125c);
+}
+
+/* Craft mat and its drop pockets. */
+.craft-desk { position: relative; width: min(100%, 520px); height: 100%; min-height: 170px; }
+.craft-mat {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(50% 42% at 50% 52%, #6b4a2415, transparent 70%);
+  filter: blur(6px);
+}
+.craft-mat::after {
+  content: "";
+  position: absolute;
+  inset: 8% 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(60% 60% at 50% 45%, #6b4a2412, transparent 70%);
+}
+.art-slot {
+  position: absolute;
+  width: clamp(38px, 10.5vmin, 58px);
+  height: clamp(38px, 10.5vmin, 58px);
+  translate: -50% -50%;
+  border: 3px dashed #b99a6c;
+  border-radius: 50%;
+  background: #fffaf0b8;
+  color: #a3855b;
+  font-size: clamp(22px, 5vmin, 34px);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.art-slot.drop-hot {
+  border-color: #ef9f4e;
+  background: #ffe9b8;
+  transform: scale(1.14);
+}
+.art-slot.filled { border-color: transparent; background: transparent; }
+.art-slot.filled:hover, .art-slot.filled:focus-visible { border-color: #ef9f4e; background: #ffe9b840; }
+.art-slot .slot-piece { font-size: clamp(28px, 8vmin, 48px); filter: drop-shadow(0 3px 3px #4a341c33); animation: piece-pop .3s cubic-bezier(.2,1.6,.5,1); }
+@keyframes piece-pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Hidden-object scratch reveal. */
+.find-field { position: relative; width: min(100%, 560px); height: 100%; min-height: 190px; }
+.find-cover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  -webkit-mask-image: radial-gradient(circle 96px at var(--lens-x, -200px) var(--lens-y, -200px), transparent 0 55%, #000 100%);
+  mask-image: radial-gradient(circle 96px at var(--lens-x, -200px) var(--lens-y, -200px), transparent 0 55%, #000 100%);
+  opacity: .62;
+  backdrop-filter: blur(1.5px);
+}
+.find-cover.leaves { background-color:#9cba7c; background-image:
+  radial-gradient(ellipse 16% 11% at 10% 18%, #7ea25e 0 98%, transparent 100%),
+  radial-gradient(ellipse 20% 13% at 34% 8%, #b4cf8d 0 98%, transparent 100%),
+  radial-gradient(ellipse 14% 10% at 62% 14%, #6f9552 0 98%, transparent 100%),
+  radial-gradient(ellipse 22% 14% at 88% 22%, #a9c783 0 98%, transparent 100%),
+  radial-gradient(ellipse 18% 12% at 16% 46%, #86aa62 0 98%, transparent 100%),
+  radial-gradient(ellipse 15% 11% at 46% 40%, #bdd79a 0 98%, transparent 100%),
+  radial-gradient(ellipse 21% 13% at 74% 52%, #71984f 0 98%, transparent 100%),
+  radial-gradient(ellipse 17% 12% at 8% 74%, #9dbc77 0 98%, transparent 100%),
+  radial-gradient(ellipse 20% 13% at 38% 84%, #7fa45f 0 98%, transparent 100%),
+  radial-gradient(ellipse 16% 11% at 68% 80%, #b1cd8b 0 98%, transparent 100%),
+  radial-gradient(ellipse 19% 12% at 92% 70%, #87ab64 0 98%, transparent 100%); }
+.find-cover.sand { background-color:#e7c47c; background-image:
+  radial-gradient(ellipse 12% 8% at 18% 28%, #d9ae61 0 98%, transparent 100%),
+  radial-gradient(ellipse 18% 10% at 62% 16%, #f0d79b 0 98%, transparent 100%),
+  radial-gradient(ellipse 10% 7% at 86% 44%, #cfa45a 0 98%, transparent 100%),
+  radial-gradient(ellipse 16% 9% at 32% 62%, #f2d99f 0 98%, transparent 100%),
+  radial-gradient(ellipse 12% 8% at 72% 78%, #d3a75e 0 98%, transparent 100%); }
+.find-cover.clouds { background-color:#cfe6f3; background-image:
+  radial-gradient(ellipse 20% 14% at 18% 30%, #ffffff 0 98%, transparent 100%),
+  radial-gradient(ellipse 24% 16% at 66% 18%, #e8f4fb 0 98%, transparent 100%),
+  radial-gradient(ellipse 18% 13% at 86% 56%, #b9d7e8 0 98%, transparent 100%),
+  radial-gradient(ellipse 22% 15% at 34% 74%, #dceef8 0 98%, transparent 100%); }
+.find-cover.paper { background-color:#efe3cf; background-image:
+  radial-gradient(ellipse 16% 12% at 22% 26%, #e2d2b6 0 98%, transparent 100%),
+  radial-gradient(ellipse 20% 14% at 70% 18%, #f7ecda 0 98%, transparent 100%),
+  radial-gradient(ellipse 14% 10% at 88% 58%, #e6d7bd 0 98%, transparent 100%),
+  radial-gradient(ellipse 18% 13% at 36% 78%, #f2e6d2 0 98%, transparent 100%); }
+.find-cover.water { background-color:#8fd0dc; background-image:
+  radial-gradient(ellipse 18% 12% at 16% 32%, #6fbccb 0 98%, transparent 100%),
+  radial-gradient(ellipse 22% 14% at 64% 20%, #b6e6ee 0 98%, transparent 100%),
+  radial-gradient(ellipse 16% 11% at 86% 62%, #7fc9d6 0 98%, transparent 100%),
+  radial-gradient(ellipse 20% 13% at 40% 78%, #a5e1ea 0 98%, transparent 100%); }
+.find-cover.dust { background-color:#d9cbb5; background-image:
+  radial-gradient(ellipse 18% 12% at 22% 30%, #c7b69c 0 98%, transparent 100%),
+  radial-gradient(ellipse 22% 14% at 72% 22%, #e8dcc8 0 98%, transparent 100%),
+  radial-gradient(ellipse 16% 11% at 44% 70%, #d3c4ab 0 98%, transparent 100%); }
+.find-lens {
+  position: absolute;
+  z-index: 3;
+  width: 116px;
+  height: 116px;
+  margin: -58px 0 0 -58px;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 4px solid #fff9e6;
+  background: radial-gradient(circle at 38% 32%, #ffffffb3, #ffe9a640 55%, transparent 70%);
+  box-shadow: 0 0 0 6px #ef9f4e66, 0 8px 20px #3a27124d;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.find-lens.visible { opacity: 1; }
+.find-lens.pulse { animation: lens-pulse 2.4s ease-in-out infinite; }
+@keyframes lens-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.find-object { z-index: 1; }
+
+/* Route tracing. */
+.route-field { position: relative; width: min(100%, 560px); height: 100%; min-height: 190px; }
+.route-field > svg polyline { stroke-width: 3; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 4px #ffe9a8); }
+.route-field > svg .route-trace { filter: drop-shadow(0 2px 2px #7a4a1259); }
+.route-field .route-stop {
+  background: #fffdf4e8;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 4px #e8a23c66, 0 6px 14px #3a271240;
+}
+.route-field .route-stop.reached { background: #d9efc4; box-shadow: 0 0 0 4px #8fb46c66; }
+.route-hand {
+  position: absolute;
+  z-index: 4;
+  translate: -50% -135%;
+  font-size: clamp(28px, 6vmin, 46px);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #3a271259);
+  animation: hand-bob 1.2s ease-in-out infinite;
+}
+@keyframes hand-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+.echo-source { transition: transform .15s ease; }
+.echo-source.ringing { animation: echo-bounce .55s ease; }
+@keyframes echo-bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-16px) scale(1.1); } }
+.echo-note {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  translate: -50%;
+  font-size: clamp(22px, 4.6vmin, 38px);
+  font-style: normal;
+  pointer-events: none;
+  animation: note-float 1s ease-out forwards;
+}
+@keyframes note-float {
+  from { transform: translateY(0) rotate(-8deg); opacity: 1; }
+  to { transform: translateY(-46px) rotate(12deg); opacity: 0; }
+}
+.route-corridor { fill: none; stroke: #ffe6a3; stroke-width: 16; stroke-linecap: round; opacity: .38; }
+.route-actor { transition: left .12s linear, top .12s linear; }
+
+/* Progress beads become little apples/stars, not dots. */
+.town-beads i {
+  width: 15px;
+  height: 15px;
+  background: #fff8e6;
+  border: 2px solid #c9ab74;
+  box-shadow: 0 1px 0 #b08f5d;
+}
+.town-beads .filled { background: #ffc44f; border-color: #d98a3d; }
+
+/* Celebration. */
+.toy-cheer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.toy-cheer b {
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: #fffdf3f2;
+  border: 3px solid #efc27a;
+  box-shadow: 0 8px 20px #4a341c33;
+  color: #6b4a24;
+  font-size: clamp(22px, 4.5vmin, 34px);
+  animation: cheer-pop .5s cubic-bezier(.2,1.5,.4,1);
+}
+@keyframes cheer-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .town-card, .town-object, .art-slot, .route-actor { transition: none; animation: none; }
+  .town-card.in-hand, .town-card[data-suggest] { animation: none; }
+  .find-lens { transition: none; }
+}

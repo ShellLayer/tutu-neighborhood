@@ -52,6 +52,11 @@
 .cash-desk {display:flex;align-items:center;justify-content:center;height:55%;gap:3%}
 .cash-desk>img {width:29%;height:93%}
 .cash-desk>.receipt {height:68%;width:53%}
+.scan-zone {position:absolute;left:29%;top:14%;width:15%;height:42%;border:3px dashed transparent;border-radius:16px;pointer-events:none;transition:border-color .15s ease,background .15s ease}
+.scan-zone.drop-ready {border-color:#ffe08a;background:#ffe08a26;box-shadow:0 0 0 6px #ffcf5f2e}
+.scan-zone.drop-hot {border-color:#ffb64d;background:#ffcf5f40;box-shadow:0 0 0 8px #ffae2940}
+.chopstick-stack {display:inline-grid;place-items:center;padding:7px 12px;border:3px solid #d9c39b;border-radius:16px;background:linear-gradient(180deg,#fffdf6,#fff3d8);box-shadow:0 5px 0 #c9ab74,0 8px 14px #4a341c2b}
+.chopstick-stack:active {transform:translateY(4px);box-shadow:0 1px 0 #c9ab74}
 .conveyor {height:41%;margin:auto;background:repeating-linear-gradient(90deg,#485554 0 12%,#6b7473 12% 12.7%);border:7px solid #abbdb6}
 .sorting-bag {height:81%;width:38%;border:none;background:none;margin-top:4%}
 .sorting-bag b,.sorting-bag i {position:absolute;display:flex;align-items:center;justify-content:center;left:10%;width:80%;gap:3%;border-radius:18px}

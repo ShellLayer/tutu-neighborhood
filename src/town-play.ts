@@ -14,6 +14,7 @@ import { kitchenGame } from './town-food'
 import { card, object, type TownTable } from './town-table'
 import { playFoley, type FoleyKind } from './foley'
 import { spawnBurst, type BurstKind } from './tactile'
+import { toySceneURL, toyTheme } from './toy-scene'
 
 type Actions=StudioActions & {travel:TownTable['travel']}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
@@ -26,7 +27,8 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   const board=dialog.querySelector<HTMLElement>('.town-board')!,stage=dialog.querySelector<HTMLElement>('.town-stage')!
   const tray=dialog.querySelector<HTMLElement>('.town-tray')!,hint=dialog.querySelector<HTMLElement>('.town-hint')!
   const root=dialog.querySelector<HTMLElement>('.town-work')!
-  board.style.backgroundImage='linear-gradient(#fff8e87a,#fffae758),url("'+(key==='pigeons'?roomImage('plaza',2):roomImage(place,part))+'")'
+  board.style.backgroundImage='url("'+toySceneURL(toyTheme(place,part,key))+'")'
+  board.dataset.theme=toyTheme(place,part,key)
   let handle:(id:string)=>void=()=>{},committed=false,writing=false,stepController=new AbortController()
   const resetStep=()=>{stepController.abort();stepController=new AbortController()}
   controller.signal.addEventListener('abort',()=>stepController.abort(),{once:true})
@@ -74,7 +76,7 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   },{signal:controller.signal})
   const table:TownTable={life,place,signal:controller.signal,sound:actions.sound,voice:actions.voice,
     view,listen:fn=>{handle=fn},finish,travel:actions.travel,
-    backdrop:src=>{board.style.backgroundImage='url("'+src+'"),url("'+roomImage(place,part)+'")'},
+    backdrop:src=>{board.style.backgroundImage='url("'+src+'"),url("'+toySceneURL(toyTheme(place,part,key))+'")'},
     root,stage,stepSignal:()=>stepController.signal,foley,burst}
   function begin(){
     if(isOutingGame(key)){playOuting(table,key);return}
@@ -105,7 +107,7 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
   function ring(i:number){if(t.sound())tapNote(tones[i])}
   function board(message:string,sounding=-1){
     const tile=game.pieces[sounding]
-    const figures=game.pieces.map(([symbol,name],i)=>'<button type="button" class="echo-source'+(i===sounding?' ringing':'')+'" data-town="'+i+'" aria-label="'+name+'"'+(demonstrating?' disabled':'')+'><i>'+tileArt(symbol)+'</i><span aria-hidden="true"></span></button>').join('')
+    const figures=game.pieces.map(([symbol,name],i)=>'<button type="button" class="echo-source'+(i===sounding?' ringing':'')+'" data-town="'+i+'" aria-label="'+name+'"'+(demonstrating?' disabled':'')+'><i>'+tileArt(symbol)+'</i><span aria-hidden="true"></span>'+(i===sounding?'<b class="echo-note" aria-hidden="true">🎵</b>':'')+'</button>').join('')
     const prompt='<div class="echo-garden echo-'+key+'">'+figures+'</div>'+(tile?'<div class="'+(demonstrating?'town-object ':'')+'echo-caption"><strong>'+tile[1]+'</strong></div>':'')
     t.view(message,prompt,card('listen',['🔊','再听一遍'],demonstrating),round-1,demonstrating?undefined:'listen')
   }

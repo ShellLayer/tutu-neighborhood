@@ -5,6 +5,7 @@ import { cutout } from './tour-art'
 import { card, shuffle, touch, type TownTable } from './town-table'
 import { tapNote } from './music'
 import {cartTotal,earnCoinsButton,refundCoins,spendCoins,walletBalance,walletPrices} from './wallet'
+import { bindDragToTargets } from './gesture'
 
 const goods={
   tomato:['番茄','tomato'],greens:['青菜','cabbage'],bun:['面包','bun'],fruitBasket:['水果篮','fruits'],
@@ -58,18 +59,7 @@ export function shopping(t:TownTable,key:Shop){
     const undo=key==='toyShop'?'':card('undo',['↶','放回去'],!cart.length&&!picked.length)
     const next=market?card('checkout',['⚖️','称一称'],!ready):card('checkout',['🧾','去结账'],!ready)
     const title=ready?(market?'放上秤吧':'选好了，去结账'):(first?'照着图挑东西':'想买哪一样？')
-    t.view(title,'<div class="day-store">'+list+'<div class="shop-shelf">'+items+'</div>'+vessel(market?'paperBag':'cart')+'</div>',
-      undo+(key==='toyShop'?'':next),undefined,ready?'checkout':'buy'+target)
-    t.listen(id=>{
-      if(id==='undo'){if(fruit)picked.pop();else cart.pop();choose();return}
-      if(id==='checkout'&&ready){
-        if(fruit)cart.push('fruitBasket')
-        if(market)weigh()
-        else scan()
-        return
-      }
-      if(!/^buy[0-3]$/.test(id))return
-      const i=Number(id.slice(-1))
+    function add(i:number){
       if(!available[i]||!canBuy(i))return
       if(order.length&&(!order.includes(shelves[i])||cart.includes(shelves[i]))){
         t.voice('try-shopList');return
@@ -80,6 +70,21 @@ export function shopping(t:TownTable,key:Shop){
       if(key==='toyShop'){wrap();return}
       choose()
       if(!market&&(cart.length===(order.length||3)||key==='goShopping'&&cart.length===1))t.voice('shoppingNext')
+    }
+    t.view(title,'<div class="day-store">'+list+'<div class="shop-shelf">'+items+'</div>'+vessel(market?'paperBag':'cart')+'</div>',
+      undo+(key==='toyShop'?'':next),undefined,ready?'checkout':'buy'+target)
+    bindDragToTargets({root:t.root,sourcesSelector:'.shop-pick',targetsSelector:'.day-cart',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>add(Number(id.slice(3)))})
+    t.listen(id=>{
+      if(id==='undo'){if(fruit)picked.pop();else cart.pop();choose();return}
+      if(id==='checkout'&&ready){
+        if(fruit)cart.push('fruitBasket')
+        if(market)weigh()
+        else scan()
+        return
+      }
+      if(!/^buy[0-3]$/.test(id))return
+      add(Number(id.slice(-1)))
     })
   }
   function weigh(){
@@ -104,18 +109,19 @@ export function shopping(t:TownTable,key:Shop){
       const items=cart.map((id,i)=>touch('scan'+i,'扫描'+goods[id][0],picture(id),'belt-item',scanned.has(i))).join('')
       const receipt=[...scanned].map(i=>picture(cart[i])).join('')
       const next=cart.findIndex((_,i)=>!scanned.has(i))
-      t.view('点商品，扫一扫','<div class="scanner-scene"><div class="cash-desk">'+cutout('register')+'<div class="receipt">'+receipt+'</div></div><div class="conveyor">'+items+'</div></div>','',scanned.size,'scan'+next)
+      t.view('把商品拖过扫码器，扫一扫','<div class="scanner-scene"><div class="cash-desk">'+cutout('register')+'<div class="receipt">'+receipt+'</div></div><div class="scan-zone" aria-hidden="true"></div><div class="conveyor">'+items+'</div></div>','',scanned.size,'scan'+next)
+      bindDragToTargets({root:t.root,sourcesSelector:'.belt-item',targetsSelector:'.scan-zone',
+        signal:t.stepSignal(),foley:t.foley,onDrop:id=>scanItem(Number(id.slice(4)))})
     }
     t.voice('scanGoods');belt()
-    t.listen(id=>{
-      if(!/^scan[0-2]$/.test(id))return
-      const i=Number(id.slice(-1))
+    function scanItem(i:number){
       if(!cart[i]||scanned.has(i))return
       scanned.add(i)
       if(t.sound())tapNote('bell')
       if(scanned.size===cart.length)pay(vessel('cart'))
       else belt()
-    })
+    }
+    t.listen(id=>{if(/^scan[0-2]$/.test(id))scanItem(Number(id.slice(-1)))})
   }
   function pay(display:string){
     const roleplay=key==='cashier'

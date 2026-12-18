@@ -38,9 +38,9 @@
 .echo-jellySong .echo-source:nth-child(2) img {filter:hue-rotate(-95deg)}
 .echo-jellySong .echo-source:nth-child(3) img {filter:hue-rotate(70deg)}
 .echo-jellySong .echo-source.ringing img {scale:1.15}
-.crafted:is([data-craft=reefArt],[data-craft=pondArt]) {background:linear-gradient(#a7eee5,#4888a3 85%,#efdaa3)}
-.crafted[data-craft=nightSky] {background:radial-gradient(ellipse at 60% 40%,#385589,#16203d)}
-.crafted[data-craft=paintGarden] {background:linear-gradient(#caeff6 30%,#c0df81 90%)}
+.crafted:is([data-craft=reefArt],[data-craft=pondArt]) {background:linear-gradient(#a7eee5,#4888a3 85%,#efdaa3);border-radius:34px;box-shadow:0 10px 22px #1d3a4a4d}
+.crafted[data-craft=nightSky] {background:radial-gradient(ellipse at 60% 40%,#385589,#16203d);border-radius:34px;box-shadow:0 10px 22px #0b102466}
+.crafted[data-craft=paintGarden] {background:linear-gradient(#caeff6 30%,#c0df81 90%);border-radius:34px;box-shadow:0 10px 22px #3c5a2a40}
 .crafted:is([data-craft=pottery],[data-craft=trackMedal])>.craft-base {width:98%;height:98%;top:50%;text-align:center}
 .crafted .craft-base>.tour-art {width:100%;height:100%}
 .crafted[data-craft=pottery] i {font-size:clamp(20px,4vmin,36px)}
@@ -98,7 +98,7 @@
 .floating {width:100%;height:100%;border-radius:50%;border:0;background:none}
 .reefSwim .floating {background:radial-gradient(at 20% 15%,white,#e3f9ff61 20%,#54cfed55 65%,#d7fffaae);border:3px solid #cdeeed;box-shadow:inset 0 -5px 13px #8dbafa}
 .floating.passed {opacity:.7}
-.swim-guide {pointer-events:none;animation:move-on-route .6s ease-out;translate:-50% -96%;filter:drop-shadow(0 4px 2px #16351866)}
+.swim-guide {pointer-events:auto;border:0;background:transparent;padding:0;cursor:grab;animation:move-on-route .6s ease-out;translate:-50% -96%;filter:drop-shadow(0 4px 2px #16351866)}
 .puzzle,.dig-site {height:92%;max-height:365px;aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;border:7px solid #fff5de;border-radius:13px;overflow:hidden;background:#f6ecd7;position:relative;box-shadow:0 6px 14px #30160063}
 .fragment {display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:200% 200%}
 .puzzle .touch-piece {padding:0;border-radius:0;border:0}

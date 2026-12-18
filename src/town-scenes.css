@@ -4,20 +4,20 @@
 .craft-desk .crafted {box-sizing:border-box;width:100%;height:100%;border-width:5px;pointer-events:none}
 .craft-desk .crafted i {font-size:clamp(31px,6.8vmin,64px)}
 .crafted:is([data-craft=arrangeFlowers],[data-craft=pickBouquet]) {background:radial-gradient(ellipse at 50% 87%,#89a8af 0 16%,transparent 17%),linear-gradient(#f5ebd0,#eff2d1)}
-.crafted[data-craft=sandCastle] {background:linear-gradient(#c4e0d7 0 48%,#ebcc89 49% 78%,#d6b06b)}
+.crafted[data-craft=sandCastle] {background:transparent;border-color:transparent;box-shadow:none}
+.crafted:is([data-craft=arrangeFlowers],[data-craft=pickBouquet],[data-craft=nightSky],[data-craft=reefArt],[data-craft=pondArt],[data-craft=paintGarden],[data-craft=woodPrint]) {background:transparent;border-color:transparent;box-shadow:none}
 .crafted[data-craft=orderFood] {border-radius:44%;background:radial-gradient(ellipse,#e5bc74 0 59%,#fdf3cc 60% 67%,#8aac9d 68% 72%,#f7ead6 73%)}
 .crafted[data-craft=brickPattern] {background:repeating-linear-gradient(0deg,#c99d80 0 22px,#e5c8a5 23px 26px)}
 .art-slot,.find-object,.route-stop,.work-object,.echo-source {border:0;touch-action:manipulation;color:#4f573f}
-.art-slot {position:absolute;z-index:1;translate:-50% -50%;width:25%;height:33%;border:2px dashed #966f448c;border-radius:45%;font-size:27px;background:#fffae333}
-.art-slot:empty {border-color:transparent;background:none}
-.art-slot:hover,.art-slot:focus-visible {border:3px solid #a76d29;background:#fff3b245}
+.art-slot {position:absolute;z-index:1;translate:-50% -50%}
 .find-field,.route-field {position:relative;width:100%;height:100%;min-height:100px;overflow:hidden}
 .find-object,.route-stop,.route-actor {position:absolute;translate:-50% -50%;font:clamp(32px,6.8vmin,66px)/1 "Segoe UI Emoji",sans-serif}
 .find-object,.route-stop {min-width:48px;min-height:48px;padding:5px;background:#fff7dc45;border-radius:45%;filter:drop-shadow(0 2px 2px #42382a88)}
-.find-object:enabled:hover,.route-stop:enabled:hover,.echo-source:enabled:hover {background-color:#fff1bdc9;outline:3px solid #ac762c}
+.find-object:enabled:hover,.route-stop:enabled:hover {background-color:#fff1bdc9;outline:3px solid #ac762c}
+.echo-source:enabled:hover {background:radial-gradient(ellipse at 50% 62%,#fff3c0a8,transparent 72%);outline:none}
 .find-object:disabled {visibility:hidden}
 .find-sample,.found-items,.specimen-tray {display:flex;gap:.15em;align-items:center;border:3px solid #fcf0cf;border-radius:14px;background:#fff7dfed}
-.find-sample,.found-items {position:absolute;left:3%;top:2%;padding:2px 8px;font-size:clamp(25px,5.5vmin,48px)}
+.find-sample,.found-items {position:absolute;z-index:4;left:3%;top:2%;padding:2px 8px;font-size:clamp(25px,5.5vmin,48px)}
 .found-items {left:auto;top:auto;bottom:3%;right:3%}.found-items:empty {display:none}
 .specimen-tray {padding:10%;background:repeating-linear-gradient(90deg,#f2ddb1 0 32%,#bb9766 32% 33.3%)}
 .specimen-tray i {font-size:clamp(37px,7vmin,72px);font-style:normal}
@@ -56,10 +56,11 @@
 .measure-stick {right:-19%;top:-7%;width:18%;height:115%;background:repeating-linear-gradient(0deg,#fed075 0 8px,#6e5026 8px 10px);border:2px solid #946836;border-radius:5px}
 .process-height[data-stage="3"] .tool-effect {top:3%;bottom:auto;right:16%}
 .noodle-ribbons {width:2em;height:.48em;rotate:-6deg;border-radius:36%;border-block:2px solid #c29453;background:repeating-linear-gradient(#ffe8ae 0 20%,#ba8438 20% 25%);box-shadow:0 4px 5px #744a2926}
-.process-stretchNoodles .changing-object {min-height:1em}
+.process-stretchNoodles .changing-object {min-height:1em;transform:scaleX(calc(1 + var(--stretch, 0) * .45));transition:transform .08s linear}
 .tool-effect {position:absolute;bottom:9%;right:8%;font:clamp(25px,6vmin,56px)/1 "Segoe UI Emoji",sans-serif;animation:put-food .35s ease-out}
-.process-growGreens .work-object,.process-waterFlowers .work-object {background:linear-gradient(#d1dfb6 50%,#af8863 51%)}
-.process-washHands .work-object,.process-brushTeeth .work-object {background:linear-gradient(#fff8de,#a6d8da)}
+.process-growGreens .work-object,.process-waterFlowers .work-object {background:transparent;border-color:transparent;box-shadow:none}
+.process-washHands .work-object,.process-brushTeeth .work-object {background:radial-gradient(ellipse at 50% 50%,#ffffffa8,#c9ecef70 70%,transparent 72%);border-color:transparent;box-shadow:none}
+.process-growGreens .work-object:enabled,.process-waterFlowers .work-object:enabled,.process-washHands .work-object:enabled,.process-brushTeeth .work-object:enabled {outline:3px dashed #ffffffcc;outline-offset:10px}
 .echo-garden {display:flex;justify-content:space-evenly;align-items:flex-end;width:92%;height:76%}
 .echo-source {display:grid;align-content:end;justify-items:center;width:29%;height:85%;background:transparent;border-radius:50% 50% 15% 15%;position:relative}
 .echo-source i {font:clamp(42px,9vmin,85px)/1 "Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 2px #fff)}
@@ -93,7 +94,7 @@
 .feed-spot,.swimmer {position:absolute;translate:-50% -50%}
 .feed-spot {border:2px dashed #fff2bd;background:#fff5d16b;border-radius:50%;width:17%;height:29%;min-height:38px;font-size:clamp(21px,4vmin,34px)}
 .swimmer {display:block;width:22%;height:38%;pointer-events:none;animation:move-on-route 1.05s ease-in-out}
-.little-slide {position:relative;width:min(88%,490px);height:88%;background:#e2f2ccb0;border-radius:35px;overflow:hidden}
+.little-slide {position:relative;width:min(88%,490px);height:88%;background:transparent;border-radius:35px;overflow:hidden}
 .little-slide>svg {position:absolute;inset:0;width:100%;height:100%}
 .slide-rider {position:absolute;left:4%;bottom:10%;width:18%;height:43%}
 .slide-rider>svg {width:100%;height:100%}

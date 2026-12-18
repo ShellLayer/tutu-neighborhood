@@ -3,6 +3,7 @@ import { touch, card, object, saveCreation, craftPicture, mixColors, type TownTa
 import { tourGames, type TourKey } from './town-games'
 import { cutout, tourURL } from './tour-art'
 import { bindScrubSurface } from './tactile'
+import { bindDragToTargets } from './gesture'
 import { tileArt, toyArt } from './picnic-art'
 import { type Item } from './state'
 import { playWithBag } from './use-bag'
@@ -76,17 +77,23 @@ function sports(t:TownTable,key:'shoot'|'football'|'sprint'){
     const hero='<div class="game-ball '+(flying?'shooting':'')+'" style="--goal:'+(19+target*31)+'%">'+ball+'</div>'
     const hint=!armed?'拿起篮球':running?'跑向星星':'瞄准星星'
     t.view(hint,field('arena '+key,'<div class="goal-row">'+lanes+'</div>'+hero),!armed?card('ball',['🏀','拿起球']):'',round,!armed?'ball':'goal'+target)
+    if(!armed)bindDragToTargets({root:t.root,sourcesSelector:'[data-town="ball"]',targetsSelector:'.goal.lit',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>{armed=true;shoot()}})
   }
-  t.listen(id=>{
+  function shoot(){
     if(flying)return
-    if(id==='ball'){armed=true;show();return}
-    if(!armed||id!=='goal'+target){sound(t,2);return}
     flying=true;show();sound(t,0)
     later(t,()=>{
       if(++round===3){t.finish(running?'跑到终点啦':'进了三个球',object('🏅','⭐⭐⭐'),'playDone');return}
       target=(target+1+Math.floor(Math.random()*2))%3
       flying=false;armed=!basket;show()
     })
+  }
+  t.listen(id=>{
+    if(flying)return
+    if(id==='ball'){armed=true;show();return}
+    if(!armed||id!=='goal'+target){sound(t,2);return}
+    shoot()
   })
   show()
 }
@@ -106,6 +113,18 @@ function gather(t:TownTable,key:'cacheNuts'|'pollinate'){
   function show(){
     t.view(holding>=0?(bee?'把花蜜带回蜂巢':'把果子送回树洞'):bee?'找一样的花':'捡一颗果子',scene(),'',picked.length,
       holding>=0?'put':'pick'+(bee?goal:icons.findIndex((_,i)=>!picked.includes(i))))
+    if(holding<0)bindDragToTargets({root:t.root,sourcesSelector:'.gather-item',targetsSelector:'.nest',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>{
+        const i=Number(id.slice(-1))
+        if(picked.includes(i)||bee&&goal!==i)return
+        holding=i;put()
+      }})
+  }
+  function put(){
+    if(holding<0)return
+    picked.push(holding);holding=-1;sound(t,0)
+    if(picked.length===3){t.finish(bee?'采好花蜜啦':'松鼠存好了过冬的果子',scene(true),'playDone');return}
+    goal=(goal+1)%3;show()
   }
   t.listen(id=>{
     if(holding<0&&/^pick[0-2]$/.test(id)){
@@ -113,10 +132,7 @@ function gather(t:TownTable,key:'cacheNuts'|'pollinate'){
       if(picked.includes(i)||bee&&goal!==i)return
       holding=i;show();sound(t,1);return
     }
-    if(id!=='put'||holding<0)return
-    picked.push(holding);holding=-1;sound(t,0)
-    if(picked.length===3){t.finish(bee?'采好花蜜啦':'松鼠存好了过冬的果子',scene(true),'playDone');return}
-    goal=(goal+1)%3;show()
+    if(id==='put')put()
   })
   show()
 }
@@ -128,17 +144,23 @@ function crossing(t:TownTable,key:'reefSwim'|'lilyHop'){
   function draw(){
     const stops=spots.map(([x,y],i)=>'<div class="islet" style="left:'+x+'%;top:'+y+'%">'+touch('hop'+i,sea?'钻泡泡':'跳到荷叶',
       sea?(visited.includes(i)?cutout(i%2?'starfish':'clownfish'):''):cutout('lotus'),'floating '+(visited.includes(i)?'passed':''),visited.includes(i))+'</div>').join('')
-    return field('crossing '+key,stops+'<div class="swim-guide" style="--from-x:'+from[0]+'%;--from-y:'+from[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+cutout(sea?'turtle':'frog')+'</div>')
+    return field('crossing '+key,stops+'<button type="button" class="swim-guide" data-town="swim" aria-label="拖着小伙伴游过去" style="--from-x:'+from[0]+'%;--from-y:'+from[1]+'%;left:'+last[0]+'%;top:'+last[1]+'%">'+cutout(sea?'turtle':'frog')+'</button>')
   }
-  function show(){t.view(sea?'点泡泡，和海龟找朋友':'选一片荷叶跳过去',draw(),'',undefined,'hop'+spots.findIndex((_,i)=>!visited.includes(i)))}
-  show()
-  t.listen(id=>{
-    if(!/^hop[0-4]$/.test(id))return
-    const n=Number(id.slice(-1))
+  function visit(n:number){
     if(visited.includes(n))return
     visited.push(n);from=last;last=spots[n];sound(t,n)
     if(visited.length===spots.length)t.finish(sea?'找齐了海底伙伴':'跳过了荷花池',draw(),'playDone')
     else show()
+  }
+  function show(){
+    t.view(sea?'拖着海龟，穿过泡泡找朋友':'拖着小青蛙，跳到荷叶上',draw(),'',undefined,'hop'+spots.findIndex((_,i)=>!visited.includes(i)))
+    bindDragToTargets({root:t.root,sourcesSelector:'[data-town="swim"]',targetsSelector:'button[data-town^="hop"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,target)=>visit(Number(target.slice(3)))})
+  }
+  show()
+  t.listen(id=>{
+    if(!/^hop[0-4]$/.test(id))return
+    visit(Number(id.slice(-1)))
   })
 }
 
@@ -153,16 +175,25 @@ function jigsaw(t:TownTable,key:'fossil'|'landscape'){
   }
   function show(){
     const tray=order.map(i=>touch('piece'+i,'拿起拼图',fragment(i),'pick-fragment '+(i===picked?'chosen':''),fitted.has(i))).join('')
-    t.view(picked>=0?'放回一样的影子里':'挑一块拼图',board(),tray,undefined,picked<0?'piece'+order.find(i=>!fitted.has(i)):'part'+picked)
+    t.view(picked>=0?'放回一样的影子里':'挑一块拼图，拖到影子里',board(),tray,undefined,picked<0?'piece'+order.find(i=>!fitted.has(i)):'part'+picked)
+    bindDragToTargets({root:t.root,sourcesSelector:'.pick-fragment',targetsSelector:'.puzzle button[data-town^="part"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(id,target)=>{
+        const i=Number(id.slice(-1)),j=Number(target.slice(-1))
+        if(i===j)fit(i)
+      }})
+  }
+  function fit(i:number){
+    if(fitted.has(i))return
+    fitted.add(i);picked=-1;sound(t,i)
+    if(fitted.size===4)t.finish(key==='fossil'?'拼好了一块化石':'拼好了一幅风景画',board(),'playDone')
+    else show()
   }
   t.listen(id=>{
     const i=Number(id.slice(-1))
     if(fitted.has(i))return
     if(id==='piece'+i){picked=i;show();t.voice('puzzlePlace');return}
     if(id!=='part'+picked)return
-    fitted.add(i);picked=-1;sound(t,i)
-    if(fitted.size===4)t.finish(key==='fossil'?'拼好了一块化石':'拼好了一幅风景画',board(),'playDone')
-    else show()
+    fit(i)
   })
   show()
 }

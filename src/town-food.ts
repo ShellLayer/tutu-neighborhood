@@ -4,6 +4,8 @@ import { itemArt, tileArt } from './picnic-art'
 import { breadNames, dishNames, type Bread, type Dish, type Kitchen, type Memories } from './state'
 import { card, object, type TownTable } from './town-table'
 import type { foodGames, Tile } from './town-games'
+import { bindDragToTargets } from './gesture'
+import { bindScrubSurface, bindSwirlBowl } from './tactile'
 
 type Noodle='tomato'|'greens'|'plain'
 const vegetables:Record<Noodle,Tile>={tomato:['🍅','番茄'],greens:['🥬','青菜'],plain:['🍜','面条']}
@@ -27,12 +29,46 @@ function cook(t:TownTable,house:Kitchen){
   const stock=t.life.kitchens[house]
   function worktop(stage:'wash'|'pot'|'stir'|'done'){
     const next=stage==='wash'?'prep':stage==='done'?'cooked':stage
-    const tool=stage==='wash'?(dish==='plain'?'🥣':'🚿'):stage==='pot'?'🫴🏻':'🥄'
+    const tool=stage==='wash'?(dish==='plain'?'🥣':'🧼'):stage==='pot'?'':'🥄'
     const surface=stage==='wash'?'🚰':stage==='done'?'🍜':'🍲'
     return '<div class="cook-surface cook-'+stage+'"><button type="button" class="cook-vessel" data-town="'+next+'" aria-label="'+
       (stage==='wash'?'准备食材':stage==='pot'?'放进锅里':stage==='stir'?'搅一搅':'面做好啦')+'"'+(stage==='done'?' disabled':'')+'><b>'+tileArt(surface)+'</b>'+
       (stage==='done'&&dish==='plain'?'':'<i>'+tileArt(vegetables[dish!][0])+'</i>')+
       (stage==='done'?'':'<span>'+tileArt(tool)+'</span>')+'</button></div>'
+  }
+  function gesture(stage:'wash'|'pot'|'stir'){
+    const vessel=t.stage.querySelector<HTMLElement>('[data-town="'+(stage==='wash'?'prep':stage)+'"]')
+    if(!vessel)return
+    const signal=t.stepSignal()
+    if(stage==='wash'){
+      bindScrubSurface({surface:vessel.parentElement??vessel,targetSelector:'[data-town="prep"]',
+        toolHtml:tileArt('🧼'),burstKind:'bubble',foleyKind:'splash',signal,foley:t.foley,
+        onHit:()=>{if(!washed){washed=true;t.view('给'+who+'的锅里放好食材',worktop('pot'),'');t.voice('cookAdult');gesture('pot')}}})
+    }else if(stage==='pot'){
+      const ingredient=document.createElement('button')
+      ingredient.type='button';ingredient.className='cook-ingredient';ingredient.dataset.town='veg'
+      ingredient.setAttribute('aria-label','把菜放进锅里')
+      ingredient.innerHTML=tileArt(vegetables[dish!][0])
+      vessel.parentElement?.append(ingredient)
+      bindDragToTargets({root:t.root,sourcesSelector:'.cook-ingredient',targetsSelector:'.cook-pot [data-town="pot"]',
+        signal,foley:t.foley,onDrop:()=>putInPot()})
+    }else if(stage==='stir'){
+      const spoon=vessel.querySelector<HTMLElement>('span')
+      if(spoon)bindSwirlBowl({bowl:vessel,spoon,signal,foley:t.foley,onStep:()=>{inPot=true;finishCook()}})
+    }
+  }
+  function putInPot(){
+    if(inPot)return
+    inPot=true;t.view('和'+who+'一起搅一搅',worktop('stir'),'');t.voice('stirTogether');gesture('stir')
+  }
+  function finishCook(){
+    const selected=dish!
+    t.finish(who+'做好了'+dishNames[selected],worktop('done'),'dishReady',()=>{
+      if(stock[selected]>=99||(selected!=='plain'&&t.life.bag[selected]<=0))return false
+      if(selected!=='plain')t.life.bag[selected]--
+      stock[selected]++
+      return true
+    },'dining')
   }
   t.view('挑一样食材',object('🧺'),recipes.map(id=>card(id,vegetables[id],stock[id]>=99||(id!=='plain'&&!t.life.bag[id]),id==='plain'?undefined:t.life.bag[id])).join('')+
     (!t.life.bag.greens&&!t.life.bag.tomato?card('market',['🛒','去买菜']):''))
@@ -43,21 +79,15 @@ function cook(t:TownTable,house:Kitchen){
       if(!recipes.includes(id as Noodle))return
       dish=id as Noodle
       const plain=dish==='plain'
-      t.view(plain?'备好面条':'把菜洗一洗',worktop('wash'),'')
-      t.voice(plain?'takeSteps':'washCook');return
+      t.view(plain?'备好面条':'用小刷子把菜洗一洗',worktop('wash'),'')
+      t.voice(plain?'takeSteps':'washCook')
+      gesture('wash');return
     }
     if(id==='prep'&&!washed){
-      washed=true;t.view('给'+who+'的锅里放好食材',worktop('pot'),'');t.voice('cookAdult');return
+      washed=true;t.view('给'+who+'的锅里放好食材',worktop('pot'),'');t.voice('cookAdult');gesture('pot');return
     }
-    if(id==='pot'&&washed&&!inPot){inPot=true;t.view('和'+who+'一起搅一搅',worktop('stir'),'');t.voice('stirTogether');return}
-    if(id!=='stir'||!inPot)return
-    const selected=dish
-    t.finish(who+'做好了'+dishNames[selected],worktop('done'),'dishReady',()=>{
-      if(stock[selected]>=99||(selected!=='plain'&&t.life.bag[selected]<=0))return false
-      if(selected!=='plain')t.life.bag[selected]--
-      stock[selected]++
-      return true
-    },'dining')
+    if(id==='pot'&&washed&&!inPot){putInPot();return}
+    if(id==='stir'&&inPot)finishCook()
   })
 }
 function serve(t:TownTable,house:Kitchen){

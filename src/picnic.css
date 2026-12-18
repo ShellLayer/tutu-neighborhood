@@ -7,7 +7,8 @@
 .carried-art .carry-base,.carried-art .carry-top,.carried-art .carry-ribbon {position:absolute;display:block;line-height:1}
 .carry-base {inset:33% 12% 0}.carry-top {inset:0 12% 43%}.carry-top.mint {filter:sepia(.5) hue-rotate(65deg)}
 .carry-ribbon {left:52%;top:56%;font-size:calc(var(--size)*.28)}
-.cook-surface,.family-supper {display:flex;align-items:center;justify-content:space-evenly;position:relative;width:min(92%,520px);height:85%;border-radius:25px;background:linear-gradient(175deg,#efdfbaaf 0 65%,#c5a17c 67%,#a77c58);box-shadow:0 5px 16px #533f252b}
+.cook-surface,.family-supper {display:flex;align-items:center;justify-content:space-evenly;position:relative;width:min(92%,520px);height:85%;border-radius:25px}
+.cook-surface {background:radial-gradient(58% 46% at 50% 58%,#6b4a2414,transparent 72%)}
 .cook-vessel {border:0;background:transparent;width:80%;height:97%;position:relative;cursor:pointer}
 .cook-vessel:disabled,.family-seat:disabled {opacity:1}
 .cook-done .cook-vessel b>.picnic-item {width:1.65em;height:1.5em}
@@ -19,6 +20,9 @@
 .cook-vessel i {position:absolute;left:30%;top:33%;font-size:clamp(33px,7vmin,68px);line-height:1}
 .cook-vessel span:not(.picnic-item) {position:absolute;left:59%;top:19%;font-size:clamp(35px,8vmin,80px)}
 .cook-stir .cook-vessel span:not(.picnic-item) {animation:stir-pot 1.4s ease-in-out 3}
+.cook-ingredient {position:absolute;right:4%;bottom:8%;width:clamp(54px,13vmin,96px);height:clamp(54px,13vmin,96px);border:3px solid #d9c39b;border-radius:50%;background:linear-gradient(180deg,#fffdf6,#fff0cf);box-shadow:0 5px 0 #c9ab74,0 9px 15px #4a341c30;font-size:clamp(32px,8vmin,62px);line-height:1;display:grid;place-items:center}
+.cook-ingredient:active {transform:translateY(4px);box-shadow:0 1px 0 #c9ab74}
+.cook-wash .cook-vessel span:not(.picnic-item) {right:14%;left:auto;top:12%}
 @keyframes stir-pot {50%{transform:translate(-18%,13%) rotate(-22deg)}}
 .family-seat {height:86%;width:30%;display:grid;place-items:center;grid-template-rows:1fr 1fr;background:#fff4d7cd;border:2px solid #b59060;border-radius:30px}
 .family-seat b,.family-seat i {font:clamp(32px,8.5vmin,77px)/1.1 "Segoe UI Emoji",sans-serif}
