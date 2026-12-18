@@ -16,7 +16,7 @@ export function tool(action:string,symbol:string,label:string,badge=0) {
   const hints:Record<string,string>={return:'guideStreet',bag:'guideBag',diary:'guideDiary'}
   if(action==='business'){
     const coins=loadFatBunny().coins
-    return button(action,'<i class="fb-pill-coin" aria-hidden="true">🏪</i><span>'+label+' · '+coins+'🪙</span><b class="fb-pill-num" aria-hidden="true">'+coins+'</b>','kid-tool fat-bunny-tool','aria-label="'+label+'，当前'+coins+'枚金币"')
+    return button(action,'<i class="fb-pill-coin" aria-hidden="true">🏪</i><span>'+label+' · '+coins+'🪙</span><b class="fb-pill-num" aria-hidden="true">'+coins+'</b>','kid-tool fat-bunny-tool','aria-label="'+label+' · '+coins+'🪙"')
   }
   const art=action==='bag'?sticker('bag',28):action==='diary'?sticker('album',28):icon(symbol,21)
   const count=badge>0?'<b class="tool-badge" aria-hidden="true">'+(badge>9?'9+':badge)+'</b>':''
@@ -71,7 +71,7 @@ export function destinationDock(active:Place|null,ride:boolean,door:Place|null,r
     return button('go',sceneThumbnail(id,preview.room,id,'postcard-picture',index<6,toySceneThumbURL(postcardThemes[id]??toyTheme(id,preview.room,preview.activities[0])))+'<span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
   })
   return '<div class="toy-row five'+(list.length>5?' all-places':'')+'">'+cards.join('')+'</div>'+
-    ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进入'+places[door].small+'"'):'')+'</div>':'')
+    ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进门，进入'+places[door].small+'"'):'')+'</div>':'')
 }
 export function actionDock(id:Place,part:number,ready:boolean){
   const choices=interiors[id][part].choices

@@ -38,7 +38,7 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
     resetStep()
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
     if(suggest)dialog.querySelector('[data-town="'+suggest+'"]')?.setAttribute('data-suggest','')
-    if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
+    if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" role="img" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
     popIn(stage,.985)
     for(const card of tray.querySelectorAll('.town-card,.touch-piece'))bounce(card,4)
   }

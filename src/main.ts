@@ -1022,7 +1022,7 @@ async function boot(){
 function syncFatBunnyBadge(next:FatBunnyState){
   const btn=app.querySelector<HTMLButtonElement>('[data-action="business"]')
   if(!btn)return
-  btn.setAttribute('aria-label','胖兔来了，当前'+next.coins+'枚金币')
+  btn.setAttribute('aria-label','胖兔来了 · '+next.coins+'🪙')
   const span=btn.querySelector('span')
   if(span)span.textContent='胖兔来了 · '+next.coins+'🪙'
   const num=btn.querySelector('.fb-pill-num')

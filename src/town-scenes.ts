@@ -79,7 +79,7 @@ export function findInScene(t:TownTable,key:Key){
       return '<button type="button" class="find-object" data-town="'+i+'" aria-label="'+name+'" style="left:'+x+'%;top:'+y+'%"'+(found.includes(i)?' disabled':'')+'>'+picture(symbol,art)+'</button>'
     }).join('')
     const sample='<div class="find-sample"><b aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="10" cy="10" r="6.4" fill="#cfeaff" stroke="#7a5a2e" stroke-width="2"/><path d="M15 15l5 5" stroke="#7a5a2e" stroke-width="3" stroke-linecap="round"/></svg></b>'+picture(tile[0],tile[2])+'</div>'
-    const collection='<div class="found-items" data-drop="tray" data-town="tray" aria-label="把找到的东西放进来">'+found.map(i=>picture(game.pieces[i][0],game.pieces[i][2])).join('')+'</div>'
+    const collection='<div class="found-items" role="group" data-drop="tray" data-town="tray" aria-label="把找到的东西放进来">'+found.map(i=>picture(game.pieces[i][0],game.pieces[i][2])).join('')+'</div>'
     t.view(retry?'再看看这个样子':'用放大镜找一找，把找到的东西拖进小托盘',
       '<div class="find-field" data-cover="'+cover+'">'+sample+objects+collection+
       '<div class="find-cover '+cover+'" aria-hidden="true"></div><div class="find-lens" aria-hidden="true"></div></div>',

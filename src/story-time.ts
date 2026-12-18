@@ -244,15 +244,15 @@ export function comicBook(t:Table){
     const caption=page===2?picked.actionText:story.captions[page===3?2:page]
     const shelf=`<div class="story-shelf" role="tablist" aria-label="选一本故事书">${stories.map((item,i)=>
       control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" src="${import.meta.env.BASE_URL}stories/${item.id}-0.webp"><span>${item.title}</span>`,
-        `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}" aria-pressed="${i===storyIndex}"`)
+        `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{
       const art=story.id==='rain'&&(opt.id==='umbrella'||opt.id==='raincoat')?sticker(opt.id,50):`<span class="story-opt-emoji">${opt.emoji}</span>`
       return control(opt.id,opt.label,art+'<small>'+opt.label+'</small>','class="story-opt"')
     }).join('')
     const actions=page===1?`<div class="comic-choices">${choiceButtons}</div>`:control(page===3?'again':'next',page===3?'再看一遍':'下一页',page===3?icon('replay',24):'➜')
-    t.body.innerHTML=`${shelf}<div class="storybook-page">${page===1?panel:control(page===3?'again':'next',page===3?'重读漫画':'点图翻页',panel,'class="panel-turn"')}<div class="page-caption">${esc(caption)}</div></div>
-    <div class="comic-nav">${control('prev','上一页','←',page===0?'disabled':'')}<div class="page-dots" aria-label="第${page+1}页，共4页">${[0,1,2,3].map(i=>`<i class="${page===i?'here':''}"></i>`).join('')}</div>${actions}</div>`
+    t.body.innerHTML=`${shelf}<div class="storybook-page">${page===1?panel:control(page===3?'again':'next',page===3?'重读漫画':'点图翻页',panel,'class="panel-turn"')}<div class="page-caption" aria-live="polite">${esc(caption)}</div></div>
+    <div class="comic-nav">${control('prev','上一页','←',page===0?'disabled':'')}<div class="page-dots" role="img" aria-label="第${page+1}页，共4页">${[0,1,2,3].map(i=>`<i class="${page===i?'here':''}"></i>`).join('')}</div>${actions}</div>`
     if(page===3&&!recorded){
       note(t.life,'home',picked.diaryText,'read');t.save();recorded=true
       playFoley('sparkle',t.sound())
