@@ -47,6 +47,9 @@ import './tactile.css'
 import './fat-bunny.css'
 import './rest-prep.css'
 import './storybook-polish.css'
+import './motion.css'
+import { withViewTransition } from './motion'
+import { setAudioPan } from './audio-space'
 import { tourURL } from './tour-art'
 import type { RoomHandle } from './room'
 import { openFatBunnyHub } from './fat-bunny'
@@ -82,6 +85,9 @@ let panelMarkup=''
 let searchResults:{name:string;detail:string;point:Point}[]=[], searchId=0, keyboardHint=false
 let soundContext:AudioContext|undefined, cover=false, autoDoor:Place|null=null, rewardTimer=0
 const mouse=matchMedia('(hover:hover) and (pointer:fine)')
+const panToPointer=(event:PointerEvent)=>setAudioPan((event.clientX/Math.max(1,innerWidth))*2-1)
+addEventListener('pointerdown',panToPointer,{passive:true})
+addEventListener('pointermove',panToPointer,{passive:true})
 const voice=(cue:Cue)=>say(mouse.matches&&cue==='world'?'mouseMap':mouse.matches&&cue==='paintStart'?'guideDesktopPaint':cue,save.sound)
 const keys=new Set<string>()
 const pins=()=>save.maps[mode]
@@ -512,7 +518,7 @@ function enter(){
   if(!arrival&&roomId==='home'&&trip?.stage==='inbound')arrival={place:'home',part:6,play:'dayStory'}
   roomPart=arrival?.part??0
   arrivalRoom=null;roomStart=446;screen='room';station=-1;roomFeedback='';resetMotion()
-  mount(arrival?.play)
+  withViewTransition(()=>mount(arrival?.play))
   if(arrival?.play)return
   voice(roomPart===0&&roomId==='home'&&save.life.bag.sundae?'homeSnack':roomPart===0&&roomId==='grand'&&save.life.bag.fruitBasket?'grandSnack':interiorCue())
 }
@@ -523,7 +529,7 @@ function interiorCue():Cue {
 function switchRoom(next:number,firstGame?:TownKey) {
   if (screen!=='room'||roomPart===next||dialog.open||!Number.isInteger(next)||!interiors[roomId][next]) return
   roomStart=next>roomPart?135:765;roomPart=next;station=-1;roomFeedback=''
-  mount(firstGame);if(!firstGame)voice(interiorCue())
+  withViewTransition(()=>mount(firstGame));if(!firstGame)voice(interiorCue())
 }
 function reward(cue:Cue,art:string=cue){
   roomFeedback=cheer[cue]||''
@@ -554,7 +560,7 @@ async function startRoom(version:number,firstGame?:TownKey){
 function leaveRoom(){
   if(screen!=='room')return
   const door=fieldTripFrom??roomId;fieldTripFrom=null
-  screen='world';active=door;position=[...entrance(door)];nearby=door;arrived=door;resetMotion();mount();voice('world')
+  screen='world';active=door;position=[...entrance(door)];nearby=door;arrived=door;resetMotion();withViewTransition(()=>mount());voice('world')
 }
 function travelTo(target:Place,part:number,firstGame?:TownKey){
   close()

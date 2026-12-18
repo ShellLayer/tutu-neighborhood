@@ -23,7 +23,7 @@ function group(content:string,style=''){
   return '<div class="family-trip '+style+'">'+content+'</div>'
 }
 function family(adult:Caregiver){
-  return group(walkers(adult),'together')
+  return '<div class="family-trip together" data-drop="family">'+walkers(adult)+'</div>'
 }
 function walkers(adult:Caregiver){
   return '<div class="walking-pair">'+cutout('walk-'+adult)+avatarIcon(145)+'</div>'
@@ -163,9 +163,15 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
       const art=child?tutuPortrait():together?cutout(adult):'＋'
       return touch('seat'+i,'坐在这里',art,'bus-seat',seat!==-1)
     }).join('')
-    const tray=seat===-1?'':buckled?touch('leaveBus','牵手下车',cutout('handHold')):touch('buckle','扣好安全带',cutout('belt'))
-    t.view(seat===-1?'挑一对相邻的座位':buckled?'到站啦，牵好手':'扣好安全带',
+    const tray=seat===-1?touch('child','把兔兔带到座位',avatarIcon(70),'bus-child'):buckled?touch('leaveBus','牵手下车',cutout('handHold')):touch('buckle','扣好安全带',cutout('belt'))
+    t.view(seat===-1?'把兔兔拖到一对座位上':buckled?'到站啦，牵好手':'扣好安全带',
       '<div class="bus-seats'+(buckled?' buckled':'')+'">'+seats+'</div>',tray,undefined,seat===-1?'seat0':buckled?'leaveBus':'buckle')
+    if(seat===-1)bindDragToTargets({root:t.root,sourcesSelector:'.bus-child',targetsSelector:'.bus-seat',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>sit(Number(hot.slice(4)))})
+  }
+  function sit(index:number){
+    if(seat!==-1)return
+    seat=index;render();t.voice('seatBelt')
   }
   fare()
   t.listen(id=>{
@@ -184,7 +190,7 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
       render();t.voice('boardBus')
       return
     }
-    if(seat===-1&&/^seat[0-3]$/.test(id)){seat=Number(id.at(-1));render();t.voice('seatBelt')}
+    if(seat===-1&&/^seat[0-3]$/.test(id)){sit(Number(id.at(-1)))}
     else if(id==='buckle'&&seat!==-1){buckled=true;render();t.voice('busStop')}
     else if(id==='leaveBus'&&buckled)arrive()
   })
@@ -203,15 +209,19 @@ function hello(t:TownTable){
     t.listen(action=>{
       if(action!=='wave')return
       const hooks=shuffle([0,1,2]).map(i=>touch('hook'+i,labels[i]+'柜子',badge(i),'bag-hook')).join('')
-      t.view('书包挂在哪个小柜子？',group(hooks),bag(trip.badge),undefined,'hook'+trip.badge)
+      const bagDrag=touch('bag','把书包挂到小柜子',bag(trip.badge),'bag-drag')
+      t.view('书包挂在哪个小柜子？把书包拖过去',group(hooks),bagDrag,undefined,'hook'+trip.badge)
       t.voice('hangPack')
-      t.listen(hook=>{
+      bindDragToTargets({root:t.root,sourcesSelector:'.bag-drag',targetsSelector:'.bag-hook',
+        signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>hang(hot)})
+      function hang(hook:string){
         if(hook!=='hook'+trip.badge){t.voice('hangPack');return}
         t.finish('兔兔到园啦',group(unpacked(trip),'at-school'),'goClass',()=>{
           t.life.schoolTrip={...trip,stage:'school'}
           return true
         },classroom)
-      })
+      }
+      t.listen(hang)
     })
   })
 }
@@ -221,9 +231,12 @@ function pickup(t:TownTable){
   chooseAdult(t,true,adult=>chooseStory(t,story=>{
     const mark=t.life.schoolTrip?.badge??0
     const bags=shuffle([0,1,2]).map(i=>touch('pack'+i,labels[i]+'书包',bag(i),'bag-choice')).join('')
-    t.view('拿好自己的小书包',group(bags),badge(mark),undefined,'pack'+mark)
+    const target=touch('badge','把书包拖到自己的标记上',badge(mark),'badge-target')
+    t.view('拿好自己的小书包，拖到标记上',group(bags),target,undefined,'pack'+mark)
     t.voice('getPack')
-    t.listen(id=>{
+    bindDragToTargets({root:t.root,sourcesSelector:'.bag-choice',targetsSelector:'.badge-target',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>take(id)})
+    function take(id:string){
       if(id!=='pack'+mark){t.voice('getPack');return}
       const waiting=group(avatarIcon(238)+'<div class="pickup-photo">'+cutout(adult)+'</div>','after-school')
       const contacts=shuffle(adults).map(who=>touch(who,caregivers[who],cutout(who))).join('')
@@ -238,7 +251,8 @@ function pickup(t:TownTable){
           if(next==='wave')chooseTransport(t,{...t.life.schoolTrip,stage:'inbound',adult,transport:'walk',story,badge:mark})
         })
       })
-    })
+    }
+    t.listen(id=>{if(/^pack[0-2]$/.test(id))take(id)})
   }))
 }
 
@@ -252,15 +266,17 @@ function shareDay(t:TownTable){
     t.listen(id=>{
       if(id!=='show')return
       const memory=group(cutout(adult)+'<div class="memory-frame">'+storyImage(t,story)+'</div>'+tutuPortrait()+(trip?.stage==='inbound'?unpacked(trip):''),'telling-story')
-      t.view('给家人一个拥抱',memory,touch('hug','抱一抱',cutout('heart')),undefined,'hug')
+      t.view('给家人一个拥抱，把爱心拖过去',memory,touch('hug','抱一抱',cutout('heart')),undefined,'hug')
       t.voice('bigHug')
-      t.listen(action=>{
-        if(action!=='hug')return
+      bindDragToTargets({root:t.root,sourcesSelector:'[data-town="hug"]',targetsSelector:'[data-drop="family"]',
+        signal:t.stepSignal(),foley:t.foley,onDrop:()=>hug()})
+      function hug(){
         t.finish('和'+caregivers[adult]+'分享了'+schoolStories[story],memory,'happyDay',()=>{
           if(trip?.stage==='inbound')t.life.schoolTrip=null
           return true
         })
-      })
+      }
+      t.listen(action=>{if(action==='hug')hug()})
     })
   }
   if(trip?.stage!=='inbound'){chooseStory(t,tell);return}

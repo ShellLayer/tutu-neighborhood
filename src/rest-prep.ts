@@ -1,7 +1,7 @@
 import {playFoley} from './foley'
 import {tapNote} from './music'
 import {bindSwirlBowl} from './tactile'
-import {bindDragToTargets} from './gesture'
+import {bindDragToTargets, bindPathTrace} from './gesture'
 import {tileArt} from './picnic-art'
 import type {Cue} from './voice'
 
@@ -161,6 +161,15 @@ export function mountRestPrep(host:HTMLElement,options:Options){
         if(Number(button.dataset.hit!.slice(4))!==local){retry(button);return}
         advance(totalActions,render)
       },{signal:controller.signal}))
+      const sea=host.querySelector<HTMLElement>('.prep-scene')
+      if(sea)bindPathTrace({surface:sea,path:boatPoints,signal:controller.signal,
+        onProgress:()=>{},onReach:index=>{if(index===local)advance(totalActions,render)},
+        onTap:point=>{
+          let best=0,distance=Infinity
+          points.forEach((stop,i)=>{const d=Math.hypot(stop[0]-point[0],stop[1]-point[1]);if(d<distance){distance=d;best=i}})
+          if(best===local)advance(totalActions,render)
+        },
+        stops:boatPoints.slice(1).map((_,i)=>i/boatPoints.length)})
     }
     render()
   }

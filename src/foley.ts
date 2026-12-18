@@ -1,3 +1,5 @@
+import { connectAudio } from './audio-space'
+
 export type FoleyKind =
   | 'pop'
   | 'brush'
@@ -57,7 +59,7 @@ function playFilteredNoise(
   gain.gain.setValueAtTime(0.0001, now)
   gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.025, duration * 0.3))
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-  source.connect(filter).connect(gain).connect(ctx.destination)
+  source.connect(filter).connect(gain); connectAudio(ctx, gain)
   source.start(now)
   source.stop(now + duration + 0.02)
 }
@@ -80,7 +82,7 @@ function playTone(
   gain.gain.setValueAtTime(0.0001, now)
   gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.014, duration * 0.25))
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-  osc.connect(gain).connect(ctx.destination)
+  osc.connect(gain); connectAudio(ctx, gain)
   osc.start(now)
   osc.stop(now + duration + 0.02)
 }

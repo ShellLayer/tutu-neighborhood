@@ -105,3 +105,9 @@ dialog[open] .prep-game {
     transform: none;
   }
 }
+
+.town-hint,
+.page-caption,
+.comic-nav {
+  text-wrap: balance;
+}

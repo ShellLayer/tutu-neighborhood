@@ -40,12 +40,20 @@ function pigeons(t:TownTable){
       const art=bye||coming?'flying':i===1?'dove':'pigeon'
       return '<span class="flock '+(bye?'farewell':coming?'landing':arrived?'peck':'waiting')+'" style="left:'+x+'%;top:'+y+'%;--start:'+(20+i*30)+'%;--face:'+(x>50?-1:1)+'">'+cutout(art)+'</span>'
     }).join('')
-    return field('pigeon-yard','<div class="grain-spots">'+spots+'</div>'+birds)
+    const grain=feeds.length<3&&!moving?touch('grain','拿谷子',cutout('grain'),'grain-source'):''
+    return field('pigeon-yard','<div class="grain-spots">'+spots+'</div>'+birds+grain)
+  }
+  function dropSeed(at:number){
+    if(moving||feeds.length===3||feeds.includes(at))return
+    feeds.push(at);moving=true;show();sound(t,feeds.length)
+    later(t,()=>{moving=false;show();if(t.sound())tapNote('coo')},740)
   }
   function show(){
     const ready=feeds.length===3&&!moving
-    t.view(ready?'挥挥手，送鸽子回家':'点地面，撒谷子',square(moving),ready?card('fly',['🪽','挥挥手']):'',feeds.length,
+    t.view(ready?'挥挥手，送鸽子回家':'把谷子拖到地上，撒给鸽子',square(moving),ready?card('fly',['🪽','挥挥手']):'',feeds.length,
       ready?'fly':'seed'+[4,2,3,0,1,5].find(i=>!feeds.includes(i)))
+    if(!ready)bindDragToTargets({root:t.root,sourcesSelector:'.grain-source',targetsSelector:'.seed',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,target)=>dropSeed(Number(target.slice(4)))})
   }
   show()
   t.listen(id=>{
@@ -56,11 +64,7 @@ function pigeons(t:TownTable){
       later(t,()=>t.finish('喂饱了三只鸽子',field('flock-photo',cutout('pigeon')+cutout('dove')+cutout('flying')),'pigeonClose'),1100)
       return
     }
-    if(!/^seed[0-5]$/.test(id)||feeds.length===3)return
-    const at=Number(id.slice(-1))
-    if(feeds.includes(at))return
-    feeds.push(at);moving=true;show();sound(t,feeds.length)
-    later(t,()=>{moving=false;show();if(t.sound())tapNote('coo')},740)
+    if(/^seed[0-5]$/.test(id))dropSeed(Number(id.slice(-1)))
   })
 }
 
@@ -248,15 +252,27 @@ export function colors(t:TownTable){
   const stamps=new Map<number,number>()
   let picks:number[]=[],mixed:number|undefined
   function show(){
-    const palette=paints.map((color,i)=>touch('color'+i,['红','黄','蓝'][i]+'色','<span style="background:'+color+'"></span>','swatch',picks.includes(i)||picks.length===2||mixed!==undefined)).join('')
-    const paint=touch('mix','搅一搅',picks.map(i=>'<i style="background:'+paints[i]+'"></i>').join(''),'paint-pot',picks.length!==2)
+    const palette=paints.map((color,i)=>touch('color'+i,['红','黄','蓝'][i]+'色','<span style="--paint:'+color+'"></span>','swatch',picks.includes(i)||picks.length===2||mixed!==undefined)).join('')
+    const paint=touch('mix','搅一搅',picks.map(i=>'<i style="--paint:'+paints[i]+'"></i>').join(''),'paint-pot',picks.length!==2)
     const sheet=Array.from({length:6},(_,i)=>{
       const ink=stamps.get(i)
       return touch('stamp'+i,'印一朵花','<span style="color:'+(ink===undefined?'#d7cdb9':mixColors[ink])+'">✿</span>','flower-stamp',mixed===undefined)
     }).join('')
-    const stage=field('paint-studio','<div class="paint-sheet">'+sheet+'</div>'+(mixed!==undefined?'<div class="mixed" style="background:'+mixColors[mixed]+'"></div>':paint))
-    const hint=mixed!==undefined?'点画纸，印花朵':picks.length===2?'把颜色搅在一起':'选两种颜色'
+    const stage=field('paint-studio','<div class="paint-sheet">'+sheet+'</div>'+(mixed!==undefined?'<button type="button" class="mixed" data-town="mixed" aria-label="把调好的颜色拖到画纸上" style="background:'+mixColors[mixed]+'"></button>':paint))
+    const hint=mixed!==undefined?'把颜色拖到画纸上':picks.length===2?'把两种颜色拖进颜料罐':'选两种颜色，拖进颜料罐'
     t.view(hint,stage,palette+(stamps.size?card('doneArt',['📒','收好画']):''),undefined,mixed!==undefined?'stamp'+(stamps.size%6):picks.length===2?'mix':'color'+(picks[0]===0?1:0))
+    if(mixed===undefined)bindDragToTargets({root:t.root,sourcesSelector:'.swatch',targetsSelector:'.paint-pot',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>pickColor(Number(id.slice(5)))})
+    else bindDragToTargets({root:t.root,sourcesSelector:'.mixed',targetsSelector:'.flower-stamp',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,target)=>stamp(Number(target.slice(5)))})
+  }
+  function pickColor(i:number){
+    if(picks.length>=2||mixed!==undefined)return
+    picks.push(i);sound(t,1);show()
+  }
+  function stamp(i:number){
+    if(mixed===undefined)return
+    stamps.set(i,mixed);mixed=undefined;sound(t,1);show()
   }
   t.listen(id=>{
     if(id==='doneArt'&&stamps.size){
@@ -264,8 +280,8 @@ export function colors(t:TownTable){
       return
     }
     if(id==='mix'&&picks.length===2){mixed=picks[0]+picks[1]-1;picks=[]}
-    else if(/^color[0-2]$/.test(id)&&picks.length<2&&mixed===undefined)picks.push(Number(id.slice(-1)))
-    else if(/^stamp[0-5]$/.test(id)&&mixed!==undefined){stamps.set(Number(id.slice(-1)),mixed);mixed=undefined}
+    else if(/^color[0-2]$/.test(id))pickColor(Number(id.slice(-1)))
+    else if(/^stamp[0-5]$/.test(id))stamp(Number(id.slice(-1)))
     else return
     sound(t,1);show()
   })
@@ -283,8 +299,16 @@ function concert(t:TownTable,key:'concert'|'puppetShow'){
     const stage=puppets?[0,1,2].map(n=>touch('stage'+n,'在这里表演',performers[n]===undefined?'＋':cast[performers[n]],'performer',selected<0)).join(''):actors
     const score=tune.map((note,i)=>'<i class="'+(i===beat?'sounding':'')+'">'+cast[notes.indexOf(note)]+'</i>').join('')
     const controls=(puppets?actors:'')+(tune.length>=3?card('replay',['🔊','听一听'],playing)+card('finish',['✓','演完啦'],playing):'')
-    const hint=puppets?(selected<0?'选一位小演员':'点舞台，让它跳起来'):'选乐器，自由演奏'
-    t.view(hint,field('the-show','<div class="score">'+score+'</div><div class="on-stage">'+stage+'</div>'),controls,undefined,tune.length>=3?'replay':selected<0?'role'+tune.length:'stage'+tune.length)
+    const hint=puppets?(selected<0?'选一位小演员，拖到舞台上':'点舞台，让它跳起来'):'选乐器，拖到舞台上'
+    t.view(hint,field('the-show','<div class="score" data-drop="score">'+score+'</div><div class="on-stage" data-drop="stage">'+stage+'</div>'),controls,undefined,tune.length>=3?'replay':selected<0?'role'+tune.length:'stage'+tune.length)
+    if(puppets)bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'.performer',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(id,target)=>{selected=Number(id.slice(4));place(Number(target.slice(5)))}})
+    else bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="score"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>perform(Number(id.slice(4)))})
+  }
+  function place(n:number){
+    if(selected<0)return
+    const actor=selected;selected=-1;performers[n]=actor;perform(actor)
   }
   function perform(n:number){
     if(tune.length===8)tune.shift()
@@ -312,7 +336,7 @@ function concert(t:TownTable,key:'concert'|'puppetShow'){
     if(/^role[0-2]$/.test(id)){
       if(puppets){selected=i;show()}else perform(i)
     }else if(/^stage[0-2]$/.test(id)&&selected>=0){
-      const actor=selected;selected=-1;performers[i]=actor;perform(actor)
+      place(i)
     }
   })
   show()

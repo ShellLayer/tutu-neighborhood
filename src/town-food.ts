@@ -2,9 +2,10 @@ import { tutuPortrait } from './art'
 import { packBox, parkPicnic } from './park-picnic'
 import { itemArt, tileArt } from './picnic-art'
 import { breadNames, dishNames, type Bread, type Dish, type Kitchen, type Memories } from './state'
-import { card, object, type TownTable } from './town-table'
+import { card, object, touch, type TownTable } from './town-table'
 import type { foodGames, Tile } from './town-games'
 import { bindDragToTargets } from './gesture'
+import { cutout } from './tour-art'
 import { bindScrubSurface, bindSwirlBowl } from './tactile'
 
 type Noodle='tomato'|'greens'|'plain'
@@ -104,12 +105,14 @@ function serve(t:TownTable,house:Kitchen){
   t.voice('serveDish')
   const serving=()=>dish==='friedRice'||dish==='tomatoEgg'?icon(dish):'🍜'
   function seats(){
-    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" aria-label="给'+name+'盛饭"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+(i===0?tutuPortrait():tileArt(face))+'</b><i>'+(seated.has('seat'+i)?tileArt(serving()):itemArt('plate'))+'</i></button>').join('')
-    t.view('点餐盘，给每个人盛一碗','<div class="family-supper">'+family+'</div>','',seated.size)
+    const family=guests.map(([face,name],i)=>'<button type="button" class="family-seat" data-town="seat'+i+'" data-drop="seat'+i+'" aria-label="给'+name+'盛饭"'+(seated.has('seat'+i)?' disabled':'')+'><b>'+(i===0?tutuPortrait():tileArt(face))+'</b><i>'+(seated.has('seat'+i)?tileArt(serving()):itemArt('plate'))+'</i></button>').join('')
+    const ladle=touch('serve','盛一碗',cutout('cooking'),'serve-ladle')
+    t.view('把面条盛到每个人的盘子里','<div class="family-supper">'+family+'</div>',ladle,seated.size)
+    bindDragToTargets({root:t.root,sourcesSelector:'.serve-ladle',targetsSelector:'.family-seat',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>sit(hot)})
   }
-  t.listen(id=>{
-    if(!dish){if(ready.includes(id as Dish)){dish=id as Dish;seats();t.voice('guideSeats')}return}
-    if(!['seat0','seat1','seat2'].includes(id)||seated.has(id))return
+  function sit(id:string){
+    if(!dish||!['seat0','seat1','seat2'].includes(id)||seated.has(id))return
     seated.add(id)
     if(seated.size<3){seats();return}
     const selected=dish
@@ -119,6 +122,10 @@ function serve(t:TownTable,house:Kitchen){
       if(house==='grand')t.life.meal=dishNames[selected]
       return true
     })
+  }
+  t.listen(id=>{
+    if(!dish){if(ready.includes(id as Dish)){dish=id as Dish;seats();t.voice('guideSeats')}return}
+    sit(id)
   })
 }
 function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
@@ -141,9 +148,16 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
       const choice=id as Bread
       if(key==='packLunch'){packBox(t,choice,()=>takeBread(t.life,choice));return}
       bread=choice
-      t.view(key==='shareBread'?'分给谁？':'早餐怎么吃？',object(loaves[bread][0]),options.map((tile,i)=>card('with'+i,tile)).join(''))
-      t.voice(key==='shareBread'?'guideBreadWho':'guideBreadSide');return
+      t.view(key==='shareBread'?'分给谁？把家人拖到面包旁':'早餐怎么吃？把配菜拖到面包上',object(loaves[bread][0]).replace('class="town-object"','class="town-object" data-drop="bread"'),options.map((tile,i)=>card('with'+i,tile)).join(''))
+      t.voice(key==='shareBread'?'guideBreadWho':'guideBreadSide')
+      bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .town-card',targetsSelector:'[data-drop="bread"]',
+        signal:t.stepSignal(),foley:t.foley,onDrop:id=>chooseSide(id)})
+      return
     }
+    chooseSide(id)
+  })
+  function chooseSide(id:string){
+    if(!bread)return
     const tile=options[id==='with0'?0:id==='with1'?1:-1]
     if(!tile)return
     const selected=bread
@@ -153,7 +167,7 @@ function breadGame(t:TownTable,key:'breakfast'|'shareBread'|'packLunch'){
     t.view(key==='shareBread'?'递给家人尝一尝':'为面包配好早餐',plate,card('serve',[guest,key==='shareBread'?'分一半':'装盘']))
     t.voice(key==='shareBread'?'guideSeats':'serveDish')
     t.listen(command=>{if(command==='serve')t.finish(title,plate,'picnicDone',()=>takeBread(t.life,selected))})
-  })
+  }
 }
 export function kitchenGame(t:TownTable,key:keyof typeof foodGames){
   const house=t.place==='grand'?'grand':'home'

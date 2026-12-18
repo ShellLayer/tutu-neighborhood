@@ -4,6 +4,7 @@ import { takeBread } from './town-food'
 import { type Item, breadNames } from './state'
 import { cutout } from './tour-art'
 import { tapNote } from './music'
+import { bindDragToTargets } from './gesture'
 
 export function playWithBag(t:TownTable,key:'snackTime'|'jamToast'|'teaParty'|'washVeg'|'basketGame',item?:Item){
   switch(key){
@@ -28,17 +29,20 @@ function teaParty(t:TownTable,item?:Item){
   function show(){
     const dress=props.map((p,i)=>touch(p,['蝴蝶结','小帽子','围巾'][i],cutout(p),accessory===p?'chosen':'')).join('')
     const options=dancing?card('milk',['🥛','牛奶'])+card('water',['💧','清水']):dress
-    t.view(dancing?'请它喝什么呢？':accessory?'点一点，抱抱它':'给'+name+'选装扮',toy(),options,undefined,dancing?'milk':accessory?'hug':'hat')
+    t.view(dancing?'请它喝什么呢？':accessory?'点一点，抱抱它':'把装扮拖给'+name,'<span class="party-target" data-drop="friend">'+toy()+'</span>',options,undefined,dancing?'milk':accessory?'hug':'hat')
+    bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="friend"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>choose(id)})
   }
-  t.voice('bagPlush');show()
-  t.listen(id=>{
+  function choose(id:string){
     if(props.includes(id)&&!dancing){accessory=id;show()}
     else if(id==='hug'&&accessory){dancing=true;show()}
     else if(dancing&&(id==='milk'||id==='water')){
       drink=id
       t.finish('和'+name+'开了茶会',toy(),'playDone')
     }
-  })
+  }
+  t.voice('bagPlush');show()
+  t.listen(choose)
 }
 
 function candy(t:TownTable){
@@ -75,19 +79,25 @@ function spread(t:TownTable,fromBag:boolean){
     }).join('')
     const fruits=fruit.map((f,i)=>touch('spread'+i,['草莓酱','橘子酱','葡萄酱'][i],itemArt(f),choice===i?'chosen':'')).join('')
     const target=[0,1,2].find(i=>ready?!eaten.has(i):!covered.has(i))
-    t.view(ready?'开动啦':choice<0?'挑喜欢的果酱':'涂在面包上','<div class="bread-plate">'+parts+'</div>',ready?'':fruits,undefined,choice<0?'spread0':'slice'+target)
+    t.view(ready?'开动啦':choice<0?'挑喜欢的果酱，拖到面包上':'涂在面包上','<div class="bread-plate">'+parts+'</div>',ready?'':fruits,undefined,choice<0?'spread0':'slice'+target)
+    if(!ready)bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'.bread-slice',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(id,hot)=>{choice=Number(id.slice(-1));spreadOn(Number(hot.slice(5)))}})
+  }
+  function spreadOn(i:number){
+    if(covered.size<3){
+      if(covered.has(i))return
+      covered.set(i,choice)
+      if(covered.size===3)t.voice('bagEat')
+    }else eaten.add(i)
+    if(eaten.size===3)t.finish('吃完了果酱'+breadNames[loaf],object('💗'),'picnicDone',()=>!fromBag||takeBread(t.life,loaf))
+    else show()
   }
   show()
   t.listen(id=>{
     const i=Number(id.slice(-1))
     if(/^spread[0-2]$/.test(id)){choice=i;show();return}
     if(!/^slice[0-2]$/.test(id)||choice<0)return
-    if(covered.size<3){
-      covered.set(i,choice)
-      if(covered.size===3)t.voice('bagEat')
-    }else eaten.add(i)
-    if(eaten.size===3)t.finish('吃完了果酱'+breadNames[loaf],object('💗'),'picnicDone',()=>!fromBag||takeBread(t.life,loaf))
-    else show()
+    spreadOn(i)
   })
 }
 
@@ -103,12 +113,19 @@ function vegetables(t:TownTable,item?:Item){
     const hint=['点水花洗干净','一起做饭','盛到餐桌上','尝尝味道'][stage]
     const target=stage===0?'wash'+[0,1,2].find(i=>!drops.has(i)):['','cook','serve','eat'][stage]
     t.view(hint,'<div class="wash-board">'+touch('eat','尝尝味道',food,'wash-food',stage!==3)+(stage===0?water:stage===2?'<b>♨</b>':'')+'</div>',options,undefined,target)
+    if(stage===0)bindDragToTargets({root:t.root,sourcesSelector:'.rinse',targetsSelector:'.wash-food',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>washAt(Number(id.slice(4)))})
+  }
+  function washAt(i:number){
+    if(stage!==0||drops.has(i))return
+    drops.add(i)
+    if(drops.size===3){stage=1;t.voice('bagCook')}
+    show()
   }
   show()
   t.listen(id=>{
     if(stage===0&&/^wash[0-2]$/.test(id)){
-      drops.add(Number(id.slice(-1)))
-      if(drops.size===3){stage=1;t.voice('bagCook')}
+      washAt(Number(id.slice(-1)))
     }else if(id==='cook'&&stage===1)stage=2
     else if(id==='serve'&&stage===2){stage=3;t.voice('bagEat')}
     else if(id==='eat'&&stage===3){
@@ -132,19 +149,25 @@ function shop(t:TownTable){
   }
   const packed:string[]=[]
   function basket(){
-    return '<div class="packed-basket">'+itemArt('basket')+'<b>'+packed.map(v=>tileArt(v)).join('')+'</b></div>'
+    return '<div class="packed-basket" data-drop="basket">'+itemArt('basket')+'<b>'+packed.map(v=>tileArt(v)).join('')+'</b></div>'
   }
   function show(){
     const target=list[packed.length]
     const goods=options.map((symbol,i)=>touch('buy'+i,['番茄','青菜','橘子','草莓','葡萄'][i],tileArt(symbol),'',packed.includes(symbol))).join('')
-    t.view('找一样的，装进篮子','<div class="shopping">'+basket()+'<b>'+tileArt(target)+'</b></div>',goods,packed.length,'buy'+options.indexOf(target))
+    t.view('找一样的，拖进篮子','<div class="shopping">'+basket()+'<b>'+tileArt(target)+'</b></div>',goods,packed.length,'buy'+options.indexOf(target))
+    bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="basket"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>buy(Number(id.slice(3)))})
   }
-  t.listen(id=>{
-    const n=Number(id.slice(-1))
-    if(id!=='buy'+n||options[n]!==list[packed.length])return
+  function buy(n:number){
+    if(options[n]!==list[packed.length])return
     packed.push(options[n]);if(t.sound())tapNote('bell')
     if(packed.length===3)t.finish('装好了小菜篮',basket(),'bagTidy')
     else show()
+  }
+  t.listen(id=>{
+    const n=Number(id.slice(-1))
+    if(id!=='buy'+n)return
+    buy(n)
   })
   show()
 }

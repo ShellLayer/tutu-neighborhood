@@ -260,6 +260,22 @@ export function comicBook(t:Table){
     const cue = (page===0?`story-${story.id}-0`:page===1?`story-${story.id}-pick`:page===2?`story-${story.id}-${choice}`:`story-${story.id}-3`) as Cue
     t.voice(cue)
   }
+  let swipeStart:{x:number;y:number}|undefined
+  t.body.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return
+    if(!(event.target as Element).closest('.storybook-page'))return
+    swipeStart={x:event.clientX,y:event.clientY}
+  },{signal:t.signal})
+  t.body.addEventListener('pointerup',event=>{
+    if(!swipeStart)return
+    const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y
+    swipeStart=undefined
+    if(Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.25||page===1)return
+    if(dx<0){
+      if(page===0||page===2){t.body.dataset.turn='next';page++;turn()}
+      else if(page===3){t.body.dataset.turn='next';page=0;recorded=false;turn()}
+    }else if(page>0){t.body.dataset.turn='prev';page--;turn()}
+  },{signal:t.signal})
   t.clicks(key=>{
     if(key.startsWith('book')){
       const nextIdx=Number(key.slice(4))

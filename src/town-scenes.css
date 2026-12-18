@@ -12,13 +12,18 @@
 .art-slot {position:absolute;z-index:1;translate:-50% -50%}
 .find-field,.route-field {position:relative;width:100%;height:100%;min-height:100px;overflow:hidden}
 .find-object,.route-stop,.route-actor {position:absolute;translate:-50% -50%;font:clamp(32px,6.8vmin,66px)/1 "Segoe UI Emoji",sans-serif}
+.find-object .tour-art {width:clamp(46px,9vmin,74px);height:clamp(46px,9vmin,74px)}
+.find-sample .tour-art,.found-items .tour-art {width:clamp(38px,7.5vmin,58px);height:clamp(38px,7.5vmin,58px)}
 .find-object,.route-stop {min-width:48px;min-height:48px;padding:5px;background:#fff7dc45;border-radius:45%;filter:drop-shadow(0 2px 2px #42382a88)}
 .find-object:enabled:hover,.route-stop:enabled:hover {background-color:#fff1bdc9;outline:3px solid #ac762c}
 .echo-source:enabled:hover {background:radial-gradient(ellipse at 50% 62%,#fff3c0a8,transparent 72%);outline:none}
 .find-object:disabled {visibility:hidden}
 .find-sample,.found-items,.specimen-tray {display:flex;gap:.15em;align-items:center;border:3px solid #fcf0cf;border-radius:14px;background:#fff7dfed}
 .find-sample,.found-items {position:absolute;z-index:4;left:3%;top:2%;padding:2px 8px;font-size:clamp(25px,5.5vmin,48px)}
-.found-items {left:auto;top:auto;bottom:3%;right:3%}.found-items:empty {display:none}
+.found-items {left:auto;top:auto;bottom:3%;right:3%;min-width:clamp(76px,17vmin,128px);min-height:clamp(44px,9vmin,66px);justify-content:center;border-style:dashed;border-color:#c79a4f;background:#fff8e3d9;transition:background .15s,border-color .15s,transform .15s}
+.found-items:empty:before {content:'放进这里';font:700 clamp(11px,2.4vmin,15px)/1.2 'Microsoft YaHei',sans-serif;color:#a8804f;letter-spacing:.08em}
+.found-items.drop-ready {border-color:#e9a936;background:#fff3c0;box-shadow:0 0 0 6px #ffe16955}
+.found-items.drop-hot {border-color:#d97706;background:#ffe98a;transform:scale(1.05)}
 .specimen-tray {padding:10%;background:repeating-linear-gradient(90deg,#f2ddb1 0 32%,#bb9766 32% 33.3%)}
 .specimen-tray i {font-size:clamp(37px,7vmin,72px);font-style:normal}
 .route-field>svg {width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
@@ -37,7 +42,7 @@
 .pillow-pattern b,.kite-pattern b {position:absolute;display:grid;place-items:center;font-size:.55em;line-height:1}
 .kite-pattern b {left:38%;top:20%;border-radius:50%;background:ivory;padding:.1em}
 .find-sample:has(.kite-pattern,.pillow-pattern),.found-items:has(.kite-pattern,.pillow-pattern) {font-size:clamp(23px,4.6vmin,40px)}
-.find-sample,.found-items {pointer-events:none}
+.find-sample {pointer-events:none}
 @keyframes move-on-route {from{left:var(--from-x);top:var(--from-y)}}
 @keyframes turn-gear {to{rotate:360deg}}
 .process-scene {position:relative;display:grid;align-content:end;justify-items:center;width:min(80%,480px);height:92%;max-height:340px}
@@ -64,8 +69,13 @@
 .echo-garden {display:flex;justify-content:space-evenly;align-items:flex-end;width:92%;height:76%}
 .echo-source {display:grid;align-content:end;justify-items:center;width:29%;height:85%;background:transparent;border-radius:50% 50% 15% 15%;position:relative}
 .echo-source i {font:clamp(42px,9vmin,85px)/1 "Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 2px #fff)}
+.echo-source i .tour-art {width:1.55em;height:1.55em}
 .echo-source span {width:85%;height:8px;background:#829778;border-radius:100%}
 .echo-source.ringing {background:#fff4a1c7;outline:4px solid #cf9a40;transform:translateY(-10px)}
+.echo-source.ringing::before,.echo-source.ringing::after {content:'';position:absolute;left:50%;top:56%;width:82%;aspect-ratio:1;translate:-50% -50%;border:3px solid #ffd76a;border-radius:50%;opacity:0;pointer-events:none;animation:echo-ring .7s ease-out}
+.echo-source.ringing::after {animation-delay:.16s;border-color:#fff3b0}
+@keyframes echo-ring {0%{opacity:.9;scale:.5}70%{opacity:.35}100%{opacity:0;scale:1.45}}
+@media(prefers-reduced-motion:reduce){.echo-source.ringing::before,.echo-source.ringing::after{animation:none}}
 .echo-fountain .echo-source span {height:16%;background:radial-gradient(ellipse,#b0e2e5,#78b2c1)}
 .echo-fountain .ringing {background:linear-gradient(transparent,#84d8e8)}
 .echo-caption {position:absolute;top:3%;right:4%;border-radius:20px;background:#fff9df;padding:3px 8px}
@@ -92,8 +102,13 @@
 @keyframes peek-bear {50%{transform:translate(-8%,-6%) rotate(-9deg)}}
 .fish-tank {width:93%;height:91%;position:relative;overflow:hidden;border:5px solid #6caaad;border-radius:18px 18px 29px 29px;background:radial-gradient(ellipse at 17% 99%,#678e66 1% 6%,transparent 7%),radial-gradient(ellipse at 90% 99%,#638a70 1% 7%,transparent 8%),linear-gradient(170deg,#bde8e2,#70bfbd 80%,#decba0 82%)}
 .feed-spot,.swimmer {position:absolute;translate:-50% -50%}
-.feed-spot {border:2px dashed #fff2bd;background:#fff5d16b;border-radius:50%;width:17%;height:29%;min-height:38px;font-size:clamp(21px,4vmin,34px)}
+.feed-spot {border:2px dashed #fff2bd;background:radial-gradient(circle,#fffdf0cc 0 18%,#fff5d16b 19% 46%,transparent 47%),radial-gradient(circle,#ffffff88 0 34%,transparent 35%);border-radius:50%;width:17%;height:29%;min-height:38px}
+.fish-food {position:absolute;left:50%;bottom:2%;translate:-50% 0;z-index:4;width:16%;height:25%;min-height:40px;display:grid;place-items:center;border:2px dashed #fff2bd;border-radius:50%;background:#fff5d1c9;box-shadow:0 3px 8px #3f5a2b33;cursor:grab;touch-action:none}
+.fish-food img {width:82%;height:82%;object-fit:contain;pointer-events:none}
+.fish-food.dragging-source {opacity:.4}
+.party-target {display:grid;place-items:center;width:100%;height:100%}
 .swimmer {display:block;width:22%;height:38%;pointer-events:none;animation:move-on-route 1.05s ease-in-out}
+.swimmer img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 4px #14505f33)}
 .little-slide {position:relative;width:min(88%,490px);height:88%;background:transparent;border-radius:35px;overflow:hidden}
 .little-slide>svg {position:absolute;inset:0;width:100%;height:100%}
 .slide-rider {position:absolute;left:4%;bottom:10%;width:18%;height:43%}

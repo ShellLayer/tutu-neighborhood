@@ -113,8 +113,14 @@
 .paint-studio {display:flex;align-items:center;justify-content:center;gap:4%}
 .paint-sheet {width:58%;height:84%;display:grid;grid-template-columns:repeat(3,1fr);background:#fffbe9;padding:1%;border:8px ridge #deaf78;box-shadow:0 6px 14px #45250c4b}
 .paint-sheet>* {display:grid;place-items:center;font-size:clamp(29px,9vmin,82px);background:transparent;border:none}
-.swatch span,.paint-pot i {display:inline-block;width:90%;height:90%;border-radius:50%}
-.paint-pot,.mixed {width:24%;height:44%;border:8px solid #fff8eb;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px #7243246b;background-color:#e2ddd2}
+.swatch span,.paint-pot i {display:inline-block;width:90%;height:90%;border-radius:50%;background-color:var(--paint,#d7cdb9);background-image:radial-gradient(circle at 34% 26%,#ffffff8c,transparent 44%),radial-gradient(circle at 62% 76%,#00000024,transparent 62%);box-shadow:inset 0 -5px 7px #00000024,inset 0 3px 4px #ffffff70,0 2px 3px #00000018}
+.paint-pot,.mixed {width:24%;height:44%;border:8px solid #fff8eb;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px #7243246b,inset 0 -8px 14px #6b4a2a26,inset 0 8px 12px #ffffff8c;background:radial-gradient(circle at 50% 44%,#fffdf7 0 46%,#ece3d4 47% 62%,#cfc3ae 63% 68%,transparent 69%),radial-gradient(circle at 32% 22%,#ffffffcc,transparent 42%),linear-gradient(145deg,#f4ecdd,#d9cdb9)}
+.mixed {cursor:grab;touch-action:none}
+.paint-pot.drop-ready,.flower-stamp.drop-ready {outline:4px solid #e9a936;outline-offset:2px;background-color:#fff3c0}
+.paint-pot.drop-hot,.flower-stamp.drop-hot {outline-color:#d97706;background-color:#ffe98a;transform:scale(1.06)}
+.grain-source {position:absolute;left:5%;top:38%;translate:0 0;z-index:5;width:13%;height:20%;min-height:44px;display:grid;place-items:center;border:2px solid #c79a4f;border-radius:48% 48% 42% 42%;background:linear-gradient(#f9ecc9,#e8c98e);box-shadow:0 3px 8px #5a3c1f33,inset 0 0 0 4px #fff8e3aa;cursor:grab;touch-action:none}
+.grain-source img {width:85%;height:85%;object-fit:contain;pointer-events:none}
+.grain-source.dragging-source {opacity:.35}
 .paint-pot i {width:48%;height:69%}
 .paint-pot:empty:after {content:'＋'}
 .score {display:flex;justify-content:center;align-items:center;gap:5px;height:22%;margin:auto;background:#fffbe5d9;width:84%;border-radius:17px}

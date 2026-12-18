@@ -89,18 +89,26 @@ export function shopping(t:TownTable,key:Shop){
   }
   function weigh(){
     const weight=touch('scale','放上秤',cutout('scale'),'counter-scale')
-    t.view('放到秤上称一称','<div class="day-checkout">'+vessel('paperBag')+weight+'</div>','',undefined,'scale')
+    const bag=touch('bag','把袋子放上秤',vessel('paperBag'),'weigh-bag')
+    t.view('把袋子拖到秤上，称一称','<div class="day-checkout">'+bag+weight+'</div>','',undefined,'scale')
     t.voice('weighGoods')
-    t.listen(id=>{if(id==='scale')pay('<div class="counter-scale weighed">'+cutout('scale')+'<div>'+inBasket()+'</div></div>')})
+    bindDragToTargets({root:t.root,sourcesSelector:'.weigh-bag',targetsSelector:'[data-town="scale"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>finishWeigh()})
+    t.listen(id=>{if(id==='scale')finishWeigh()})
+  }
+  function finishWeigh(){
+    pay('<div class="counter-scale weighed">'+cutout('scale')+'<div>'+inBasket()+'</div></div>')
   }
   function wrap(){
     const bows=['红色','蓝色','黄色'].map((name,i)=>touch('wrap'+i,name+'蝴蝶结',cutout('bow'),'bow-'+i)).join('')
-    t.view('给玩具选个蝴蝶结','<div class="wrap-toy">'+picture(cart[0])+'</div>',bows,undefined,'wrap0')
+    t.view('给玩具选个蝴蝶结，拖到玩具上','<div class="wrap-toy" data-drop="toy">'+picture(cart[0])+'</div>',bows,undefined,'wrap0')
     t.voice('shopWrap')
-    t.listen(id=>{
-      if(!/^wrap[0-2]$/.test(id))return
-      pay('<div class="wrap-toy">'+picture(cart[0])+'<b class="bow-'+id.slice(-1)+'">'+cutout('bow')+'</b></div>')
-    })
+    bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="toy"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>wrapWith(Number(id.slice(-1)))})
+    t.listen(id=>{if(/^wrap[0-2]$/.test(id))wrapWith(Number(id.slice(-1)))})
+  }
+  function wrapWith(i:number){
+    pay('<div class="wrap-toy">'+picture(cart[0])+'<b class="bow-'+i+'">'+cutout('bow')+'</b></div>')
   }
   function scan(){
     t.backdrop(toySceneURL('shop'))
@@ -214,12 +222,14 @@ export function sortBags(t:TownTable){
 
 export function toyPairs(t:TownTable){
   const deck=shuffle([...plush,...plush])
-  const matched=new Set<number>()
+  const matched=new Set<number>(),shown=new Set<number>()
   let first=-1,second=-1
   function render(){
     const cards=deck.map((id,i)=>{
       const revealed=i===first||i===second||matched.has(i)
-      return touch('flip'+i,revealed?goods[id][0]:'翻开玩具',revealed?picture(id):cutout('giftBox'),matched.has(i)?'paired':'',revealed||second!==-1)
+      const flipped=revealed!==shown.has(i)
+      if(revealed)shown.add(i);else shown.delete(i)
+      return touch('flip'+i,revealed?goods[id][0]:'翻开玩具',revealed?picture(id):cutout('giftBox'),(matched.has(i)?'paired ':'')+(flipped?'flip-in':''),revealed||second!==-1)
     }).join('')
     const center='<div class="toy-memory">'+cards+'</div>'
     if(matched.size===deck.length)t.finish('玩具都找到朋友啦',center,'playDone')

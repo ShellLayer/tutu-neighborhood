@@ -5,6 +5,7 @@ import type { ClinicCard } from './state'
 import { card, shuffle, touch, type NextStop, type TownTable } from './town-table'
 import { cutout } from './tour-art'
 import type { OutingGame } from './town-games'
+import { bindDragToTargets } from './gesture'
 
 const doctor:NextStop={place:'hospital',part:2,play:'doctorVisit',tile:['🩺','见医生']}
 const lounge:NextStop={place:'hospital',part:3,play:'clinicRest',tile:['🛋️','去休息']}
@@ -36,10 +37,14 @@ function checkIn(t:TownTable){
     const sign=signs[visit.badge]
     const ticket='<div class="care-book">'+cutout('patientBook')+cutout(sign)+'</div>'
     const handOver=touch('book','领看病卡',ticket,'clinic-pick')
-    t.view('向护士领一张看病卡',row(cutout('nurse')+handOver),'',undefined,'book')
+    t.view('向护士领一张看病卡',row('<span class="clinic-nurse" data-drop="nurse">'+cutout('nurse')+'</span>'+handOver),'',undefined,'book')
     t.voice('visitBook')
-    t.listen(id=>{
-      if(id!=='book')return
+    bindDragToTargets({root:t.root,sourcesSelector:'[data-town="book"]',targetsSelector:'[data-drop="nurse"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>takeBook()})
+    let taken=false
+    function takeBook(){
+      if(taken)return
+      taken=true
       const queue=shuffle(signs).map(mark=>touch(mark,'和卡片配对',cutout(mark))).join('')
       t.view('找和看病卡一样的图案',row(portrait(visit.patient)+ticket),queue,undefined,sign)
       t.voice('visitWait')
@@ -51,14 +56,15 @@ function checkIn(t:TownTable){
           return true
         },doctor)
       })
-    })
+    }
+    t.listen(id=>{if(id==='book')takeBook()})
   })
 }
 
 function examine(t:TownTable,visit:ClinicCard){
   t.backdrop(toySceneURL('hospital'))
   const patient=portrait(visit.patient)
-  const person='<div class="patient-picture">'+patient+'<b>'+cutout(visit.reason)+'</b></div>'
+  const person='<div class="patient-picture" data-drop="patient">'+patient+'<b>'+cutout(visit.reason)+'</b></div>'
   const atDesk=(tools:string)=>'<div class="clinic-row doctor-desk">'+tools+'</div>'
   const desk=atDesk(touch('greet','和医生说话',cutout('handHold'),'teacher-wave')+person)
   let step=0,beats=0
@@ -79,9 +85,22 @@ function examine(t:TownTable,visit:ClinicCard){
     }else{
       const gift=visit.reason==='paw'?'bandage':visit.reason==='tummy'?'tummy':'tissue'
       const offers=touch('comfort','爱心小礼物',cutout(gift))+touch('toy','抱抱小熊',cutout('teddy'))
-      t.view('挑个安慰小礼物',atDesk(patient),offers,undefined,'comfort')
+      t.view('挑个安慰小礼物，拖给'+nameOf(visit.patient),atDesk(patient),offers,undefined,'comfort')
       t.voice('clinicComfort')
+      bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="patient"]',
+        signal:t.stepSignal(),foley:t.foley,onDrop:id=>finishVisit(id)})
     }
+    if(step===1)bindDragToTargets({root:t.root,sourcesSelector:'[data-town="temp"]',targetsSelector:'[data-drop="patient"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>{step=2;show()}})
+    if(step===2)bindDragToTargets({root:t.root,sourcesSelector:'[data-town="listen"]',targetsSelector:'[data-drop="patient"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:()=>{step=3;t.voice('beatTap');if(t.sound())tapNote('drum');show()}})
+  }
+  function finishVisit(action:string){
+    const gift=action==='toy'?'teddy':visit.reason==='paw'?'bandage':visit.reason
+    t.finish('陪'+nameOf(visit.patient)+'看完医生啦',atDesk(patient+cutout(gift)),'visitFinished',()=>{
+      t.life.clinic={...visit,stage:'rest'}
+      return true
+    },lounge)
   }
   show()
   t.listen(action=>{
@@ -91,14 +110,7 @@ function examine(t:TownTable,visit:ClinicCard){
       show()
       return
     }
-    if(step===4&&(action==='comfort'||action==='toy')){
-      const gift=action==='toy'?'teddy':visit.reason==='paw'?'bandage':visit.reason
-      t.finish('陪'+nameOf(visit.patient)+'看完医生啦',atDesk(patient+cutout(gift)),'visitFinished',()=>{
-        t.life.clinic={...visit,stage:'rest'}
-        return true
-      },lounge)
-      return
-    }
+    if(step===4&&(action==='comfort'||action==='toy')){finishVisit(action);return}
     if(action!==['greet','temp','listen'][step])return
     step++
     if(step===3){
@@ -116,33 +128,40 @@ function matches(t:TownTable){
   function show(){
     const target=targets[round]
     const choices=shuffle([target,...shuffle(icons.filter(id=>id!==target)).slice(0,2)])
-    const sample='<div class="vision-board round-'+round+'">'+cutout(target)+'</div>'
+    const sample='<div class="vision-board round-'+round+'" data-drop="sample">'+cutout(target)+'</div>'
     const options=choices.map(id=>touch(id,'看图找一找',cutout(id))).join('')
-    t.view('哪个图案和上面一样？',row(cutout('nurse')+sample),options,round,target)
+    t.view('把一样的图案拖到上面',row(cutout('nurse')+sample),options,round,target)
+    bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="sample"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>pick(id)})
   }
-  show();t.voice('try-eyeMatch')
-  t.listen(id=>{
+  function pick(id:string){
     if(id!==targets[round]){t.voice('eyeAgain');return}
     if(t.sound())tapNote('bell')
     if(++round===3)t.finish('三张图都找对了',row(targets.map(cutout).join('')),'eyeDone',undefined,medal)
     else show()
-  })
+  }
+  show();t.voice('try-eyeMatch')
+  t.listen(pick)
 }
 
 function rest(t:TownTable){
   const visit=t.life.clinic
   const child=portrait(visit?.patient??'tutu')
   let pillow='',toy=''
-  const together=()=>row(cutout('mother')+'<div class="rest-patient">'+cutout(pillow)+child+'</div>'+(toy?cutout(toy):''))
+  const together=()=>row(cutout('mother')+'<div class="rest-patient" data-drop="patient">'+cutout(pillow)+child+'</div>'+(toy?cutout(toy):''))
   t.view('选一个小枕头',row(child+cutout('mother')),touch('moonPillow','月亮枕头',cutout('moonPillow'))+
     touch('napPillow','云朵枕头',cutout('napPillow')),undefined,'moonPillow')
   t.voice('try-clinicRest')
   t.signal.addEventListener('abort',stopSong,{once:true})
-  t.listen(id=>{
+  bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="patient"]',
+    signal:t.stepSignal(),foley:t.foley,onDrop:id=>choose(id)})
+  function choose(id:string){
     if(!pillow&&(id==='moonPillow'||id==='napPillow')){
       pillow=id
-      t.view('选一个喜欢的玩具',together(),touch('bunny','抱兔子',cutout('bunny'))+touch('panda','抱熊猫',cutout('panda')),undefined,'bunny')
+      t.view('选一个喜欢的玩具，拖给'+(t.life.clinic?.patient==='bear'?'小熊':'兔兔'),together(),touch('bunny','抱兔子',cutout('bunny'))+touch('panda','抱熊猫',cutout('panda')),undefined,'bunny')
       t.voice('restPillow')
+      bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .touch-piece',targetsSelector:'[data-drop="patient"]',
+        signal:t.stepSignal(),foley:t.foley,onDrop:next=>choose(next)})
     }else if(pillow&&!toy&&(id==='bunny'||id==='panda')){
       toy=id
       t.view('和家人听一支小曲',together(),touch('music','听音乐',cutout('vinyl')),undefined,'music')
@@ -158,7 +177,8 @@ function rest(t:TownTable){
         return true
       },medal)
     }
-  })
+  }
+  t.listen(choose)
 }
 
 export function visitClinic(t:TownTable,key:Extract<OutingGame,'checkIn'|'doctorVisit'|'eyeMatch'|'clinicRest'>){

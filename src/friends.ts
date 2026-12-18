@@ -2,6 +2,7 @@ import { tutuPortrait } from './art'
 import { cutout } from './tour-art'
 import { card, touch, shuffle, saveCreation, craftMaterial, craftPicture, type TownTable } from './town-table'
 import { bindDragToTargets } from './gesture'
+import { bindSlideCurtain } from './tactile'
 import { tapNote } from './music'
 
 const classmates=['friendBlue','friendGold','friendGreen']
@@ -23,10 +24,19 @@ function passBall(t:TownTable){
       const request=i===friend&&!catching?'<b class="hand-up">✋</b>':''
       return touch('pass'+i,'传给'+studentNames[i],cutout(person)+request,'playmate',catching)
     }).join('')
-    const ball=touch('catch','接球',cutout('playBall'),'rolling-ball '+(catching?'coming-back from-'+friend:''),!catching)
-    t.view(catching?'快接住皮球':'谁举手了？','<div class="ball-circle"><div>'+players+'</div>'+ball+'</div>','',round,catching?'catch':'pass'+friend)
-    if(catching)bindDragToTargets({root:t.root,sourcesSelector:'[data-town="catch"]',targetsSelector:'.playmate',
-      signal:t.stepSignal(),foley:t.foley,onDrop:catchBall})
+    const ball=touch('catch',catching?'接住皮球':'把球传给举手的朋友',cutout('playBall'),'rolling-ball '+(catching?'coming-back from-'+friend:''))
+    t.view(catching?'快接住皮球':'把球拖给举手的朋友','<div class="ball-circle"><div>'+players+'</div>'+ball+'</div>','',round,catching?'catch':'pass'+friend)
+    bindDragToTargets({root:t.root,sourcesSelector:'[data-town="catch"]',targetsSelector:catching?'.playmate':'.playmate',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(_id,hot)=>{
+        if(catching)catchBall()
+        else passTo(Number(hot.slice(4)))
+      }})
+  }
+  function passTo(i:number){
+    if(catching||i!==turns[round]){t.voice('rollCall');return}
+    catching=true
+    if(t.sound())tapNote('drum')
+    t.voice('ballBack');show()
   }
   function catchBall(){
     if(!catching)return
@@ -38,10 +48,9 @@ function passBall(t:TownTable){
   show()
   t.listen(id=>{
     if(!catching){
-      if(id!=='pass'+turns[round]){t.voice('rollCall');return}
-      catching=true
-      if(t.sound())tapNote('drum')
-      t.voice('ballBack');show();return
+      if(id==='catch')return
+      passTo(Number(id.slice(4)))
+      return
     }
     if(id==='catch')catchBall()
   })
@@ -54,19 +63,29 @@ function hideSeek(t:TownTable){
     const buttons=spots.map((i,index)=>{
       const person=i===-1?'':cutout(classmates[i])
       const open=found.has(index)||empty.has(index)
-      return touch('look'+index,open?'找过啦':'找找这里',person+(open&&i===-1?'🍃':'')+'<b>'+cutout(hiding[index])+'</b>','hiding-place',open)
+      return touch('look'+index,open?'找过啦':'拉开看看',person+(open&&i===-1?'🍃':'')+'<b>'+cutout(hiding[index])+'</b>'+
+        (open?'':'<b class="peek-cover" aria-hidden="true"></b>'),'hiding-place',open)
     }).join('')
     const next=spots.findIndex((n,index)=>n!==-1&&!found.has(index))
-    t.view('找一找露出小脑袋的朋友','<div class="peek-game">'+buttons+'</div>','',found.size,'look'+next)
+    t.view('把叶子拨开，找一找露出小脑袋的朋友','<div class="peek-game">'+buttons+'</div>','',found.size,'look'+next)
+    for(const button of t.stage.querySelectorAll<HTMLButtonElement>('.hiding-place:not(:disabled)')){
+      const cover=button.querySelector<HTMLElement>('.peek-cover')
+      if(!cover)continue
+      bindSlideCurtain({handle:button,curtain:cover,signal:t.stepSignal(),foley:t.foley,
+        onComplete:()=>look(Number(button.dataset.town!.slice(4)))})
+    }
   }
-  show()
-  t.listen(id=>{
-    if(!/^look[0-5]$/.test(id))return
-    const pos=Number(id.slice(-1))
+  function look(pos:number){
+    if(found.has(pos)||empty.has(pos))return
     if(spots[pos]===-1){empty.add(pos);show();return}
     found.add(pos);if(t.sound())tapNote('bell')
     if(found.size===3){t.finish('小伙伴都找到了',cheer(),'playTogether');return}
     t.voice('findAgain');show()
+  }
+  show()
+  t.listen(id=>{
+    if(!/^look[0-5]$/.test(id))return
+    look(Number(id.slice(-1)))
   })
 }
 

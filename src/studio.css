@@ -1,6 +1,6 @@
 #dialog.studio-dialog {
   width:min(610px,calc(100vw - 20px)); max-height:calc(100dvh - 18px);
-  padding:0; overflow:auto; color:#4d5344; background:#fff9e9;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow:auto; color:#4d5344; background:#fff9e9;
   border:2px solid #917d59; border-radius:24px; box-shadow:0 8px 0 #635c4e42,0 21px 70px #403b4040
 }
 .workshop header,.studio-actions,.comic-nav,.tools,.paint-palette,.block-pieces,.comic-choices {
@@ -45,7 +45,8 @@
 .gift-tray button {padding:4px;width:98px;background:#f5dfae;border:1px solid #b7986e;border-radius:7px}
 .gift-tray svg,.art-card svg,.bag-paper {width:100%;display:block}
 .bag-paper {margin:12px 0}
-.storybook-page {border:2px solid #bd9b72;overflow:hidden;border-radius:7px 17px 17px 7px;background:#fffaf0;box-shadow:0 4px 0 #dfc7a2}
+.storybook-page {position:relative;border:2px solid #bd9b72;overflow:hidden;border-radius:7px 17px 17px 7px;background:#fffaf0;box-shadow:0 4px 0 #dfc7a2}
+.storybook-page::after {content:'';position:absolute;right:0;bottom:0;width:clamp(22px,4vmin,38px);height:clamp(22px,4vmin,38px);background:linear-gradient(135deg,transparent 47%,#e6d3b1 48%,#fffaf0 60%,#d8c096 100%);border-radius:0 0 15px 0;box-shadow:-2px -2px 5px #6b4a2a1f;pointer-events:none}
 .comic-panel,.panel-turn {display:block;width:100%;padding:0}
 .page-caption {padding:7px;color:#715643}
 .comic-nav {justify-content:space-between;margin-top:13px}
@@ -141,7 +142,9 @@
 @keyframes story-note-float {0%{opacity:0;transform:translate(0,16px) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-96px) rotate(10deg)}}
 @keyframes story-petal-fall {0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(-34px,400px) rotate(240deg)}}
 @keyframes story-bubble-rise {0%{opacity:0;transform:translate(0,10px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-16px,-260px) scale(1.1)}}
-@keyframes page-in {from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes page-in {from{opacity:.35;transform:translateX(14px) rotate(.4deg)}to{opacity:1;transform:none}}
+@keyframes page-in-prev {from{opacity:.35;transform:translateX(-14px) rotate(-.4deg)}to{opacity:1;transform:none}}
+[data-turn="prev"] .storybook-page {animation-name:page-in-prev}
 @keyframes record-spin {to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.deck-disc,.story-twinkle,.story-prop,.story-friend,.story-tutu,.story-cheer i,.story-weather i,.story-stage.story-enter,.comic-panel .story-friend,.comic-panel path[stroke="#79a4b0"],.storybook-page{animation:none}.tonearm{transition:none}}
 @media(max-width:370px){.studio-body{padding:8px}.tools{gap:3px}.paint-palette{gap:2px}.paint-palette button{min-width:44px}.studio-actions .studio-ok{padding:0 6px}}

@@ -43,3 +43,8 @@ export function toyTheme(place: Place, part: number, key = ''): ToyTheme {
 
 export const toySceneURL = (theme: ToyTheme) =>
   import.meta.env.BASE_URL + 'toy-scenes/' + theme + '.webp'
+
+// Postcards only need a small crop; the full 1170×658 painting stays for
+// the game board. This keeps the first screen under the image budget.
+export const toySceneThumbURL = (theme: ToyTheme) =>
+  import.meta.env.BASE_URL + 'toy-scenes/thumbs/' + theme + '.webp'

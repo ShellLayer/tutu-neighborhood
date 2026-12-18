@@ -48,6 +48,11 @@
 .wrap-toy b img {width:100%;height:100%}
 .bow-1 img {filter:hue-rotate(214deg)}.bow-2 img {filter:hue-rotate(55deg) brightness(1.5)}
 .day-takeaway {background:none;border:0}
+.weigh-bag {background:none;border:0;padding:0;width:50%;height:94%;min-width:0}
+.weigh-bag .day-cart {width:100%;height:100%}
+.weigh-bag.dragging-source {opacity:.4}
+.wrap-toy.drop-ready {outline:4px solid #e9a936;outline-offset:2px}
+.wrap-toy.drop-hot {outline-color:#d97706;transform:scale(1.04)}
 .day-takeaway>.day-cart {width:100%;height:100%}
 .cash-desk {display:flex;align-items:center;justify-content:center;height:55%;gap:3%}
 .cash-desk>img {width:29%;height:93%}
@@ -67,10 +72,15 @@
 .pack-next,.sharing-toy {height:clamp(54px,12vh,104px);width:clamp(54px,12vh,104px)}
 .pack-next img {width:100%;height:100%}
 .toy-memory,.peek-game {width:88%;height:96%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
-.toy-memory .paired {background:#e7ffd6;border:4px solid #699e60}
+.toy-memory {perspective:900px}
+.toy-memory .paired {background:#e7ffd6;border:4px solid #699e60;animation:paired-pop .52s cubic-bezier(.2,.8,.2,1)}
 .toy-memory .touch-piece,.peek-game .touch-piece {min-height:0}
-.toy-memory .touch-piece {overflow:hidden;padding:0}
+.toy-memory .touch-piece {overflow:hidden;padding:0;transform-style:preserve-3d;backface-visibility:hidden}
 .toy-memory .touch-piece img {position:absolute;inset:4%;width:92%;height:92%}
+.toy-memory .touch-piece.flip-in {animation:card-flip .46s cubic-bezier(.2,.8,.2,1) both}
+@keyframes card-flip {from{transform:rotateY(88deg) scale(.94);opacity:.35}to{transform:rotateY(0) scale(1);opacity:1}}
+@keyframes paired-pop {0%{transform:scale(1)}45%{transform:scale(1.07) rotate(-1deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.toy-memory .touch-piece.flip-in,.toy-memory .paired{animation:none}}
 @keyframes to-bag {from{translate:0 -35%;opacity:.46}to{translate:0 0;opacity:1}}
 
 /* Quiet scenes use the illustrated room itself as the play surface. */
@@ -147,6 +157,24 @@
 .hiding-place b img {width:100%;height:100%}
 .hiding-place:disabled b {translate:0 88%}
 .hiding-place:disabled {background:#daf2c4d1}
+.hiding-place>b.peek-cover {
+  position:absolute;inset:-2%;z-index:3;translate:calc(var(--draw,0)*100%) 0;
+  background-color:#6f9d4d;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%234f7d38'%3E%3Cpath d='M20 60C30 30 60 20 80 35 70 60 45 75 20 60Z'/%3E%3Cpath d='M90 20C115 5 145 15 150 40 125 55 100 45 90 20Z'/%3E%3Cpath d='M110 80C135 65 165 75 170 100 145 115 120 105 110 80Z'/%3E%3Cpath d='M30 120C40 95 70 90 85 110 75 135 50 145 30 120Z'/%3E%3Cpath d='M95 140C110 120 140 120 150 140 135 160 110 165 95 140Z'/%3E%3Cpath d='M10 170C25 150 55 150 65 170 50 190 25 190 10 170Z'/%3E%3C/g%3E%3Cg fill='%236fa34f'%3E%3Cpath d='M55 35C70 15 95 15 105 30 92 48 70 52 55 35Z'/%3E%3Cpath d='M140 55C160 45 180 55 182 72 165 84 145 78 140 55Z'/%3E%3Cpath d='M15 95C30 78 55 78 65 95 50 112 28 112 15 95Z'/%3E%3Cpath d='M70 105C85 88 110 90 118 106 103 122 82 122 70 105Z'/%3E%3Cpath d='M120 155C135 140 158 142 165 158 150 172 130 172 120 155Z'/%3E%3C/g%3E%3Cg fill='%238fbe6a'%3E%3Cpath d='M35 45C45 32 62 32 68 43 58 55 44 56 35 45Z'/%3E%3Cpath d='M150 100C160 90 175 92 180 103 170 113 156 112 150 100Z'/%3E%3Cpath d='M40 135C50 122 66 124 72 136 62 148 48 147 40 135Z'/%3E%3Cpath d='M105 60C115 50 130 52 135 63 125 73 112 72 105 60Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%233f6a2c' stroke-width='2' stroke-linecap='round' opacity='.45'%3E%3Cpath d='M28 56C44 44 60 40 74 42'/%3E%3Cpath d='M98 26C114 20 130 22 142 30'/%3E%3Cpath d='M118 86C134 78 150 80 162 88'/%3E%3Cpath d='M38 116C52 104 66 102 78 108'/%3E%3Cpath d='M102 144C116 134 132 134 144 140'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg,#a9cf7c,#6f9d4d);
+  background-size:118px 118px,100% 100%;
+  border-radius:38% 62% 55% 45% / 55% 45% 60% 40%;
+  clip-path:polygon(6% 20%,18% 6%,30% 12%,40% 0,54% 8%,66% 2%,78% 12%,94% 10%,98% 28%,100% 44%,92% 58%,98% 72%,84% 82%,78% 96%,62% 88%,50% 100%,36% 90%,22% 96%,12% 82%,0 74%,6% 58%,0 42%,6% 32%);
+  box-shadow:inset 0 0 0 3px #ffffff55,inset 0 -12px 20px #3f5a2b40;
+  filter:drop-shadow(0 4px 5px #3f5a2b40);
+  transition:translate .32s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+.hiding-place:nth-child(2n) .peek-cover {filter:hue-rotate(12deg) saturate(1.04)}
+.hiding-place:nth-child(3n) .peek-cover {filter:hue-rotate(-9deg)}
+.hiding-place:nth-child(4n) .peek-cover {filter:hue-rotate(20deg) brightness(1.03)}
+.hiding-place:disabled>b.peek-cover {display:none}
 .share-circle .playmate {height:64%}
 .playmate b.took-toy {top:48%;right:24%;width:55%;height:59%;animation:to-bag .36s ease-out}
 .playmate .took-toy img {width:100%;height:100%}

@@ -22,7 +22,10 @@ const inside=(p,id,part=0)=>p.locator('.play-book[data-theme="'+id+'"] #room-sur
 async function start(t,{withoutPreviews=false}={}){
   const ctx=await browser.newContext({viewport:{width:1366,height:768},locale:'zh-CN',reducedMotion:'reduce'})
   t.after(()=>ctx.close())
-  if(withoutPreviews)await ctx.route('**/rooms/previews/*.webp',route=>route.abort())
+  if(withoutPreviews){
+    await ctx.route('**/rooms/previews/*.webp',route=>route.abort())
+    await ctx.route('**/toy-scenes/**',route=>route.abort())
+  }
   await ctx.addInitScript(()=>{
     window.playedCues=[]
     const AudioTag=window.Audio
@@ -46,7 +49,7 @@ test('each desktop destination shows the actual scene and two activities; map, c
   for(const card of await cards.all()){
     const id=await card.getAttribute('data-place')
     assert.equal(await card.locator('[data-example]').count(),2)
-    assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth===400}))
+    assert.ok(await card.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth>=400}))
     await card.hover();await clip(p,'visit-'+id)
     assert.equal(await p.locator('#map-pins [data-pin="'+id+'"].guide-linked').count(),1)
     await p.locator('#map-pins [data-pin="'+id+'"] .landmark-sign text').hover()

@@ -1,3 +1,5 @@
+import { connectAudio } from './audio-space'
+
 let context:AudioContext|undefined
 const timers:number[]=[]
 export function stopSong() {
@@ -17,7 +19,7 @@ export function tapNote(instrument:string) {
         osc.frequency.exponentialRampToValueAtTime(pitch*(instrument==='coo'?.78:1.38),at+.115)
         gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.08,at+.025)
         gain.gain.exponentialRampToValueAtTime(.0001,at+.135)
-        osc.connect(gain).connect(context.destination);osc.start(at);osc.stop(at+.14)
+        osc.connect(gain);connectAudio(context,gain);osc.start(at);osc.stop(at+.14)
       }
       return
     }
@@ -30,7 +32,7 @@ export function tapNote(instrument:string) {
     gain.gain.setValueAtTime(.0001,start)
     gain.gain.exponentialRampToValueAtTime(.13,start+(instrument==='violin'?.09:.012))
     gain.gain.exponentialRampToValueAtTime(.0001,start+length)
-    oscillator.connect(gain); gain.connect(context.destination)
+    oscillator.connect(gain); connectAudio(context,gain)
     oscillator.onended=()=>{oscillator.disconnect();gain.disconnect()}
     oscillator.start(start); oscillator.stop(start+length+.02)
   } catch { return }

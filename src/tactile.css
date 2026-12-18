@@ -6,6 +6,10 @@ dialog button {
   -webkit-tap-highlight-color: transparent;
 }
 
+dialog {
+  overscroll-behavior: contain;
+}
+
 .kid-page button img,
 .kid-page button svg,
 dialog button img,
@@ -283,11 +287,17 @@ dialog button svg {
   position: absolute;
   left: 0;
   top: 0;
-  font-size: clamp(16px, 3vmin, 26px);
-  font-weight: 700;
-  text-shadow: 0 1px 3px rgba(62, 44, 24, .28);
+  width: clamp(8px, 1.7vmin, 14px);
+  height: clamp(8px, 1.7vmin, 14px);
+  background: currentColor;
+  filter: drop-shadow(0 1px 2px rgba(62, 44, 24, .25));
   animation: burst-fly .56s cubic-bezier(.22,.61,.36,1) forwards;
 }
+.tactile-burst .burst-dot { border-radius: 50%; }
+.tactile-burst .burst-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.tactile-burst .burst-star { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 94%, 50% 72%, 21% 94%, 32% 57%, 2% 35%, 39% 35%); }
+.tactile-burst .burst-heart { clip-path: polygon(50% 100%, 0 38%, 0 16%, 16% 0, 34% 0, 50% 16%, 66% 0, 84% 0, 100% 16%, 100% 38%); }
+.tactile-burst .burst-bubble { border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 18%, currentColor 19% 58%, #ffffffaa 59% 72%, transparent 73%); border: 1px solid #ffffffcc; }
 
 @keyframes burst-fly {
   0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
@@ -336,3 +346,16 @@ dialog button svg {
 }
 
 .family-menu .btn { min-height: 50px; }
+
+/* Generic drop feedback: every drag target announces itself the same way. */
+.drop-ready {
+  outline: 3px dashed #e9a936;
+  outline-offset: 3px;
+  transition: outline-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+
+.drop-hot {
+  outline: 3px solid #d97706;
+  outline-offset: 3px;
+  background-color: #fff3c0;
+}

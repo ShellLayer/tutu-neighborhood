@@ -6,6 +6,7 @@ import { sticker } from './stickers'
 import { ids, places, type Place } from './state'
 import { activityPreview, postcards, roomPreview, visitCue } from './discovery'
 import { loadFatBunny } from './fat-bunny-store'
+import { toySceneThumbURL, toyTheme, type ToyTheme } from './toy-scene'
 
 export const desktopBoard=matchMedia('(min-width:1000px) and (min-height:600px)')
 
@@ -31,9 +32,15 @@ export function toy(action:string,key:string,label:string,extra='',cls=''){
 export function welcome(sound:boolean){
   return '<div class="kid-page">'+playHeader(sound)+'<div class="welcome-card"><div class="cover-sky" aria-hidden="true"><i></i><i></i><i></i></div><div class="cover-shape"></div><div class="welcome-hero">'+avatarIcon(138)+'</div><h1>兔兔，出发啦！</h1><div class="cover-toys" aria-hidden="true">'+ids.map(id=>sticker(id,42)).join('')+'</div>'+button('start','<span aria-hidden="true">👣</span> 出发'+icon('arrow',24),'start-adventure','aria-label="出发" data-guide="guideStart"')+'</div></div>'
 }
-function sceneThumbnail(room:Place,index:number,symbol:string,cls:string,eager=false){
+const postcardThemes:Partial<Record<Place,ToyTheme>>={
+  home:'home',school:'school',grand:'kitchen',mall:'shop',market:'market',
+  supermarket:'shop',hospital:'hospital',restaurant:'kitchen',plaza:'park',
+  bisha:'park',ersha:'museum',kidspark:'sand',stadium:'stadium',woods:'forest',
+  botanic:'park',ocean:'ocean',museum:'museum',theater:'theater',gallery:'gallery'
+}
+function sceneThumbnail(room:Place,index:number,symbol:string,cls:string,eager=false,src=roomImage(room,index,'thumbnail')){
   return '<i class="scene-thumbnail '+cls+'" aria-hidden="true">'+sticker(symbol,56)+
-    '<img alt=""'+(eager?'':' loading="lazy"')+' decoding="async" src="'+roomImage(room,index,'thumbnail')+'"></i>'
+    '<img alt=""'+(eager?'':' loading="lazy"')+' decoding="async" src="'+src+'"></i>'
 }
 function roomTab(room:Place,index:number,selected:number){
   const item=interiors[room][index]
@@ -61,7 +68,7 @@ export function destinationDock(active:Place|null,ride:boolean,door:Place|null,r
     if(!desktopBoard.matches)return toy('go',id,places[id].small,attrs,active===id?'picked':'')
     const preview=postcards[id]
     const activities=preview.activities.map(key=>'<i data-example="'+key+'">'+sticker(key,37)+'</i>').join('')
-    return button('go',sceneThumbnail(id,preview.room,id,'postcard-picture',index<6)+'<span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
+    return button('go',sceneThumbnail(id,preview.room,id,'postcard-picture',index<6,toySceneThumbURL(postcardThemes[id]??toyTheme(id,preview.room,preview.activities[0])))+'<span class="postcard-name">'+sticker(id,28)+'<b>'+places[id].small+'</b></span><span class="postcard-toys" aria-hidden="true">'+activities+'</span>','toy-button place-postcard'+(active===id?' picked':''),attrs)
   })
   return '<div class="toy-row five'+(list.length>5?' all-places':'')+'">'+cards.join('')+'</div>'+
     ((ride||(!walking&&door))?'<div class="travel-tools">'+(ride?button('ride',sticker('car',36)+'坐车去','travel-button','aria-label="和家人一起坐车去"'):'')+(!walking&&door?button('enter',icon('door',20)+'进门','travel-button','aria-label="进入'+places[door].small+'"'):'')+'</div>':'')

@@ -15,6 +15,7 @@ import { card, object, type TownTable } from './town-table'
 import { playFoley, type FoleyKind } from './foley'
 import { spawnBurst, type BurstKind } from './tactile'
 import { toySceneURL, toyTheme } from './toy-scene'
+import { bounce, celebrate, popIn, shake } from './motion'
 
 type Actions=StudioActions & {travel:TownTable['travel']}
 export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:Place,part:number,actions:Actions,item?:Item) {
@@ -39,6 +40,8 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
     if(suggest)dialog.querySelector('[data-town="'+suggest+'"]')?.setAttribute('data-suggest','')
     if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
+    popIn(stage,.985)
+    for(const card of tray.querySelectorAll('.town-card,.touch-piece'))bounce(card,4)
   }
   const finish:TownTable['finish']=(title,center,cue,apply,next)=>{
     if(committed||writing)return
@@ -58,6 +61,7 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
       view(title,center,onward+replay+card('done',['✓','好了']))
       const box=board.getBoundingClientRect()
       burst(box.left+box.width/2,box.top+box.height*.42,'sparkle')
+      celebrate(stage)
       foley('sparkle')
       actions.voice(cue)
       handle=id=>{
@@ -103,6 +107,7 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
   const melody=shuffled(),tones=key==='orchestra'?['piano','drum','violin']:
     ['doveSong','forestSong','birdSong'].includes(key)?['chirp','coo','trill']:['drum','bell','xylophone']
   let round=1, position=0, demonstrating=false, timer=0
+  const haptic=(pattern:number|number[]=8)=>{try{navigator.vibrate?.(pattern)}catch{}}
   t.signal.addEventListener('abort',()=>window.clearTimeout(timer),{once:true})
   function ring(i:number){if(t.sound())tapNote(tones[i])}
   function board(message:string,sounding=-1){
@@ -126,8 +131,8 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
     if(id==='listen'){demonstrate();return}
     const i=Number(id)
     if(!Number.isInteger(i)||!game.pieces[i])return
-    if(i!==melody[position]){demonstrate();return}
-    ring(i);position++
+    if(i!==melody[position]){shake(t.stage.querySelector('.echo-garden')??t.stage);demonstrate();return}
+    ring(i);haptic();position++
     if(position<round){board('接着点',i);return}
     if(round===3){t.finish(game.result,object(game.icon,'♫'),'playDone');return}
     round++;demonstrate()

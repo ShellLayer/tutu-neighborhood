@@ -3,6 +3,10 @@ import type { Point } from './state'
 
 type Foley = (kind: FoleyKind) => void
 
+const haptic = (pattern: number | number[] = 8) => {
+  try { navigator.vibrate?.(pattern) } catch {}
+}
+
 const suppressClick = (button: HTMLElement) => {
   const stop = (event: Event) => { event.stopPropagation(); event.preventDefault() }
   button.addEventListener('click', stop, { capture: true, once: true })
@@ -58,6 +62,7 @@ export function bindDragToTargets(options: {
     return best
   }
 
+  root.querySelectorAll<HTMLElement>(sourcesSelector).forEach(el => { el.style.touchAction = 'none' })
   root.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag) return
     const button = (event.target as Element).closest<HTMLButtonElement>(sourcesSelector)
@@ -102,6 +107,7 @@ export function bindDragToTargets(options: {
     const hot = hotAt(event.clientX, event.clientY)
     if (hot) {
       foley?.('snap')
+      haptic()
       onDrop(current.id, hot.dataset.drop ?? hot.dataset.town ?? '', event.clientX, event.clientY)
     }
   }
@@ -131,6 +137,7 @@ export function bindPathTrace(options: {
   stops?: number[]
 }) {
   const { surface, path, signal, onProgress, onReach, onTap, stops = [] } = options
+  surface.style.touchAction = 'none'
   let active = false
   let pointerId = -1
   let reached = 0
@@ -180,7 +187,7 @@ export function bindPathTrace(options: {
       reached = spot.progress
       onProgress(reached, spot.point)
       stops.forEach((at, index) => {
-        if (reached >= at && !reachedStops.has(index)) { reachedStops.add(index); onReach?.(index) }
+        if (reached >= at && !reachedStops.has(index)) { reachedStops.add(index); haptic(); onReach?.(index) }
       })
     }
   }, { signal })
@@ -209,6 +216,7 @@ export function bindPour(options: {
   foley?: Foley
 }) {
   const { handle, target, signal, onPour, onComplete, foley } = options
+  handle.style.touchAction = 'none'
   let active = false
   let pointerId = -1
   let amount = 0
@@ -274,6 +282,7 @@ export function bindStretch(options: {
   foley?: Foley
 }) {
   const { handle, signal, onStretch, onComplete, foley } = options
+  handle.style.touchAction = 'none'
   let active = false
   let pointerId = -1
   let startX = 0

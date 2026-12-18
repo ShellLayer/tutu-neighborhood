@@ -2,7 +2,7 @@
   width: min(760px, calc(100vw - 16px));
   max-width: 100%;
   max-height: calc(100dvh - 16px);
-  padding: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border: 2.5px solid #a8875b;
   border-radius: 26px;
   background: #fffaf0;

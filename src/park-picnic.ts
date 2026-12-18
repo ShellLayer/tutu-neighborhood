@@ -1,6 +1,7 @@
 import { breadNames, fruitNames, type Bread, type Lunch, type PicnicFruit } from './state'
 import { itemArt, tileArt, toyArt } from './picnic-art'
 import { card, type TownTable } from './town-table'
+import { bindDragToTargets } from './gesture'
 import { avatarIcon } from './art'
 
 const fruits={berry:'🍓',orange:'🍊',grapes:'🍇'} as const
@@ -9,7 +10,7 @@ const drinkNames={water:'水',milk:'牛奶'}
 const breadSymbols={roll:'🥯',braid:'🥖',toast:'🍞'}
 type Contents={bread:Bread;drink?:Lunch['drink'];fruit?:PicnicFruit}
 function box(contents:Contents){
-  return '<div class="open-bento">'+itemArt('box')+'<i class="in-box loaf">'+itemArt(contents.bread)+'</i>'+
+  return '<div class="open-bento" data-drop="box">'+itemArt('box')+'<i class="in-box loaf">'+itemArt(contents.bread)+'</i>'+
     (contents.fruit?'<i class="in-box fruit">'+itemArt(contents.fruit)+'</i>':'')+
     (contents.drink?'<i class="by-box">'+itemArt(contents.drink)+'</i>':'')+'</div>'
 }
@@ -20,10 +21,12 @@ export function packBox(t:TownTable,bread:Bread,takeLoaf:()=>boolean){
     const options=choosing==='drink'?card('with0',['💧','水壶'])+card('with1',['🥛','牛奶']):
       choosing==='fruit'?Object.entries(fruits).map(([id,icon])=>card(id,[icon,fruitNames[id as PicnicFruit]])).join(''):
       card('drink',['💧','换饮料'])+card('lid',['🍱','合上盒盖'])+card('fruit',['🍓','换水果'])
-    t.view(choosing==='drink'?'给便当配一份饮料':choosing==='fruit'?'选一样家里的水果':'便当装好了吗？',box(filling),options,undefined,choosing==='lid'?'lid':undefined)
+    t.view(choosing==='drink'?'给便当配一份饮料，拖进盒子':choosing==='fruit'?'选一样家里的水果，拖进盒子':'便当装好了吗？',box(filling),options,undefined,choosing==='lid'?'lid':undefined)
     t.voice(choosing==='drink'?'guideBreadDrink':choosing==='fruit'?'packFruit':'closeLunch')
+    bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .town-card',targetsSelector:'[data-drop="box"]',
+      signal:t.stepSignal(),foley:t.foley,onDrop:id=>pick(id)})
   }
-  t.listen(id=>{
+  function pick(id:string){
     if(choosing==='drink'&&(id==='with0'||id==='with1')){
       filling.drink=id==='with0'?'water':'milk';choosing=filling.fruit?'lid':'fruit';show()
     }else if(choosing==='fruit'&&Object.hasOwn(fruits,id)){
@@ -37,7 +40,8 @@ export function packBox(t:TownTable,bread:Bread,takeLoaf:()=>boolean){
         t.life.bag.lunchbox++;t.life.lunches.push(lunch);return true
       },'picnic')
     }
-  })
+  }
+  t.listen(pick)
   show()
 }
 
@@ -60,7 +64,7 @@ export function parkPicnic(t:TownTable){
       const meal=cleared.has(i)?'':itemArt('plate')+(!tasted.has(i)&&plate.has('bread')?'<i class="plated bread">'+itemArt(packed.bread)+'</i>':'')+
         (!tasted.has(i)&&packed.fruit&&plate.has('fruit')?'<i class="plated fruit">'+itemArt(packed.fruit)+'</i>':'')+
         (plate.has('drink')?'<i class="plated drink'+(tasted.has(i)?' empty':'')+'">'+itemArt(packed.drink==='milk'?'glassMilk':'glassWater')+'</i>':'')
-      return '<button type="button" class="guest-plate" data-town="plate'+i+'" aria-label="'+people[i]+'的餐盘"'+(disabled?' disabled':'')+'><span class="guest-face">'+face(i===0?'tutu':guest)+'</span><span class="plate-food">'+meal+'</span>'+(tasted.has(i)&&!cleared.has(i)?'<span class="happy-heart">♥</span>':'')+'</button>'
+      return '<button type="button" class="guest-plate" data-town="plate'+i+'" data-drop="plate'+i+'" aria-label="'+people[i]+'的餐盘"'+(disabled?' disabled':'')+'><span class="guest-face">'+face(i===0?'tutu':guest)+'</span><span class="plate-food">'+meal+'</span>'+(tasted.has(i)&&!cleared.has(i)?'<span class="happy-heart">♥</span>':'')+'</button>'
     }).join('')
     const center='<div class="picnic-cloth'+(shaded?' in-shade':'')+'">'+seats+'</div>'
     const supply=portions().map(part=>{
@@ -71,7 +75,17 @@ export function parkPicnic(t:TownTable){
     }).join('')
     const target=phase==='serve'?(selected?'plate'+plates.findIndex(p=>!p.has(selected!)):portions().find(part=>plates.some(p=>!p.has(part)))):
       'plate'+(phase==='eat'?(tasted.has(0)?1:0):(cleared.has(0)?1:0))
-    t.view(phase==='eat'?'一起尝一口':phase==='tidy'?'把餐具收进篮子':selected==='drink'?'点餐盘，倒一杯':selected?'放到谁的盘子？':'从便当里拿一样',center,ready?'':supply,undefined,target)
+    t.view(phase==='eat'?'一起尝一口':phase==='tidy'?'把餐具收进篮子':selected==='drink'?'把饮料拖到餐盘里':selected?'放到谁的盘子？':'从便当里拿一样，拖到餐盘',center,ready?'':supply,undefined,target)
+    if(phase==='serve')bindDragToTargets({root:t.root,sourcesSelector:'.town-tray .town-card',targetsSelector:'.guest-plate',
+      signal:t.stepSignal(),foley:t.foley,onDrop:(id,hot)=>place(id as Portion,Number(hot.slice(5)))})
+  }
+  function place(part:Portion,index:number){
+    if(phase!=='serve'||!portions().includes(part)||plates[index].has(part))return
+    selected=part
+    plates[index].add(part)
+    if(plates.every(p=>p.has(part)))selected=null
+    if(plates.every(p=>p.size===portions().length)){phase='eat';t.voice('picnicTaste')}
+    table()
   }
   function serve(id:string){
     if(phase==='serve'&&portions().includes(id as Portion)&&plates.some(p=>!p.has(id as Portion))){

@@ -9,12 +9,12 @@
 .in-room .room-tab {min-width:0}
 .room-menu:has(.room-picker) .room-tab {padding-inline:4px}
 .room-menu:has(.room-picker) .room-picker {padding-inline:8px}
-.town-dialog#dialog {width:min(620px,calc(100vw - 12px));max-width:100%;max-height:calc(100dvh - 10px);padding:0;border:2px solid #c7b793;border-radius:20px;background:#fffaf1;color:#423f32}
+.town-dialog#dialog {width:min(620px,calc(100vw - 12px));max-width:100%;max-height:calc(100dvh - 10px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:2px solid #c7b793;border-radius:20px;background:#fffaf1;color:#423f32}
 .town-work {display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(270px,76dvh,510px);max-height:calc(100dvh - 16px)}
 .town-work header {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 4px 16px;background:#faf3df;border-bottom:1px solid #d9caab}
 .town-work header h2 {margin:0;font-size:clamp(20px,4vmin,27px)}
 .town-work header button {width:46px;height:44px;border:1px solid #c9bc9d;background:#fffdf5;border-radius:13px;font-size:28px;line-height:1}
-.town-board {display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;min-height:0;isolation:isolate;background-size:cover;background-position:center}
+.town-board {overscroll-behavior:contain;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;min-height:0;isolation:isolate;background-size:cover;background-position:center}
 .town-hint {display:flex;gap:9px;align-items:center;margin:6px 4px 0;padding:4px 13px;background:#fffbf0ee;border:1px solid #d5c3a7;border-radius:28px;color:#463d2a;font-weight:750;font-size:clamp(16px,3vmin,21px)}
 .town-beads {display:inline-flex;gap:4px}.town-beads i {width:9px;height:9px;border-radius:50%;border:1px solid #9d9c85;background:#e6e1d1}.town-beads .filled {background:#799b76}
 .town-stage {width:100%;height:100%;min-height:0;display:grid;place-items:center}

@@ -3,6 +3,9 @@ import type { FoleyKind } from './foley'
 export type BurstKind = 'sparkle' | 'bubble' | 'sand' | 'heart'
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const haptic = (pattern: number | number[] = 8) => {
+  try { navigator.vibrate?.(pattern) } catch {}
+}
 
 export function spawnBurst(container: HTMLElement, clientX: number, clientY: number, kind: BurstKind = 'sparkle') {
   if (reducedMotion()) return
@@ -15,11 +18,11 @@ export function spawnBurst(container: HTMLElement, clientX: number, clientY: num
   layer.style.left = originX + 'px'
   layer.style.top = originY + 'px'
 
-  const symbols: Record<BurstKind, string[]> = {
-    sparkle: ['✦', '★', '✧', '•'],
-    bubble: ['○', '◌', '◦', '○'],
-    sand: ['•', '·', '▪', '•'],
-    heart: ['♥', '✦', '♡', '•'],
+  const shapes: Record<BurstKind, string[]> = {
+    sparkle: ['star', 'star', 'diamond', 'dot'],
+    bubble: ['bubble', 'bubble', 'bubble', 'dot'],
+    sand: ['dot', 'dot', 'diamond', 'dot'],
+    heart: ['heart', 'star', 'heart', 'dot'],
   }
   const colors: Record<BurstKind, string[]> = {
     sparkle: ['#ffcf52', '#ff9b71', '#88d4ab', '#7fc7e8'],
@@ -32,7 +35,7 @@ export function spawnBurst(container: HTMLElement, clientX: number, clientY: num
     const angle = (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.45
     const dist = (kind === 'sand' ? 24 : 30) + Math.random() * 24
     const dot = document.createElement('span')
-    dot.textContent = symbols[kind][index % 4]
+    dot.className = 'burst-' + shapes[kind][index % 4]
     dot.style.color = colors[kind][index % 4]
     dot.style.setProperty('--dx', Math.cos(angle) * dist + 'px')
     dot.style.setProperty('--dy', Math.sin(angle) * dist - (kind === 'bubble' ? 22 : 8) + 'px')
@@ -146,6 +149,7 @@ export function bindPullUp(options: {
   onComplete: (clientX: number, clientY: number) => void
 }) {
   const { handle, sheet, signal, foley, onComplete } = options
+  handle.style.touchAction = 'none'
   let dragging = false
   let pointerId = -1
   let startY = 0
@@ -184,6 +188,7 @@ export function bindPullUp(options: {
       dragging = false
       applyProgress(1)
       foley?.('fabric')
+      haptic()
       onComplete(event.clientX, event.clientY)
     }
   }, { signal })
@@ -222,6 +227,7 @@ export function bindSlideCurtain(options: {
   onComplete: (clientX: number, clientY: number) => void
 }) {
   const { handle, curtain, signal, foley, onComplete } = options
+  handle.style.touchAction = 'none'
   let dragging = false
   let pointerId = -1
   let startX = 0
@@ -258,6 +264,7 @@ export function bindSlideCurtain(options: {
       dragging = false
       apply(1)
       foley?.('fabric')
+      haptic()
       onComplete(event.clientX, event.clientY)
     }
   }, { signal })
@@ -299,6 +306,7 @@ export function bindScrubSurface(options: {
   onHit: (id: string, clientX: number, clientY: number) => void
 }) {
   const { surface, targetSelector, toolHtml, burstKind, foleyKind, signal, foley, onHit } = options
+  surface.style.touchAction = 'none'
   surface.classList.add('scrub-surface')
   const tool = document.createElement('div')
   tool.className = 'scrub-tool'
@@ -385,6 +393,7 @@ export function bindSwirlBowl(options: {
   onStep: (clientX: number, clientY: number) => void
 }) {
   const { bowl, spoon, signal, foley, onStep } = options
+  bowl.style.touchAction = 'none'
   let active = false
   let pointerId = -1
   let prevAngle = 0
