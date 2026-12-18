@@ -30,6 +30,7 @@ jobs:
       - run: npm run build:pages
         env:
           VITE_MAP_SERVICE_URL: ${{ vars.MAP_SERVICE_URL }}
+      - run: npm run check:budget
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright

@@ -19,6 +19,7 @@ export function familyHandler(file) {
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
       res.end(JSON.stringify(data))
     }
+    if(!req.headers.host){respond(400,{error:'缺少主机地址。'});return}
     const address=new URL('http://'+req.headers.host)
     const access=householdAccess(address.hostname,req.socket.localAddress,req.socket.remoteAddress)
     const origin=req.headers.origin

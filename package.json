@@ -12,6 +12,7 @@
     "start:lan": "node server/start.mjs --lan",
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir dist-pages",
+    "check:budget": "node scripts/check-budget.mjs",
     "lint": "eslint .",
     "check": "tsc --noEmit && eslint .",
     "test:unit": "node --test tests/*.test.mjs",

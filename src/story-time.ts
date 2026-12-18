@@ -227,7 +227,7 @@ function storyPanel(story: StoryBook, page: number, choiceId: string) {
         `<i style="left:${18 + i * 13}%;top:${12 + (i % 3) * 14}%;animation-delay:${(i * 0.37).toFixed(2)}s">✦</i>`).join('') + '</span>'
     : ''
   return `<span class="story-stage story-enter" role="img" aria-label="${esc(story.aria[page])}">
-    <img class="story-bg" alt="" draggable="false" src="${import.meta.env.BASE_URL}stories/${story.id}-${page}.webp">
+    <img class="story-bg" alt="" draggable="false" decoding="async" src="${import.meta.env.BASE_URL}stories/${story.id}-${page}.webp">
     ${weatherBits(weather)}
     <img class="story-friend" alt="" draggable="false" src="${tourURL(friend)}">
     <span class="story-tutu"><svg viewBox="-20 -10 110 112" aria-hidden="true">${child()}</svg></span>
@@ -243,7 +243,7 @@ export function comicBook(t:Table){
     const panel=storyPanel(story,page,choice)
     const caption=page===2?picked.actionText:story.captions[page===3?2:page]
     const shelf=`<div class="story-shelf" role="tablist" aria-label="选一本故事书">${stories.map((item,i)=>
-      control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" src="${import.meta.env.BASE_URL}stories/${item.id}-0.webp"><span>${item.title}</span>`,
+      control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" decoding="async" src="${import.meta.env.BASE_URL}stories/${item.id}-0.webp"><span>${item.title}</span>`,
         `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{

@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-开发检查使用 `npm run lint`（ESLint + typescript-eslint）、`npm run build`（含 TypeScript 未使用检查）和 `node --test tests/*.test.mjs`。浏览器回归还包含 axe 无障碍检查（主页 + 小游戏）。GitHub Actions 在每次推送后先跑 lint，再跑单元测试、浏览器回归和 Pages 构建。
+开发检查使用 `npm run lint`（ESLint + typescript-eslint）、`npm run build`（含 TypeScript 未使用检查）和 `node --test tests/*.test.mjs`。浏览器回归还包含 axe 无障碍检查（主页、小游戏、绘本、家长菜单）。`npm run build:pages` 之后运行 `npm run check:budget`，检查首屏 JS/CSS、懒加载房间包和绘本图片的体积预算。GitHub Actions 在每次推送后先跑 lint，再跑单元测试、浏览器回归、Pages 构建和体积预算。
 
 1. **家长布置地图。** 拖动建筑或先选地点再轻点地图。点「调道路」可拖动九个路口，也可先选号再点附近的位置。点「用这张地图」采用当前布局。
 2. **把“出发”交给孩子。** 确认布局后会出现兔兔的封面。下次从同一浏览器打开，点“出发”就能接着玩。需要搬家或换园时，打开“家长”，点“调整手绘地图”。改好点“保存地图”，点“取消调整”可回到原来的布局。

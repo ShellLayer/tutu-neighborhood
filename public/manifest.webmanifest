@@ -1,6 +1,7 @@
 {
   "name": "兔兔漫游记",
   "short_name": "兔兔漫游记",
+  "lang": "zh-CN",
   "description": "陪兔兔去幼儿园画画，回家搭积木，带上礼物去看爷爷奶奶。",
   "start_url": "./",
   "scope": "./",
