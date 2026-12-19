@@ -245,7 +245,7 @@ export function comicBook(t:Table){
     const panel=storyPanel(story,page,choice)
     const caption=page===2?picked.actionText:story.captions[page===3?2:page]
     const shelf=`<div class="story-shelf" role="tablist" aria-label="选一本故事书">${stories.map((item,i)=>
-      control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" decoding="async" src="${import.meta.env.BASE_URL}stories/${item.id}-0.webp"><span>${item.title}</span>`,
+      control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" decoding="async" src="${import.meta.env.BASE_URL}stories/covers/${item.id}.webp"><span>${item.title}</span>`,
         `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{
