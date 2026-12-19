@@ -1,4 +1,5 @@
 import { classBlocks } from './friends'
+import { icon } from './art'
 import { playOuting } from './school-clinic'
 import { playDay } from './everyday'
 import { tileArt } from './picnic-art'
@@ -21,7 +22,7 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   const repeatable=Object.hasOwn(pictureGames,key)||isDailyGame(key)||isTourGame(key)&&!item
   const entry=isHandsOn(key)?handGames[key]:townGames[key],life=actions.life,controller=new AbortController()
   dialog.classList.add('town-dialog');dialog.setAttribute('aria-label',entry.label)
-  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+tileArt(entry.icon)+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">'+tileArt('👂')+'</button><button type="button" data-action="close" aria-label="收起来">×</button></div></header>'+
+  dialog.innerHTML='<section class="town-work" data-town-game="'+key+'"><header><h2>'+tileArt(entry.icon)+' '+entry.label+'</h2><div class="town-tools"><button type="button" data-action="guide-hear" aria-label="听玩法">'+tileArt('👂')+'</button><button type="button" data-action="close" aria-label="收起来">'+icon('close',24)+'</button></div></header>'+
     '<div class="town-board"><p class="town-hint" role="status"></p><div class="town-stage"></div></div><footer class="town-tray"></footer></section>'
   if(!dialog.open)dialog.showModal()
   const board=dialog.querySelector<HTMLElement>('.town-board')!,stage=dialog.querySelector<HTMLElement>('.town-stage')!
@@ -137,4 +138,5 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
   })
   t.voice('echoTune');demonstrate()
 }
+
 
