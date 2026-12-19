@@ -36,10 +36,15 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
   const foley=(kind:FoleyKind)=>playFoley(kind,actions.sound())
   const burst=(clientX:number,clientY:number,kind:BurstKind='sparkle')=>spawnBurst(board,clientX,clientY,kind)
   const view:TownTable['view']=(words,center,choices,progress,suggest)=>{
+    const previous=document.activeElement instanceof HTMLButtonElement&&root.contains(document.activeElement)?document.activeElement.dataset.town:undefined
     resetStep()
     hint.textContent=words;stage.innerHTML=center;tray.innerHTML=choices
     if(suggest)dialog.querySelector('[data-town="'+suggest+'"]')?.setAttribute('data-suggest','')
     if(progress!==undefined)hint.insertAdjacentHTML('beforeend','<span class="town-beads" role="img" aria-label="已完成'+progress+'步">'+[0,1,2].map(i=>'<i class="'+(i<progress?'filled':'')+'"></i>').join('')+'</span>')
+    const next=suggest?dialog.querySelector<HTMLButtonElement>('[data-town="'+suggest+'"]:not(:disabled)'):undefined
+    const same=previous?dialog.querySelector<HTMLButtonElement>('[data-town="'+previous+'"]:not(:disabled)'):undefined
+    const fallback=dialog.querySelector<HTMLButtonElement>('.town-tray button:not(:disabled),.town-stage button:not(:disabled)')
+    ;(next??same??fallback)?.focus({preventScroll:true})
     popIn(stage,.985)
     for(const card of tray.querySelectorAll('.town-card,.touch-piece'))bounce(card,4)
   }

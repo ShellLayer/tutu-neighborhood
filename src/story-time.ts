@@ -239,14 +239,16 @@ function storyPanel(story: StoryBook, page: number, choiceId: string) {
 
 export function comicBook(t:Table){
   let storyIndex=0, page=0, choice=stories[0].options[0].id, recorded=false
+  let swallowedClick=false
   function turn(){
+    const previous=document.activeElement instanceof HTMLElement&&t.body.contains(document.activeElement)?document.activeElement.dataset.studio:undefined
     const story=stories[storyIndex]
     const picked=story.options.find(opt=>opt.id===choice)??story.options[0]
     const panel=storyPanel(story,page,choice)
     const caption=page===2?picked.actionText:story.captions[page===3?2:page]
     const shelf=`<div class="story-shelf" role="tablist" aria-label="选一本故事书">${stories.map((item,i)=>
       control('book'+i,item.title,`<img class="story-cover" alt="" loading="lazy" decoding="async" src="${import.meta.env.BASE_URL}stories/covers/${item.id}.webp"><span>${item.title}</span>`,
-        `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}"`)
+        `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}" tabindex="${i===storyIndex?0:-1}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{
       const art=story.id==='rain'&&(opt.id==='umbrella'||opt.id==='raincoat')?sticker(opt.id,50):`<span class="story-opt-art">${shopArt(storyProps[opt.id] ?? opt.emoji)}</span>`
@@ -261,11 +263,15 @@ export function comicBook(t:Table){
     }
     const cue = (page===0?`story-${story.id}-0`:page===1?`story-${story.id}-pick`:page===2?`story-${story.id}-${choice}`:`story-${story.id}-3`) as Cue
     t.voice(cue)
+    const same=previous?t.body.querySelector<HTMLButtonElement>('[data-studio="'+previous+'"]'):undefined
+    const fallback=t.body.querySelector<HTMLButtonElement>('.panel-turn,.story-opt,.story-tab')
+    ;(same??fallback)?.focus({preventScroll:true})
   }
   let swipeStart:{x:number;y:number}|undefined
   t.body.addEventListener('pointerdown',event=>{
     if(event.pointerType==='mouse'&&event.button!==0)return
     if(!(event.target as Element).closest('.storybook-page'))return
+    swallowedClick=false
     swipeStart={x:event.clientX,y:event.clientY}
   },{signal:t.signal})
   t.body.addEventListener('pointerup',event=>{
@@ -273,12 +279,30 @@ export function comicBook(t:Table){
     const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y
     swipeStart=undefined
     if(Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.25||page===1)return
+    swallowedClick=true
+    window.setTimeout(()=>{swallowedClick=false},400)
     if(dx<0){
       if(page===0||page===2){t.body.dataset.turn='next';page++;turn()}
       else if(page===3){t.body.dataset.turn='next';page=0;recorded=false;turn()}
     }else if(page>0){t.body.dataset.turn='prev';page--;turn()}
   },{signal:t.signal})
+  t.body.addEventListener('pointercancel',()=>{swipeStart=undefined},{signal:t.signal})
+  t.body.addEventListener('keydown',event=>{
+    const tab=(event.target as Element).closest<HTMLButtonElement>('.story-tab')
+    if(!tab)return
+    const tabs=[...t.body.querySelectorAll<HTMLButtonElement>('.story-tab')]
+    const current=tabs.indexOf(tab)
+    let next=-1
+    if(event.key==='ArrowRight')next=(current+1)%tabs.length
+    else if(event.key==='ArrowLeft')next=(current-1+tabs.length)%tabs.length
+    else if(event.key==='Home')next=0
+    else if(event.key==='End')next=tabs.length-1
+    if(next<0)return
+    event.preventDefault()
+    tabs[next].focus({preventScroll:true})
+  },{signal:t.signal})
   t.clicks(key=>{
+    if(swallowedClick){swallowedClick=false;return}
     if(key.startsWith('book')){
       const nextIdx=Number(key.slice(4))
       if(Number.isInteger(nextIdx)&&stories[nextIdx]){

@@ -8,15 +8,26 @@ import { between, distance } from './roads'
 import type { Memories, Place, Point } from './state'
 
 
-const imageFrom = async (url:string, priority=false) => {
-  const image = new Image()
-  if (priority) image.fetchPriority = 'high'
-  image.src = url
-  await image.decode()
-  return image
+const decodedImages = new Map<string, Promise<HTMLImageElement>>()
+const imageFrom = (url:string, priority=false) => {
+  const cached = priority ? undefined : decodedImages.get(url)
+  if (cached) return cached
+  const pending = (async () => {
+    const image = new Image()
+    if (priority) image.fetchPriority = 'high'
+    image.src = url
+    await image.decode()
+    return image
+  })()
+  if (priority) return pending
+  if (decodedImages.size >= 24) decodedImages.delete(decodedImages.keys().next().value!)
+  decodedImages.set(url, pending)
+  pending.catch(() => { if (decodedImages.get(url) === pending) decodedImages.delete(url) })
+  return pending
 }
 const svgUrl = (svg:string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 
+const sideCache = new Map<string, {left:number;right:number}>()
 function visibleSides(image:HTMLImageElement) {
   const half = image.width/2
   const canvas = document.createElement('canvas')
@@ -35,6 +46,13 @@ function visibleSides(image:HTMLImageElement) {
   if (last<first) return {left:half,right:half}
   return {left:half-first,right:last+1-half}
 }
+function cachedSides(image:HTMLImageElement) {
+  const cached = sideCache.get(image.src)
+  if (cached) return cached
+  const sides = visibleSides(image)
+  sideCache.set(image.src, sides)
+  return sides
+}
 export type RoomHandle = {
   visit(index:number, arrive:()=>void, hurry?:boolean):void; skate():void; animate(key:string):void; refresh():void; destroy():void
   highlight(key:string|null):void; moving():boolean
@@ -52,9 +70,9 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
     ...toyKeys.map(key => imageFrom(artPath(key)??svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
   ])
   if (!element.isConnected) throw Error('房间已切换')
-  const sides = visibleSides(person)
+  const sides = cachedSides(person)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const scale = Math.min(2, Math.max(1, element.clientWidth * devicePixelRatio / 900))
+  const scale = Math.min(1.5, Math.max(1, element.clientWidth * devicePixelRatio / 900))
   const cones:Point[] = [[260,385],[453,352],[644,417]]
   let pos:Point = [startX,422], target:Point|null = null, arrive:(()=>void)|undefined, near = -1, hurry = false
   let disposed = false, revision = 0, coneIndex = -1
@@ -138,7 +156,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   const game=new Phaser.Game({
     type:Phaser.CANVAS, parent:element, width:Math.round(900*scale), height:Math.round(500*scale),
     banner:false, backgroundColor:'#cdbda5', audio:{noAudio:true},
-    scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}, fps:{target:60},
+    scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}, fps:{limit:30},
     scene:{
       create(this:Phaser.Scene) {
         if (disposed) return
@@ -216,6 +234,13 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
       }
     }
   })
+  const syncLoop=()=>{
+    if(disposed)return
+    if(control.paused())game.loop.sleep()
+    else if(!game.loop.running)game.loop.wake()
+  }
+  const loopTimer=window.setInterval(syncLoop,200)
+  document.addEventListener('visibilitychange',syncLoop)
   return {
     highlight(key){
       const choice=choices.find(item=>item.key===key)
@@ -264,6 +289,6 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
       }
     },
     refresh(){void refresh()},
-    destroy(){disposed=true;arrive=undefined;game.destroy(true)}
+    destroy(){disposed=true;arrive=undefined;window.clearInterval(loopTimer);document.removeEventListener('visibilitychange',syncLoop);game.destroy(true)}
   }
 }

@@ -66,6 +66,8 @@ export function bindDragToZone(options: {
 
   const targetEl = () => root.querySelector<HTMLElement>(targetSelector)
 
+  root.querySelectorAll<HTMLElement>(sourcesSelector).forEach(el => { el.style.touchAction = 'none' })
+
   const inDropZone = (posX: number, posY: number) => {
     const target = targetEl()
     if (!target) return false
@@ -87,6 +89,7 @@ export function bindDragToZone(options: {
     if (!event.isPrimary || event.button !== 0 || activeDrag) return
     const button = (event.target as Element).closest<HTMLButtonElement>(sourcesSelector)
     if (!button || button.disabled || !button.dataset.town) return
+    try { button.setPointerCapture(event.pointerId) } catch {}
     activeDrag = {
       pointerId: event.pointerId,
       button,
@@ -129,9 +132,10 @@ export function bindDragToZone(options: {
       clickEvent.preventDefault()
     }
     drag.button.addEventListener('click', suppressClick, { capture: true, once: true })
-    window.setTimeout(() => drag.button.removeEventListener('click', suppressClick, true), 120)
+    window.setTimeout(() => drag.button.removeEventListener('click', suppressClick, true), 400)
     if (inDropZone(event.clientX, event.clientY)) {
       foley?.('snap')
+      haptic()
       onDrop(drag.id, event.clientX, event.clientY)
     }
   }
@@ -205,7 +209,7 @@ export function bindPullUp(options: {
       clickEvent.preventDefault()
     }
     handle.addEventListener('click', suppressClick, { capture: true, once: true })
-    window.setTimeout(() => handle.removeEventListener('click', suppressClick, true), 120)
+    window.setTimeout(() => handle.removeEventListener('click', suppressClick, true), 400)
     if (progress >= 0.45) {
       applyProgress(1)
       foley?.('fabric')
@@ -281,7 +285,7 @@ export function bindSlideCurtain(options: {
       clickEvent.preventDefault()
     }
     handle.addEventListener('click', suppressClick, { capture: true, once: true })
-    window.setTimeout(() => handle.removeEventListener('click', suppressClick, true), 120)
+    window.setTimeout(() => handle.removeEventListener('click', suppressClick, true), 400)
     if (progress >= 0.42) {
       apply(1)
       foley?.('fabric')
@@ -444,7 +448,7 @@ export function bindSwirlBowl(options: {
       clickEvent.preventDefault()
     }
     bowl.addEventListener('click', suppressClick, { capture: true, once: true })
-    window.setTimeout(() => bowl.removeEventListener('click', suppressClick, true), 120)
+    window.setTimeout(() => bowl.removeEventListener('click', suppressClick, true), 400)
   }
 
   bowl.addEventListener('pointerup', release, { signal })

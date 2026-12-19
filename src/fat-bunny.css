@@ -111,8 +111,8 @@
   animation: tab-nudge .9s ease-in-out infinite alternate;
 }
 @keyframes tab-nudge {
-  from { box-shadow: 0 0 0 2px rgba(106, 176, 124, .32); }
-  to { box-shadow: 0 0 0 6px rgba(106, 176, 124, .58); }
+  from { transform: scale(.985); }
+  to { transform: scale(1.025); }
 }
 
 .fb-selected-banner {

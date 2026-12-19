@@ -80,7 +80,6 @@
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(50% 42% at 50% 52%, #6b4a2415, transparent 70%);
-  filter: blur(6px);
 }
 .craft-mat::after {
   content: "";
@@ -139,7 +138,6 @@
   -webkit-mask-image: radial-gradient(circle 132px at var(--lens-x, -200px) var(--lens-y, -200px), transparent 0 58%, #000 100%);
   mask-image: radial-gradient(circle 132px at var(--lens-x, -200px) var(--lens-y, -200px), transparent 0 58%, #000 100%);
   opacity: .5;
-  backdrop-filter: blur(1.5px);
 }
 .find-cover.leaves { background-color:#9cba7c; background-image:
   radial-gradient(ellipse 16% 11% at 10% 18%, #7ea25e 0 98%, transparent 100%),

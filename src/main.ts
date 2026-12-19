@@ -550,7 +550,7 @@ async function startRoom(version:number,firstGame?:TownKey){
     const {openRoom}=await import('./room');if(version!==epoch)return
     const surface=el('room-surface');surface.replaceChildren()
     const opened=await openRoom(surface,roomId,roomPart,roomStart,save.life,{
-      dir:direction,paused:()=>dialog.open||document.hidden,near:index=>{if(version===epoch)station=index},
+      dir:direction,paused:()=>dialog.open||document.hidden||isEyeFrozen()||isPlaytimeBlocked(),near:index=>{if(version===epoch)station=index},
       inspect:key=>{if(version===epoch)guide.scene(key)},
       cross:step=>{if(version===epoch)switchRoom(roomPart+step)},
       choose:key=>{if(version===epoch)play(key)},finished:()=>{if(version===epoch){note(save.life,'mall','滑过了三只路锥！','skated');persist();reward('skated')}}
@@ -968,8 +968,10 @@ window.addEventListener('blur',()=>keys.clear())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()})
 let last=0
 function frame(time:number){
+  const active=screen==='world'&&!dialog.open&&!document.hidden&&!isEyeFrozen()&&!isPlaytimeBlocked()&&(mode==='demo'||street)
+  if(active&&time-last<1000/30-2){requestAnimationFrame(frame);return}
   const dt=Math.min((time-last)/1000,.045);last=time
-  if(screen==='world'&&!dialog.open&&!document.hidden&&!isEyeFrozen()&&!isPlaytimeBlocked()&&(mode==='demo'||street)){
+  if(active){
     const dir=direction(),manual=!!(dir[0]||dir[1])
     if(manual||auto){
       if(manual){autoDoor=null;if(auto){auto=false;renderPanel()}if(dir[0])facingLeft=dir[0]<0}
@@ -984,7 +986,8 @@ function frame(time:number){
       if(!auto&&autoDoor&&arrived===autoDoor&&nearby===autoDoor)enter()
     }
   }
-  requestAnimationFrame(frame)
+  if(active)requestAnimationFrame(frame)
+  else window.setTimeout(()=>requestAnimationFrame(frame),250)
 }
 function offerInvite(incoming:ReturnType<typeof takeInvite>){
   if(incoming.invalid){toast('家庭链接不完整，请重新复制。');return}

@@ -10,7 +10,7 @@ const haptic = (pattern: number | number[] = 8) => {
 const suppressClick = (button: HTMLElement) => {
   const stop = (event: Event) => { event.stopPropagation(); event.preventDefault() }
   button.addEventListener('click', stop, { capture: true, once: true })
-  window.setTimeout(() => button.removeEventListener('click', stop, true), 160)
+  window.setTimeout(() => button.removeEventListener('click', stop, true), 400)
 }
 
 const ghostFor = (button: HTMLElement) => {
@@ -46,8 +46,7 @@ export function bindDragToTargets(options: {
   } | null = null
 
   const clearHot = () => {
-    drag?.hot?.classList.remove('drop-hot')
-    root.querySelectorAll<HTMLElement>(targetsSelector + '.drop-ready').forEach(el => el.classList.remove('drop-ready'))
+    root.querySelectorAll<HTMLElement>(targetsSelector).forEach(el => el.classList.remove('drop-ready', 'drop-hot'))
   }
   const hotAt = (x: number, y: number) => {
     let best: HTMLElement | undefined
@@ -69,6 +68,7 @@ export function bindDragToTargets(options: {
     if (!button || button.disabled) return
     const id = button.dataset[idAttribute]
     if (!id) return
+    try { button.setPointerCapture(event.pointerId) } catch {}
     drag = { pointerId: event.pointerId, button, id, startX: event.clientX, startY: event.clientY, moved: false }
   }, { signal })
 
@@ -120,6 +120,7 @@ export function bindDragToTargets(options: {
   }, { signal })
   signal.addEventListener('abort', () => {
     drag?.ghost?.remove()
+    drag?.button.classList.remove('dragging-source')
     drag = null
     clearHot()
   }, { once: true })
@@ -225,6 +226,7 @@ export function bindPour(options: {
   let started = false
   let lastX = 0
   let lastY = 0
+  let lastSplashAt = 0
 
   const over = (x: number, y: number) => {
     const box = target.getBoundingClientRect()
@@ -257,7 +259,10 @@ export function bindPour(options: {
     lastX = event.clientX
     lastY = event.clientY
     handle.style.setProperty('--tilt', over(event.clientX, event.clientY) ? '48deg' : '0deg')
-    if (over(event.clientX, event.clientY)) foley?.('splash')
+    if (over(event.clientX, event.clientY) && performance.now() - lastSplashAt > 260) {
+      lastSplashAt = performance.now()
+      foley?.('splash')
+    }
     else { amount = Math.max(0, amount - .08); onPour(amount) }
   }, { signal })
   const release = (event: PointerEvent) => {
@@ -288,6 +293,7 @@ export function bindStretch(options: {
   let startX = 0
   let amount = 0
   let moved = false
+  let lastSoundAmount = 0
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return
     active = true
@@ -295,6 +301,7 @@ export function bindStretch(options: {
     startX = event.clientX
     amount = 0
     moved = false
+    lastSoundAmount = 0
     try { handle.setPointerCapture(pointerId) } catch {}
   }, { signal })
   handle.addEventListener('pointermove', event => {
@@ -303,7 +310,10 @@ export function bindStretch(options: {
     amount = Math.max(0, Math.min(1, Math.abs(event.clientX - startX) / span))
     if (amount > .05) moved = true
     onStretch(amount)
-    foley?.('fabric')
+    if (amount - lastSoundAmount > .18) {
+      lastSoundAmount = amount
+      foley?.('fabric')
+    }
     if (amount >= 1) { active = false; onComplete() }
   }, { signal })
   const release = (event: PointerEvent) => {

@@ -76,6 +76,7 @@ function paint(t:Table){
   }
   loadPaper(source)
   function keepDraft(){
+    flushDraw()
     if(!dirty)return
     dirty=false
     t.life.papers=t.life.papers.filter(paper=>paper.id!==source?.id && paper.id!==paperId)
@@ -96,6 +97,17 @@ function paint(t:Table){
   const firstColor=t.body.querySelector('.swatch')!
   firstColor.setAttribute('data-suggest','')
   const undo=t.body.querySelector<HTMLButtonElement>('[data-studio="undo"]')!,pack=t.body.querySelector<HTMLButtonElement>('[data-studio="pack"]')!
+  let drawFrame=0
+  function renderCurrent(){
+    drawFrame=0
+    const mark=marks.at(-1),element=ink.lastElementChild
+    if(!mark||!element)return
+    if(mark.brush==='pen'&&mark.points.length>1&&element.tagName.toLowerCase()==='polyline'){
+      element.setAttribute('points',mark.points.map(point=>`${point%paperWidth},${Math.floor(point/paperWidth)}`).join(' '))
+    }else element.outerHTML=markInk(mark)
+  }
+  function queueDraw(){if(!drawFrame)drawFrame=requestAnimationFrame(renderCurrent)}
+  function flushDraw(){if(drawFrame){cancelAnimationFrame(drawFrame);renderCurrent()}}
   const sync=()=>{undo.disabled=!marks.length;pack.disabled=!marks.length||t.life.bag.drawing>=99}
   function display(){
     ink.innerHTML=marks.map(markInk).join('');sync()
@@ -120,7 +132,7 @@ function paint(t:Table){
     if(pointer!==event.pointerId||marks.at(-1)?.brush!=='pen'||used>=maxPoints)return
     const pos=position(event),mark=marks[marks.length-1],last=mark.points[mark.points.length-1]
     if(Math.hypot(pos%paperWidth-last%paperWidth,Math.floor(pos/paperWidth)-Math.floor(last/paperWidth))<2)return
-    dirty=true;mark.points.push(pos);used++;ink.lastElementChild!.outerHTML=markInk(mark)
+    dirty=true;mark.points.push(pos);used++;queueDraw()
     if(used===maxPoints)hintFull()
   },{signal:t.signal})
   svg.addEventListener('lostpointercapture',()=>{pointer=null;keepDraft()},{signal:t.signal})
@@ -128,6 +140,7 @@ function paint(t:Table){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)keepDraft()},{signal:t.signal})
   t.signal.addEventListener('abort',keepDraft,{once:true})
   t.clicks((key,button)=>{
+    flushDraw()
     if(key.startsWith('paper-')){
       keepDraft();loadPaper(t.life.papers.find(paper=>paper.id===key.slice(6)));display();return
     }

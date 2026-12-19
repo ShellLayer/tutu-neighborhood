@@ -1,3 +1,5 @@
+button { touch-action: manipulation; }
+
 .parent-label {
   margin-left: auto;
   display: flex;
