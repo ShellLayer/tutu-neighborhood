@@ -1,6 +1,7 @@
 import { columns, initialBoard, sheet, woodBlock } from './creations'
 import { tourURL } from './tour-art'
 import type { Memories, Place } from './state'
+import { loadFatBunny } from './fat-bunny-store'
 
 // Keep the child's own creations visible in the room where they were left.
 export function keepsakes(id:Place, part:number, life:Memories) {
@@ -35,6 +36,11 @@ export function keepsakes(id:Place, part:number, life:Memories) {
       if(dish==='noodles'&&(waiting.tomato||waiting.greens))sticker(waiting.tomato?'tomato':'cabbage',x+36,y+28,24)
     }
   }
+  // Goods the child made in the shops come home with them.
+  const shop=loadFatBunny()
+  if(id==='home'&&part===4&&shop.cakes.length)sticker('cake',700,120,50)
+  if(id==='home'&&part===0&&shop.books.some(book=>book.kind==='written'))sticker('book',500,252,36)
+  if(id==='home'&&part===1&&shop.toys.length)sticker('printer3d',432,236,42)
   const svg=art ? '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">'+art+'</svg>' : ''
   return {svg,pictures}
 }

@@ -30,7 +30,7 @@ export function bindDragToTargets(options: {
   targetsSelector: string
   signal: AbortSignal
   foley?: Foley
-  idAttribute?: 'town' | 'studio'
+  idAttribute?: 'town' | 'studio' | 'toy'
   onDrop: (id: string, target: string, clientX: number, clientY: number) => void
 }) {
   const { root, sourcesSelector, targetsSelector, signal, foley, onDrop, idAttribute = 'town' } = options

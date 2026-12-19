@@ -156,11 +156,12 @@ export function arrangeLandmarks(entries:readonly {id:Place;point:Point}[],scale
 const shortName:Partial<Record<Place,string>>={grand:'爷奶',school:'幼儿园',bisha:'碧沙岗',ersha:'二砂',kidspark:'乐园',market:'菜场',plaza:'广场',stadium:'奥体'}
 export function landmark(id:Place,point:Point,active:boolean,screenScale:number,example?:string,drawing:Point=point) {
   const {color,small}=places[id]
-  const name=screenScale<.52?shortName[id]??small:small
+  const short=screenScale<.85
+  const name=short?shortName[id]??small:small
   // Keep the building and its sign on the paper even at a map edge.
   const houseScale=screenScale<.52?.31/screenScale:Math.max(1,Math.min(2.3,.68/screenScale))
   const signScale=Math.max(1,1/screenScale)
-  const signWidth=name.length*16+(screenScale<.52?4:16)
+  const signWidth=name.length*16+(short?4:16)
   const half=Math.max(48*houseScale,signWidth*signScale/2+4)
   const dx=Math.max(half,Math.min(1000-half,drawing[0]))-point[0]
   const roof=71*houseScale

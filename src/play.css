@@ -46,6 +46,17 @@
   min-height: 46px;
 }
 
+.dialog-buttons .text-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.dialog-buttons .text-btn:hover {
+  background: #f1f2e5;
+}
+
 .kid-page {
   --ink: #345740;
   --cream: #fffaf0;
@@ -413,6 +424,15 @@
   font-weight: 700;
 }
 
+.kid-empty small {
+  display: block;
+  margin-top: 6px;
+  max-width: 300px;
+  color: #6d7a67;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .dialog-head .icon-btn {
   width: 46px;
   height: 46px;
@@ -606,7 +626,7 @@ dialog.arc-dialog {
 .collect-card.snack-card { background: #e4eed9; border: 2px solid #aabd99; min-width: 90px; }
 
 dialog.activity-dialog {
-  width: min(510px, calc(100% - 20px));
+  width: min(700px, calc(100% - 20px));
   padding: 16px;
   max-height: 94dvh;
   border: 2px solid #c4cdb2;
@@ -622,10 +642,12 @@ dialog.activity-dialog {
 .table-cta { padding: 10px 20px; font-size: 20px; font-weight: 700; }
 .table-cta.finish { background: #467153; color: #fff9e9; }
 .table-picture { border-radius: 15px; overflow: hidden; }
-.table-picture svg { display: block; width: 100%; max-height: min(42svh,300px); }
+.table-picture.drop-ready { outline: 3px dashed #ef9f4e; outline-offset: -7px; }
+.table-picture.drop-hot { outline: 4px solid #ef9f4e; outline-offset: -7px; box-shadow: inset 0 0 0 6px #ffe9b8; }
+.table-picture svg { display: block; width: 100%; max-height: min(50svh,380px); }
 .table-actions .toy-button { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.table-actions .toy-art { width: 56px; height: 56px; }
-.table-actions .toy-button b { font-size: 17px; }
+.table-actions .toy-art { width: 64px; height: 64px; }
+.table-actions .toy-button b { font-size: 18px; }
 .beads { padding: 10px 0; }
 .beads i { width: 11px; height: 11px; border: 1.5px solid #b5c4a7; border-radius: 50%; background: #eef0de; }
 .beads i.filled { background: #729d77; border-color: #5a855f; }

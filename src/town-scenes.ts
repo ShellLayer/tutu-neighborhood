@@ -12,7 +12,7 @@ export function makeArt(t:TownTable,key:Key){
   const art=()=>craftPicture(key,[...pieces.values()],[...pieces.keys()])
   function render(){
     const layout=craftLayout(key)
-    const targets=layout.map(([x,y],i)=>'<button type="button" data-town="slot'+i+'" data-drop="slot'+i+'" aria-label="放在位置'+(i+1)+'" class="art-slot'+(pieces.has(i)?' filled':'')+'" style="left:'+x+'%;top:'+y+'%">'+(pieces.has(i)?'':'＋')+'</button>').join('')
+    const targets=layout.map(([x,y],i)=>'<button type="button" data-town="slot'+i+'" data-drop="slot'+i+'" aria-label="放在位置'+(i+1)+'" class="art-slot'+(pieces.has(i)?' filled':'')+'" style="left:'+x+'%;top:'+y+'%"></button>').join('')
     const tools=game.pieces.map((v,i)=>'<button type="button" class="town-card'+(i===tool?' in-hand':'')+'" aria-pressed="'+(i===tool)+'" data-town="'+i+'" aria-label="'+v[1]+'"><i>'+craftMaterial(key,i)+'</i><b>'+v[1]+'</b></button>').join('')
     const next=pieces.size>=3?'keep':'slot'+(layout.findIndex((_,i)=>!pieces.has(i)))
     t.view('把材料拖到画纸上，也可以点一点','<div class="craft-desk"><div class="craft-mat" aria-hidden="true"></div>'+art()+targets+'</div>',

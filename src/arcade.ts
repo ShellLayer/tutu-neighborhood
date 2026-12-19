@@ -18,10 +18,14 @@ const arrow=(rotation:number)=>`<span style="transform:rotate(${rotation}deg)">$
 
 function cabinet() {
   const shelf=toys.map((key,i)=>`<g data-slot="${i}"><ellipse cx="${toyX[i]}" cy="263" rx="46" ry="10" fill="#759e9255"/>${spriteAt(prizeArt[key],toyX[i]-42,187,84)}</g>`).join('')
+  const bunting=`<path d="M29 52q135 26 271 0t271 0" fill="none" stroke="#a87470" stroke-width="2.5"/>`+
+    [96,178,260,342,424,506].map((x,i)=>`<path d="m${x-21} 50 42 0-21 25Z" fill="${['#f3c977','#e7ab95','#a6becb'][i%3]}" stroke="#fff6df" stroke-width="1.5"/>`).join('')
+  const stars=[86,196,330,452,540].map((x,i)=>`<g transform="translate(${x} ${118+(i%2)*26})" opacity=".5">${stickerAt('star',-11,-11,22)}</g>`).join('')
   return `<rect width="600" height="330" rx="25" fill="#d99293"/>
     <rect x="17" y="13" width="566" height="300" rx="21" fill="#f6c8a7" stroke="#a87470" stroke-width="4"/>
     <rect x="29" y="39" width="542" height="233" rx="14" fill="#b7dcd0" stroke="#8f9d87" stroke-width="4"/>
     <path d="M32 204q90-31 166-6t164 2 203-6v73H32Z" fill="#cfe5c7"/>
+    ${bunting}${stars}
     <path d="M38 72H559" stroke="#75978b" stroke-width="9" stroke-linecap="round"/>
     <path d="M40 69H558" stroke="#f7eed2" stroke-width="3"/>
     ${[85,172,260,348,436,524].map((x,i)=>`<circle cx="${x}" cy="24" r="5" fill="${i%2?'#fff2c5':'#de9a8d'}"/>`).join('')}

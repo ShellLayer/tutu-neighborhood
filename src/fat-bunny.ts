@@ -702,7 +702,7 @@ export function openFatBunnyHub(
         commit()
         playFoley('sparkle', options.sound())
         render()
-        toastCenter(`${shopArt('cake', 'fb-notice-art')} 胖兔来了蛋糕店卖出了香甜蛋糕，入账 +${earned} 🪙！`, 'heart')
+        toastCenter(`${shopArt('cake', 'fb-notice-art')} 胖兔来了蛋糕店卖出了香甜蛋糕，入账 +${earned} 🪙！家里餐柜上也摆了一个～`, 'heart')
         render()
         return
       }
@@ -715,7 +715,7 @@ export function openFatBunnyHub(
         commit()
         playFoley('sparkle', options.sound())
         render()
-        toastCenter(`${shopArt('book', 'fb-notice-art')} 胖兔写的 ${title} 上架就被买走啦，入账 +${earned} 🪙！`)
+        toastCenter(`${shopArt('book', 'fb-notice-art')} 胖兔写的 ${title} 上架就被买走啦，入账 +${earned} 🪙！绘本屋的书架上也有这本书～`)
         render()
         return
       }
@@ -747,7 +747,7 @@ export function openFatBunnyHub(
           commit()
           playFoley('sparkle', options.sound())
           render()
-          toastCenter(`${shopArt('printer3d', 'fb-notice-art')} 3D 打印并涂色完成！「${paint[1]}${model[1]}」卖出 +${earned} 🪙！`)
+          toastCenter(`${shopArt('printer3d', 'fb-notice-art')} 3D 打印并涂色完成！「${paint[1]}${model[1]}」卖出 +${earned} 🪙！卧室的小床上也放了一个～`)
           render()
         }, delay)
         return

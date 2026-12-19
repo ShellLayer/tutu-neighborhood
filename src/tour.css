@@ -38,9 +38,30 @@
 .echo-jellySong .echo-source:nth-child(2) img {filter:hue-rotate(-95deg)}
 .echo-jellySong .echo-source:nth-child(3) img {filter:hue-rotate(70deg)}
 .echo-jellySong .echo-source.ringing img {scale:1.15}
-.crafted:is([data-craft=reefArt],[data-craft=pondArt]) {background:linear-gradient(#a7eee5,#4888a3 85%,#efdaa3);border-radius:34px;box-shadow:0 10px 22px #1d3a4a4d}
-.crafted[data-craft=nightSky] {background:radial-gradient(ellipse at 60% 40%,#385589,#16203d);border-radius:34px;box-shadow:0 10px 22px #0b102466}
-.crafted[data-craft=paintGarden] {background:linear-gradient(#caeff6 30%,#c0df81 90%);border-radius:34px;box-shadow:0 10px 22px #3c5a2a40}
+.crafted:is([data-craft=reefArt],[data-craft=pondArt]) {background:
+  radial-gradient(ellipse 34% 20% at 22% 24%, #ffffffb8 0 58%, transparent 62%),
+  radial-gradient(ellipse 26% 14% at 74% 16%, #e8ffffa6 0 58%, transparent 62%),
+  radial-gradient(ellipse 30% 18% at 48% 40%, #7fd4dc 0 58%, transparent 64%),
+  radial-gradient(ellipse 40% 22% at 14% 66%, #3f9fb4 0 58%, transparent 64%),
+  linear-gradient(#b9f2ea 0%, #6cc4cf 46%, #3f93ad 84%, #efdaa3 100%);
+  border-radius:34px;box-shadow:0 10px 22px #1d3a4a4d,inset 0 0 34px #ffffff5c}
+.crafted[data-craft=nightSky] {background:
+  radial-gradient(circle 3px at 18% 26%, #fff8d8 0 98%, transparent),
+  radial-gradient(circle 2px at 34% 14%, #ffeaa8 0 98%, transparent),
+  radial-gradient(circle 2.5px at 62% 22%, #fff6cf 0 98%, transparent),
+  radial-gradient(circle 2px at 80% 34%, #ffe9a0 0 98%, transparent),
+  radial-gradient(circle 2px at 48% 44%, #fffdf0 0 98%, transparent),
+  radial-gradient(circle 2.5px at 26% 58%, #ffefb4 0 98%, transparent),
+  radial-gradient(circle 2px at 70% 64%, #fff8d8 0 98%, transparent),
+  radial-gradient(ellipse 22% 22% at 78% 20%, #fdf3c08c 0 58%, transparent 64%),
+  radial-gradient(ellipse at 60% 40%, #46639c 0%, #1c2a4d 58%, #121a33 100%);
+  border-radius:34px;box-shadow:0 10px 22px #0b102466,inset 0 0 40px #ffffff24}
+.crafted[data-craft=paintGarden] {background:
+  radial-gradient(ellipse 14% 14% at 80% 16%, #fff3b8 0 58%, transparent 64%),
+  radial-gradient(ellipse 26% 12% at 24% 22%, #ffffff8a 0 58%, transparent 64%),
+  radial-gradient(ellipse 36% 14% at 66% 82%, #a9d36c 0 58%, transparent 64%),
+  linear-gradient(#bfeaf7 0%, #d8f0c0 38%, #a8d36a 72%, #8fbe55 100%);
+  border-radius:34px;box-shadow:0 10px 22px #3c5a2a40,inset 0 0 30px #ffffff66}
 .crafted:is([data-craft=pottery],[data-craft=trackMedal])>.craft-base {width:98%;height:98%;top:50%;text-align:center}
 .crafted .craft-base>.tour-art {width:100%;height:100%}
 .crafted[data-craft=pottery] i {font-size:clamp(20px,4vmin,36px)}

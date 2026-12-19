@@ -61,6 +61,7 @@ import {configurePlaytime,hasParentPin,loadPlaytime,setParentPin,setPlaytimeLimi
 import {isPlaytimeBlocked,mountPlaytimeGuard} from './playtime-guard'
 import {formatPlaytime} from '../shared/playtime.mjs'
 import {playFoley} from './foley'
+import {bindDragToTargets} from './gesture'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -77,6 +78,7 @@ let arrivalRoom:{place:Place;part:number;play?:TownKey}|null=null, fieldTripFrom
 const displayedPlaces=():readonly Place[]=>mode==='demo'?allPlaces:ids
 let liveStatus='', busy=false, loadingStreet:Street|undefined, officialMap=false
 let round:Round|null=null
+let roundDrag:AbortController|undefined
 let stopActivity:(()=>void)|undefined
 let position:Point=[0,0], destination:Place|null=null, nearby:Place|null=null, arrived:Place|null=null, auto=false, route:Point[]=[], shownTrail:Point[]=[]
 let realTrack:{points:Point[];cumulative:number[];progress:number}|null=null
@@ -595,10 +597,14 @@ function play(choice:RoomAction, hurry=false){
 function showRound(hint=false) {
   if(!round)return
   const previous=document.activeElement instanceof HTMLButtonElement?document.activeElement.dataset.toy:undefined
+  roundDrag?.abort()
   dialog.classList.add('activity-dialog')
   dialog.setAttribute('aria-label',extras[round.place].label)
   dialog.innerHTML=playTable(round,save.life.melody,hint)
   if(!dialog.open)dialog.showModal()
+  roundDrag=new AbortController()
+  bindDragToTargets({root:dialog,sourcesSelector:'[data-toy]',targetsSelector:'.table-picture',idAttribute:'toy',
+    signal:roundDrag.signal,foley:playFoley,onDrop:id=>pickToy(id)})
   const buttons=dialog.querySelectorAll<HTMLButtonElement>('[data-toy],.table-cta')
   const focus=[...buttons].find(button=>button.dataset.toy===previous)||buttons[0]
   focus?.focus({preventScroll:true})
@@ -847,11 +853,11 @@ function info(topic:string) {
       const picture=carriedArt(id,save.life,62)
       const inside=picture+'<b>'+title+'</b><span>× '+save.life.bag[id]+'</span>'
       return snack?button('snack',inside,'collect-card snack-card',`data-item="${id}" aria-label="${title}" data-guide="${activityPreview(bagGames[id],roomId)}"`):'<div class="collect-card">'+inside+'</div>'
-    }).join('')+photos+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p></div>')
+    }).join('')+photos+'</div>':'<div class="kid-empty">'+sticker('bag',94)+'<p>还空着呢</p><small>去幼儿园画画、去公园野餐，小书包就会装满啦。</small></div>')
   }else{
     voice('album')
     const entries=[...save.life.diary].reverse()
-    pop('我的贴纸',(save.life.crafts.length?button('crafts','🎨 打开作品盒','btn secondary'):'')+(entries.length?'<div class="collection album">'+entries.map(entry=>'<div class="collect-card" aria-label="'+safe(entry.title)+'" title="'+safe(entry.title)+'">'+sticker(typeof entry.sticker==='string'?entry.sticker:entry.place,58)+'</div>').join('')+'</div>':'<div class="kid-empty">'+sticker('album',94)+'<p>等兔兔来贴</p></div>'))
+    pop('我的贴纸',(save.life.crafts.length?button('crafts','🎨 打开作品盒','btn secondary'):'')+(entries.length?'<div class="collection album">'+entries.map(entry=>'<div class="collect-card" aria-label="'+safe(entry.title)+'" title="'+safe(entry.title)+'">'+sticker(typeof entry.sticker==='string'?entry.sticker:entry.place,58)+'</div>').join('')+'</div>':'<div class="kid-empty">'+sticker('album',94)+'<p>等兔兔来贴</p><small>玩一个新游戏，就能得到一张新贴纸。</small></div>'))
   }
 }
 function showCrafts(requested:number){

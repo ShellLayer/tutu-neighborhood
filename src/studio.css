@@ -123,7 +123,7 @@
 /* Illustrated storybook: one painted page, layered characters and weather. */
 .story-stage {position:relative;display:block;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:#fffaf0;isolation:isolate;box-shadow:inset 0 0 0 2px #ffffff88}
 .story-stage.story-enter {animation:story-page-in .5s cubic-bezier(.2,.8,.3,1)}
-.story-bg {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;user-select:none}
+.story-bg {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;user-select:none;animation:story-drift 16s ease-in-out infinite alternate}
 .story-friend {position:absolute;right:3%;bottom:-1%;width:25%;height:auto;z-index:3;filter:drop-shadow(0 5px 5px #3b2a1a30);animation:story-bob 2.5s ease-in-out infinite;user-select:none}
 .story-tutu {position:absolute;left:1.5%;bottom:-2%;width:33%;height:84%;z-index:4;display:flex;align-items:flex-end;justify-content:center;animation:story-bob 2.9s ease-in-out infinite}
 .story-tutu svg {width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #3b2a1a28)}
@@ -141,6 +141,7 @@
 .story-w-bubbles i {bottom:-6%;width:10px;height:10px;border:2px solid #ffffffcc;border-radius:50%;background:#e8f8ff44;animation:story-bubble-rise 4.6s ease-in infinite}
 @keyframes story-blink {0%,100%{opacity:.4}50%{opacity:1}}
 @keyframes story-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes story-drift {from{transform:scale(1.03) translateX(-.4%)}to{transform:scale(1.09) translateX(.5%)}}
 @keyframes story-rain {from{transform:translateY(-8px)}to{transform:translateY(8px)}}
 @keyframes story-page-in {from{opacity:0;transform:translateY(10px) scale(.982)}to{opacity:1;transform:none}}
 @keyframes story-prop-pop {from{opacity:0;transform:translateY(10px) scale(.7)}to{opacity:1;transform:none}}
@@ -154,5 +155,5 @@
 @keyframes page-in-prev {from{opacity:.35;transform:translateX(-14px) rotate(-.4deg)}to{opacity:1;transform:none}}
 [data-turn="prev"] .storybook-page {animation-name:page-in-prev}
 @keyframes record-spin {to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.deck-disc,.story-twinkle,.story-prop,.story-friend,.story-tutu,.story-cheer i,.story-weather i,.story-stage.story-enter,.comic-panel .story-friend,.comic-panel path[stroke="#79a4b0"],.storybook-page{animation:none}.tonearm{transition:none}}
+@media(prefers-reduced-motion:reduce){.deck-disc,.story-twinkle,.story-prop,.story-friend,.story-tutu,.story-bg,.story-cheer i,.story-weather i,.story-stage.story-enter,.comic-panel .story-friend,.comic-panel path[stroke="#79a4b0"],.storybook-page{animation:none}.tonearm{transition:none}}
 @media(max-width:370px){.studio-body{padding:8px}.tools{gap:3px}.paint-palette{gap:2px}.paint-palette button{min-width:44px}.studio-actions .studio-ok{padding:0 6px}}

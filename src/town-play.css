@@ -9,24 +9,25 @@
 .in-room .room-tab {min-width:0}
 .room-menu:has(.room-picker) .room-tab {padding-inline:4px}
 .room-menu:has(.room-picker) .room-picker {padding-inline:8px}
-.town-dialog#dialog {width:min(620px,calc(100vw - 12px));max-width:100%;max-height:calc(100dvh - 10px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:2px solid #c7b793;border-radius:20px;background:#fffaf1;color:#423f32}
-.town-work {display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(270px,76dvh,510px);max-height:calc(100dvh - 16px)}
+.town-dialog#dialog {width:min(880px,calc(100vw - 12px));max-width:100%;max-height:calc(100dvh - 10px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:2px solid #c7b793;border-radius:20px;background:#fffaf1;color:#423f32}
+.town-work {display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(300px,86dvh,680px);max-height:calc(100dvh - 16px)}
 .town-work header {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 4px 16px;background:#faf3df;border-bottom:1px solid #d9caab}
 .town-work header h2 {margin:0;font-size:clamp(20px,4vmin,27px)}
 .town-work header button {width:46px;height:44px;border:1px solid #c9bc9d;background:#fffdf5;border-radius:13px;font-size:28px;line-height:1}
 .town-board {overscroll-behavior:contain;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;min-height:0;isolation:isolate;background-size:cover;background-position:center}
 .town-hint {display:flex;gap:9px;align-items:center;margin:6px 4px 0;padding:4px 13px;background:#fffbf0ee;border:1px solid #d5c3a7;border-radius:28px;color:#463d2a;font-weight:750;font-size:clamp(16px,3vmin,21px)}
 .town-beads {display:inline-flex;gap:4px}.town-beads i {width:9px;height:9px;border-radius:50%;border:1px solid #9d9c85;background:#e6e1d1}.town-beads .filled {background:#799b76}
-.town-stage {width:100%;height:100%;min-height:0;display:grid;place-items:center}
-.town-object {display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;padding:5px 18px;max-height:96%;min-width:94px;border-radius:24px;background:#fffaf0e8;box-shadow:0 3px 11px #54412429}
+.town-stage {position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.town-stage::after {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 64px #5b3a1a24;z-index:3}
+.town-object {position:relative;display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;padding:8px 20px;max-height:96%;min-width:94px;border-radius:50%;background:radial-gradient(ellipse at 50% 58%,#fffdf5f2 0 44%,#fff8e8cc 60%,#fff8e800 74%);box-shadow:none}
 .town-object i,.town-card i,.town-path,.crafted {font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal}
 .town-object i {font-size:clamp(44px,13vmin,94px);line-height:1.12}
 .town-object strong {font-size:clamp(16px,3vmin,22px);line-height:1.2}
 .town-tray {display:flex;align-items:stretch;justify-content:center;gap:clamp(4px,1.3vw,12px);padding:7px;background:#fffbf2}
 .town-tray:empty {padding:0}
-.town-card {flex:1 1 0;max-width:165px;min-width:0;min-height:58px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:5px 2px;border:2px solid #d5c2a1;border-radius:16px;background:#fff9e8;color:#4a4234;line-height:1.15}
-.town-card i {font-size:clamp(30px,7vmin,53px);line-height:1.15}
-.town-card b {font-size:clamp(16px,3vmin,21px)}
+.town-card {flex:1 1 0;max-width:180px;min-width:0;min-height:62px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:6px 2px;border:2px solid #d5c2a1;border-radius:16px;background:#fff9e8;color:#4a4234;line-height:1.15}
+.town-card i {font-size:clamp(32px,7.4vmin,60px);line-height:1.15}
+.town-card b {font-size:clamp(16px,3.2vmin,22px)}
 .town-card small {position:absolute;right:3px;top:2px;font-weight:700;font-size:13px;background:#fff8df;padding:2px 4px;border-radius:8px}
 .town-card:disabled {opacity:.55}
 .town-work button:focus-visible,.room-choices button:focus-visible {outline:3px solid #326b64;outline-offset:-3px}
@@ -38,10 +39,10 @@
 .stop-0,.step-1 {left:18%;top:68%}.stop-1,.step-2 {left:50%;top:27%}.stop-2 {left:83%;top:57%}
 .path-player {left:6%;top:35%;font-size:clamp(31px,7vmin,50px);filter:drop-shadow(1px 2px 2px #fff)}
 .path-player.step-1 {left:18%;top:30%}.path-player.step-2 {left:49%;top:68%}
-.crafted {position:relative;width:min(250px,70%);height:clamp(90px,23vmin,165px);margin:auto;overflow:hidden;background:linear-gradient(155deg,#fff8de,#edd7b6);border:3px solid #fff7df;box-shadow:0 3px 10px #68543235;border-radius:18px}
+.crafted {position:relative;width:min(430px,74%);height:clamp(120px,34vmin,260px);margin:auto;overflow:hidden;background:linear-gradient(155deg,#fff8de,#edd7b6);border:3px solid #fff7df;box-shadow:0 3px 10px #68543235;border-radius:18px}
 .crafted span,.crafted i {position:absolute;transform:translate(-50%,-50%);font-style:normal;line-height:1}
 .crafted span {left:50%;top:70%;font-size:clamp(38px,10vmin,72px)}
-.crafted i {font-size:clamp(28px,7vmin,46px)}.crafted .piece-0 {left:29%;top:43%;rotate:-7deg}.crafted .piece-1 {left:51%;top:26%}.crafted .piece-2 {left:72%;top:43%;rotate:8deg}
+.crafted i {font-size:clamp(34px,9vmin,60px)}.crafted .piece-0 {left:29%;top:43%;rotate:-7deg}.crafted .piece-1 {left:51%;top:26%}.crafted .piece-2 {left:72%;top:43%;rotate:8deg}
 .crafted:is([data-craft=bookmark],[data-craft=stampPrint],[data-craft=petalPrint],[data-craft=brickPattern]) {background:repeating-linear-gradient(0deg,#efe2c9 0 19px,#f5ead5 20px 21px)}
 .craft-collection {grid-template-columns:repeat(2,minmax(0,1fr))}.craft-card {padding:4px;background:#fff8e8;border:1px solid #cabe9e;border-radius:12px;color:#514631}
 .craft-card .crafted {width:100%;height:70px;box-shadow:none}.craft-card .crafted i {font-size:24px}.craft-card .crafted span {font-size:34px}
