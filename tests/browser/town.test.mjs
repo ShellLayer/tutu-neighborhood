@@ -452,6 +452,7 @@ test('the saved outfit follows the child through both beds, the mirror, and a re
   const wearsLook=async()=>{
     const portrait=p.locator('dialog[open] .tutu-portrait image')
     assert.equal(await portrait.getAttribute('href'),look)
+    await portrait.waitFor({state:'visible'})
     assert.ok((await portrait.boundingBox()).width>60)
   }
   await visit(p,'home');await select(p,'home',2);await game(p,'washFace')
