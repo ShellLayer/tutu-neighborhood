@@ -4,6 +4,7 @@ import { itemNames, type ClawPrize } from './state'
 import type { Cue } from './voice'
 import { spriteAt, type ToyItem } from './picnic-art'
 import {earnCoinsButton,refundCoins,spendCoins,walletBalance,walletPrices} from './wallet'
+import { popIn } from './motion'
 
 type Game = 'clawGame' | 'skateGame'
 type Hooks = { voice:(cue:Cue)=>void; bell:()=>void; prize:(prize:ClawPrize)=>boolean; lap:()=>void }
@@ -94,6 +95,7 @@ export function openArcade(dialog:HTMLDialogElement,game:Game,hooks:Hooks):()=>v
     done=true
     const result=node('.arc-result')
     result.hidden=false;result.innerHTML=sticker(key,58)+`<b>${label}</b>`
+    popIn(result,.9)
     node('.arc-controls').innerHTML=button('again',claw?'再抓一次':'再滑一圈',icon('replay',24),true)+button('exit','好了',icon('check',23))
     node<HTMLButtonElement>('[data-arc="again"]').focus({preventScroll:true})
   }

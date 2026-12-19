@@ -3,6 +3,8 @@ import {tapNote} from './music'
 import {bindSwirlBowl} from './tactile'
 import {bindDragToTargets, bindPathTrace} from './gesture'
 import { shopArt } from './shop-art'
+import { popIn } from './motion'
+import { spawnBurst } from './tactile'
 import type {Cue} from './voice'
 
 export type PrepJob='train'|'boat'|'balloon'|'windmill'|'beacon'
@@ -67,7 +69,11 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   const cleanup=()=>{controller.abort();window.clearTimeout(renderTimer)}
   const complete=()=>{
     if(finished)return
-    finished=true;playFoley('sparkle',options.sound());cleanup();options.onComplete()
+    finished=true
+    playFoley('sparkle',options.sound())
+    const box=host.getBoundingClientRect()
+    spawnBurst(host.closest<HTMLElement>('dialog')??host,box.left+box.width/2,box.top+Math.min(130,box.height/2),'sparkle')
+    cleanup();options.onComplete()
   }
   const sceneId=definition.id==='boat-route'||definition.id==='balloon-stars'?definition.id+'-play':definition.id
   const scene=(content:string)=>`<div class="prep-scene" style="background-image:url('${prepImage(sceneId)}')">${content}</div>`
@@ -80,6 +86,7 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     </div>`
     host.querySelector<HTMLButtonElement>('.prep-hear')!.addEventListener('click',()=>options.voice(definition.cue),{signal:controller.signal})
     host.querySelector<HTMLButtonElement>('.prep-early')!.addEventListener('click',complete,{signal:controller.signal})
+    popIn(host.querySelector('.prep-play-area')??host,.985)
   }
   const retry=(button:HTMLButtonElement)=>{
     button.classList.remove('scene-nope');void button.offsetWidth;button.classList.add('scene-nope')

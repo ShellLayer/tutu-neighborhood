@@ -1,5 +1,6 @@
 import type { FoleyKind } from './foley'
 import type { Point } from './state'
+import { spawnBurst } from './tactile'
 
 type Foley = (kind: FoleyKind) => void
 
@@ -30,6 +31,7 @@ export function bindDragToTargets(options: {
   targetsSelector: string
   signal: AbortSignal
   foley?: Foley
+  burst?: boolean
   idAttribute?: 'town' | 'studio' | 'toy'
   onDrop: (id: string, target: string, clientX: number, clientY: number) => void
 }) {
@@ -108,6 +110,10 @@ export function bindDragToTargets(options: {
     if (hot) {
       foley?.('snap')
       haptic()
+      if (options.burst !== false) {
+        const host = root.closest<HTMLElement>('dialog') ?? root
+        spawnBurst(host, event.clientX, event.clientY, 'sparkle')
+      }
       onDrop(current.id, hot.dataset.drop ?? hot.dataset.town ?? '', event.clientX, event.clientY)
     }
   }
@@ -188,7 +194,14 @@ export function bindPathTrace(options: {
       reached = spot.progress
       onProgress(reached, spot.point)
       stops.forEach((at, index) => {
-        if (reached >= at && !reachedStops.has(index)) { reachedStops.add(index); haptic(); onReach?.(index) }
+        if (reached >= at && !reachedStops.has(index)) {
+          reachedStops.add(index)
+          haptic()
+          const box = surface.getBoundingClientRect()
+          const host = surface.closest<HTMLElement>('dialog') ?? surface
+          spawnBurst(host, box.left + spot.point[0] / 100 * box.width, box.top + spot.point[1] / 100 * box.height, 'sparkle')
+          onReach?.(index)
+        }
       })
     }
   }, { signal })
@@ -238,7 +251,13 @@ export function bindPour(options: {
     if (lastTime && over(lastX, lastY)) amount = Math.min(1, amount + (time - lastTime) / 900)
     lastTime = time
     onPour(amount)
-    if (amount >= 1) { active = false; onComplete(); return }
+    if (amount >= 1) {
+      active = false
+      const box = target.getBoundingClientRect()
+      spawnBurst(target, box.left + box.width / 2, box.top + box.height / 2, 'bubble')
+      onComplete()
+      return
+    }
     frame = requestAnimationFrame(tick)
   }
   handle.addEventListener('pointerdown', event => {
@@ -314,7 +333,12 @@ export function bindStretch(options: {
       lastSoundAmount = amount
       foley?.('fabric')
     }
-    if (amount >= 1) { active = false; onComplete() }
+    if (amount >= 1) {
+      active = false
+      const box = handle.getBoundingClientRect()
+      spawnBurst(handle, box.left + box.width / 2, box.top + box.height / 2, 'sparkle')
+      onComplete()
+    }
   }, { signal })
   const release = (event: PointerEvent) => {
     if (!active || event.pointerId !== pointerId) return

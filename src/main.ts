@@ -62,6 +62,7 @@ import {isPlaytimeBlocked,mountPlaytimeGuard} from './playtime-guard'
 import {formatPlaytime} from '../shared/playtime.mjs'
 import {playFoley} from './foley'
 import {bindDragToTargets} from './gesture'
+import {installInteractionMotion,popIn,pulse} from './motion'
 
 const app=document.querySelector<HTMLElement>('#app')!, dialog=document.querySelector<HTMLDialogElement>('#dialog')!
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
@@ -248,7 +249,7 @@ function setupDemo(){
   }
   svg.addEventListener('click',event=>{
     const hit=(event.target as Element).closest<SVGGElement>('[data-pin]')
-    if(hit){clickPin(hit.dataset.pin as Place);return}
+    if(hit){pulse(hit);clickPin(hit.dataset.pin as Place);return}
     const matrix=svg.getScreenCTM();if(!matrix)return
     const worldPoint=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()),point:Point=[worldPoint.x,worldPoint.y]
     if(screen==='setup')pick(point)
@@ -608,6 +609,7 @@ function showRound(hint=false) {
   const buttons=dialog.querySelectorAll<HTMLButtonElement>('[data-toy],.table-cta')
   const focus=[...buttons].find(button=>button.dataset.toy===previous)||buttons[0]
   focus?.focus({preventScroll:true})
+  if(round.picks.length===3)popIn(dialog.querySelector('.table-picture')??dialog,.96)
 }
 function startRound(place:Round['place']) {
   stopSong();keys.clear()
@@ -997,6 +999,7 @@ function offerInvite(incoming:ReturnType<typeof takeInvite>){
     '<div class="dialog-buttons">'+button('accept-family-link','使用这五个入口','btn primary')+button('close','保留当前设置','btn secondary')+'</div>')
 }
 async function boot(){
+  installInteractionMotion()
   progress=await openProgress(slot=>{
     const oldMap=JSON.stringify([pins(),mode==='demo'?save.demoRoads:null])
     Object.assign(save.life,slot.save.life)

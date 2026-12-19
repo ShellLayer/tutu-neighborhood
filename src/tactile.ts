@@ -9,6 +9,7 @@ const haptic = (pattern: number | number[] = 8) => {
 
 export function spawnBurst(container: HTMLElement, clientX: number, clientY: number, kind: BurstKind = 'sparkle') {
   if (reducedMotion()) return
+  if (getComputedStyle(container).position === 'static') container.style.position = 'relative'
   const rect = container.getBoundingClientRect()
   const originX = clientX - rect.left
   const originY = clientY - rect.top
@@ -51,6 +52,7 @@ export function bindDragToZone(options: {
   targetSelector: string
   signal: AbortSignal
   foley?: (kind: FoleyKind) => void
+  burst?: boolean
   onDrop: (id: string, clientX: number, clientY: number) => void
 }) {
   const { root, sourcesSelector, targetSelector, signal, foley, onDrop } = options
@@ -136,6 +138,10 @@ export function bindDragToZone(options: {
     if (inDropZone(event.clientX, event.clientY)) {
       foley?.('snap')
       haptic()
+      if (options.burst !== false) {
+        const host = root.closest<HTMLElement>('dialog') ?? root
+        spawnBurst(host, event.clientX, event.clientY, 'sparkle')
+      }
       onDrop(drag.id, event.clientX, event.clientY)
     }
   }
@@ -193,6 +199,7 @@ export function bindPullUp(options: {
       applyProgress(1)
       foley?.('fabric')
       haptic()
+      spawnBurst(sheet, event.clientX, event.clientY, 'sparkle')
       onComplete(event.clientX, event.clientY)
     }
   }, { signal })
@@ -269,6 +276,7 @@ export function bindSlideCurtain(options: {
       apply(1)
       foley?.('fabric')
       haptic()
+      spawnBurst(curtain, event.clientX, event.clientY, 'sparkle')
       onComplete(event.clientX, event.clientY)
     }
   }, { signal })
@@ -435,6 +443,7 @@ export function bindSwirlBowl(options: {
     if (accumulated >= 3.6) {
       accumulated = 0
       foley?.('swirl')
+      spawnBurst(bowl, event.clientX, event.clientY, 'sparkle')
       onStep(event.clientX, event.clientY)
     }
   }, { signal })

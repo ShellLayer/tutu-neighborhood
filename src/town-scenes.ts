@@ -37,7 +37,7 @@ export function makeArt(t:TownTable,key:Key){
     }
   })
   bindDragToTargets({root:t.root,sourcesSelector:'button[data-town="0"],button[data-town="1"],button[data-town="2"]',
-    targetsSelector:'.art-slot',signal:t.signal,foley:t.foley,
+    targetsSelector:'.art-slot',signal:t.signal,foley:t.foley,burst:false,
     onDrop:(id,target,x,y)=>place(Number(target.slice(4)),Number(id),{x,y})})
 }
 

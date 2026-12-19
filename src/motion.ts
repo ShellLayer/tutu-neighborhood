@@ -1,6 +1,7 @@
 // Small motion layer built on the Web Animations API and CSS `linear()`
 // springs. It gives every toy the same physical feel without pulling a
 // runtime into the first bundle.
+import { spawnBurst, type BurstKind } from './tactile'
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const supportsLinear = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timing-function', 'linear(0, 1)')
@@ -37,6 +38,11 @@ export function bounce(element: Element, height = 10) {
   )
 }
 
+export function pulse(element: Element) {
+  if (reducedMotion() || !element.animate) return
+  element.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })
+}
+
 export function shake(element: Element) {
   if (reducedMotion() || !element.animate) return
   element.animate(
@@ -63,6 +69,62 @@ export function celebrate(element: Element) {
       ],
       { duration: 520, delay: index * 45, easing: spring() },
     )
+  })
+}
+
+const feedbackSelector = '[data-town],[data-studio],[data-toy],[data-arc],[data-hit],.story-opt,.table-cta,.family-seat,.guest-plate'
+const feedbackRoot = '.town-dialog,.studio-dialog,.activity-dialog,.arc-dialog,.fat-bunny-dialog'
+const openFeedbackRoot = '.town-dialog[open],.studio-dialog[open],.activity-dialog[open],.arc-dialog[open],.fat-bunny-dialog[open]'
+
+function burstKind(target: Element, host: Element): BurstKind {
+  const game = target.closest('[data-town-game]')?.getAttribute('data-town-game')
+    ?? host.querySelector('[data-town-game]')?.getAttribute('data-town-game') ?? ''
+  if (/sand|dig|fossil/.test(game)) return 'sand'
+  if (/wash|bath|bubble|pond|duck|fish|water|reef/.test(game)) return 'bubble'
+  if (/tea|heart|hug|share|bear|brave/.test(game)) return 'heart'
+  return 'sparkle'
+}
+
+export function installInteractionMotion() {
+  let pressed: { target: HTMLElement; animation: Animation } | undefined
+  const release = () => {
+    const current = pressed
+    pressed = undefined
+    if (!current) return
+    current.animation.cancel()
+    if (!current.target.isConnected || reducedMotion()) return
+    current.target.animate(
+      [{ scale: '.96' }, { scale: '1' }],
+      { duration: 220, easing: spring() },
+    )
+  }
+  document.addEventListener('pointerdown', event => {
+    if (reducedMotion() || event.button !== 0) return
+    const target = (event.target as Element).closest<HTMLElement>('button')
+    if (!target || target.matches(':disabled')) return
+    release()
+    const animation = target.animate(
+      [{ scale: '1' }, { scale: '.96' }],
+      { duration: 100, easing: 'ease-out', fill: 'forwards' },
+    )
+    pressed = { target, animation }
+  }, { passive: true, capture: true })
+  document.addEventListener('pointerup', release, true)
+  document.addEventListener('pointercancel', release, true)
+  window.addEventListener('blur', release)
+
+  document.addEventListener('click', event => {
+    const target = (event.target as Element).closest<HTMLElement>(feedbackSelector)
+    if (!target || target.matches(':disabled')) return
+    const host = target.closest<HTMLElement>(feedbackRoot) ?? document.querySelector<HTMLElement>(openFeedbackRoot)
+    if (!host || reducedMotion()) return
+    const key = target.dataset.town ?? target.dataset.studio ?? target.dataset.toy ?? target.dataset.arc ?? target.dataset.hit
+    const fresh = key ? host.querySelector<HTMLElement>(`[data-town="${key}"],[data-studio="${key}"],[data-toy="${key}"],[data-arc="${key}"],[data-hit="${key}"]`) : undefined
+    bounce(fresh ?? target, 3)
+    const box = (fresh ?? target).getBoundingClientRect()
+    const x = event.clientX || box.left + box.width / 2
+    const y = event.clientY || box.top + box.height / 2
+    spawnBurst(host, x, y, burstKind(target, host))
   })
 }
 

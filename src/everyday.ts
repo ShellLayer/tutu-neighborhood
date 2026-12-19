@@ -69,6 +69,7 @@ function sleepGame(t:TownTable,nap:boolean){
       targetSelector:'.sleep-drop-zone',
       signal:t.stepSignal(),
       foley:t.foley,
+      burst:false,
       onDrop:(id,x,y)=>pickCompanion(id,x,y),
     })
   }
@@ -311,6 +312,7 @@ function eggKitchen(t:TownTable){
         targetSelector:'.pot-drop-zone',
         signal:t.stepSignal(),
         foley:t.foley,
+        burst:false,
         onDrop:(id,x,y)=>addIngredient(id,x,y),
       })
     }
