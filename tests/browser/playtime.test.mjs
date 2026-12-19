@@ -16,7 +16,7 @@ before(async()=>{
 after(async()=>{await browser?.close();await server?.close()})
 const button=(p,name)=>p.getByRole('button',{name,exact:true})
 
-test('five idle minutes pause the clock and are given back',async t=>{
+test('one idle minute pauses the clock and is given back',async t=>{
   const ctx=await browser.newContext({hasTouch:true,locale:'zh-CN',reducedMotion:'reduce',viewport:{width:390,height:844}})
   t.after(()=>ctx.close())
   await ctx.addInitScript(()=>{
@@ -29,14 +29,14 @@ test('five idle minutes pause the clock and are given back',async t=>{
   await p.waitForTimeout(800)
   const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tutu-neighborhood.playtime.v1')))
   const before=await read()
-  await p.evaluate(()=>window.__playtimeTest.advance(300))
+  await p.evaluate(()=>window.__playtimeTest.advance(60))
   const counted=await read()
-  assert.ok(counted.remaining<before.remaining-290)
-  await p.evaluate(()=>window.__playtimeTest.idle(301000))
+  assert.ok(counted.remaining<before.remaining-50)
+  await p.evaluate(()=>window.__playtimeTest.idle(61000))
   await p.evaluate(()=>window.__playtimeTest.tick())
   await p.waitForTimeout(300)
   const paused=await read()
-  assert.ok(paused.remaining>=599,'the five idle minutes are refunded')
+  assert.ok(paused.remaining>=599,'the idle minute is refunded')
   assert.match(await p.locator('.playtime-notice').innerText(),/暂停/)
   await p.mouse.click(200,400)
   await p.waitForTimeout(700)

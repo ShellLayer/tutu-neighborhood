@@ -1,6 +1,6 @@
 export const playtimeChoices=[10,15,20,30,45,60,0]
 export const BREAK_SECONDS=300
-export const IDLE_PAUSE_SECONDS=300
+export const IDLE_PAUSE_SECONDS=60
 
 export function normalizePlaytime(value,now=Date.now()){
   const minutes=playtimeChoices.includes(value?.minutes)?value.minutes:0

@@ -151,7 +151,9 @@ export function mountPlaytimeGuard(options:{openParent:(onDone:()=>void)=>void;v
     if(pausedByIdle){
       pausedByIdle=false
       hideIdleChip()
-      warnBeforeEnd(loadPlaytime())
+      const state=loadPlaytime()
+      warnBeforeEnd(state)
+      if(state.startedAt&&!state.breakStartedAt&&state.remaining<=WARN_SECONDS&&!idleChip)showIdleChip('还有两分钟，慢慢收尾哦')
     }
   }
   for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'])document.addEventListener(type,markInput,{passive:true,capture:true})

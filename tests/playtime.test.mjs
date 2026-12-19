@@ -42,7 +42,7 @@ test('an unfinished break cannot be bypassed by reloading or changing its counte
   assert.equal(done.startedAt,1000)
 })
 
-test('five idle minutes are given back when the pause begins',()=>{
+test('idle time is given back when the pause begins',()=>{
   let state=beginPlaytime(normalizePlaytime({minutes:15}),1000)
   state=tickPlaytime(state,120,121000)
   assert.equal(state.remaining,780)
