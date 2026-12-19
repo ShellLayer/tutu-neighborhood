@@ -8,8 +8,9 @@ import { between, distance } from './roads'
 import type { Memories, Place, Point } from './state'
 
 
-const imageFrom = async (url:string) => {
+const imageFrom = async (url:string, priority=false) => {
   const image = new Image()
+  if (priority) image.fetchPriority = 'high'
   image.src = url
   await image.decode()
   return image
@@ -47,7 +48,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   const {choices, name, reference} = interiors[id][part]
   const toyKeys = [...new Set([...choices.map(c=>c.key), 'basket', 'bear', 'star'])]
   const [backdrop, person, ...toys] = await Promise.all([
-    imageFrom(roomImage(id,part)), imageFrom(actorImage()),
+    imageFrom(roomImage(id,part), true), imageFrom(actorImage()),
     ...toyKeys.map(key => imageFrom(artPath(key)??svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">'+stickerInk(key)+'</svg>')))
   ])
   if (!element.isConnected) throw Error('房间已切换')
