@@ -77,8 +77,8 @@
 .touch-piece>.tour-art,.touch-piece>.picnic-item {width:100%;height:100%;max-height:100%}
 .town-tray>.touch-piece {width:min(17%,103px);height:clamp(55px,13vh,106px);padding:4px}
 .grain-spots {position:absolute;left:4%;top:28%;width:92%;height:72%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));justify-items:center;align-items:center}
-.seed {border:3px dashed #ffedaf;background:#ffe2a23b;box-shadow:0 3px 12px #5339144a;width:59%;height:63%;border-radius:50%;padding:2%}
-.seed img {opacity:.62}
+.seed {border:2px dashed #e8c98acc;background:radial-gradient(ellipse at 50% 60%,#f7e6bd73 0 38%,transparent 72%);box-shadow:none;width:59%;height:63%;border-radius:50%;padding:2%}
+.seed img {opacity:.88;filter:drop-shadow(0 2px 2px #5b432640)}
 .seed.fed {background:transparent;border-color:transparent;box-shadow:none}
 .seed.fed img {opacity:1;scale:.72}
 .flock {position:absolute;width:17%;height:28%;pointer-events:none;translate:-50% -50%;scale:var(--face) 1;filter:drop-shadow(0 6px 4px #50392550)}

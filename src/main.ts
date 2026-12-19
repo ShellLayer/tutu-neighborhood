@@ -179,7 +179,7 @@ dialog.addEventListener('cancel',dismissRound)
 dialog.addEventListener('close',()=>{if(!dialog.open){dismissRound();void progress?.refresh();if(!isEyeFrozen()&&!document.hidden)resumeEyeShift()}})
 dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)close()}})
 function header(){
-  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长设置</div><div class="bar-tools">'+button('family',icon('lock',15)+'家长设置','quiet small','aria-label="家长设置"')+button('family-places','家庭入口','quiet small')+button('map-options','地图选项','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
+  return '<header class="topbar"><div class="frame bar-inner"><div class="brand"><img src="'+import.meta.env.BASE_URL+'bunny.svg" width="42" height="42" alt=""><b>兔兔漫游记</b></div><div class="parent-label">'+icon('lock',15)+' 家长</div><div class="bar-tools">'+button('family',icon('lock',15)+'家长设置','quiet small','aria-label="家长设置"')+button('family-places','家庭入口','quiet small')+button('map-options','地图选项','quiet small')+button('help',icon('guide',18)+'帮助','quiet small')+'</div></div></header>'
 }
 function stageCard(childView=false){
   if(screen==='room')return '<div class="room-window" id="room-surface" data-part="'+roomPart+'"><div class="loading">'+sticker(roomId,66)+'</div></div>'
