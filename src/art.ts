@@ -35,6 +35,7 @@ const drawings: Record<string,string> = {
   leaf:'<path d="M20 3Q6 2 5 11c-1 8 8 10 12 4q3-5 3-12ZM4 21l10-12"/>',
   door:'<path d="M4 21h16M6 21V3h12v18M9 20V6l6-1v15m-2-7h.1"/>',
   car:'<path d="m3 13 3-6h10l4 6m-17 0h18v6H3Zm3 6v2m12-2v2m-13-6h2m10 0h2"/>'
+  ,trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6m4-6v6"/>'
 }
 export function icon(name: string, size=20) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.star)+'</svg>'

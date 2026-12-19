@@ -10,6 +10,7 @@ import { classPhoto } from './class-photo'
 import { playFoley } from './foley'
 import { bindDragToTargets } from './gesture'
 import { toySceneURL, type ToyTheme } from './toy-scene'
+import { shopArt } from './shop-art'
 
 const titles={draw:'小小画室',blocks:'我的积木',fridge:'冰箱上的礼物',read:'兔兔绘本屋',listenMusic:'兔兔点唱机',
   picnic:'和小熊野餐',classPhoto:'兔兔照相馆',table:'一起摆筷子',bun:'小小面包店',tomato:'称番茄',greens:'称青菜'}
@@ -19,17 +20,30 @@ const studioThemes:Record<StudioKey,ToyTheme>={
   draw:'gallery',blocks:'home',fridge:'home',read:'shop',listenMusic:'home',picnic:'park',
   classPhoto:'school',table:'kitchen',bun:'shop',tomato:'market',greens:'market'
 }
+const studioHints:Record<StudioKey,string>={
+  draw:'选一种颜色，在纸上画一画',
+  blocks:'把下面的积木拖到格子里',
+  fridge:'挑一张画，拖到冰箱上',
+  read:'选一本故事书，点图翻页',
+  listenMusic:'点一张唱片，就能听歌',
+  picnic:'把好吃的拖到餐盘里',
+  classPhoto:'摆好姿势，拍一张照片',
+  table:'把筷子拖到碗边',
+  bun:'把面包拖到烤箱里',
+  tomato:'把番茄拖到秤上',
+  greens:'把青菜拖到秤上',
+}
 export function openStudio(dialog:HTMLDialogElement,key:StudioKey,actions:StudioActions){
   const controller=new AbortController(), signal=controller.signal
   dialog.classList.add('studio-dialog')
   dialog.setAttribute('aria-label',titles[key])
-  dialog.innerHTML=`<section class="workshop" data-studio-room="${key}"><header>${sticker(key,40)}<h2>${titles[key]}</h2><button type="button" class="studio-ear" data-action="guide-hear" aria-label="听玩法">👂</button><button type="button" data-action="close" class="studio-close" aria-label="收起来">${icon('close',24)}</button></header><div class="studio-body"></div></section>`
+  dialog.innerHTML=`<section class="workshop" data-studio-room="${key}"><header>${sticker(key,40)}<h2>${titles[key]}</h2><button type="button" class="studio-ear" data-action="guide-hear" aria-label="听玩法">${shopArt('ear')}</button><button type="button" data-action="close" class="studio-close" aria-label="收起来">${icon('close',24)}</button></header><div class="studio-body"><p class="studio-hint" role="status">${studioHints[key]}</p><div class="studio-stage"></div></div></section>`
   const shell=dialog.querySelector<HTMLElement>('.workshop')!
-  shell.style.backgroundImage='linear-gradient(#fffaf1d9,#fffaf1e6),url("'+toySceneURL(studioThemes[key])+'")'
+  shell.style.backgroundImage='linear-gradient(#fffaf1b8,#fffaf1d2),url("'+toySceneURL(studioThemes[key])+'")'
   shell.style.backgroundSize='cover'
   shell.style.backgroundPosition='center'
   if(!dialog.open)dialog.showModal()
-  const body=dialog.querySelector<HTMLElement>('.studio-body')!
+  const body=dialog.querySelector<HTMLElement>('.studio-stage')!
   const table:Table={...actions,body,signal,clicks(run){
     body.addEventListener('click',event=>{
       const button=(event.target as Element).closest<HTMLButtonElement>('button[data-studio]')
@@ -146,8 +160,8 @@ function blocks(t:Table){
   let piece=blockPieces[0]
   const tools=[...blockPieces,'remove']
   t.body.innerHTML=`<div class="block-board">${board.map((_,i)=>control('cell'+i,'放积木','')).join('')}</div>
-    <div class="block-pieces">${tools.map(key=>control(key,toyNames[key]||'拿走',key==='remove'?'⌫':woodBlock(key,'width="44" height="44"'),`aria-pressed="${key===piece}"`)).join('')}</div>
-    <div class="studio-actions">${control('undo','撤一步','↶','disabled')}${control('done','搭好了',sticker('blocks',32)+'搭好了','class="studio-ok"')}</div>`
+    <div class="block-pieces">${tools.map(key=>control(key,toyNames[key]||'拿走',key==='remove'?icon('trash',24):woodBlock(key,'width="44" height="44"'),`aria-pressed="${key===piece}"`)).join('')}</div>
+    <div class="studio-actions">${control('undo','撤一步',icon('replay',22),'disabled')}${control('done','搭好了',sticker('blocks',32)+'搭好了','class="studio-ok"')}</div>`
   const cells=[...t.body.querySelectorAll<HTMLButtonElement>('.block-board button')]
   const firstPiece=t.body.querySelector('.block-pieces button')!
   firstPiece.setAttribute('data-suggest','')
@@ -218,10 +232,13 @@ function gifts(t:Table){
       t.body.insertAdjacentHTML('beforeend','<p class="short-line">贴好啦！</p>'+(drawings.length?'<div class="studio-actions">'+control('more','再送一张',sticker('bag',32)+'再送一张','class="studio-ok"')+'</div>':''))
     }
     if(life.album.length)t.body.insertAdjacentHTML('beforeend','<div class="studio-actions">'+control('album','翻相册',sticker('album',38)+'翻相册','class="studio-ok"')+'</div>')
-    if(!drawings.length&&!pictures)t.body.insertAdjacentHTML('beforeend','<p class="short-line">去幼儿园画画、拍照吧</p>')
+    if(!drawings.length&&!pictures)t.body.insertAdjacentHTML('beforeend',
+      '<p class="short-line">冰箱上还空着，去幼儿园画一张吧</p>'+
+      (t.travel?'<div class="studio-actions">'+control('go-draw','去幼儿园画画',sticker('draw',30)+'去画画','class="studio-ok"')+'</div>':''))
   }
   gallery();t.voice(life.bag.drawing||life.photos.length?'giftPick':life.fridge||life.fridgePhoto?'seePic':'needPic')
   t.clicks(key=>{
+    if(key==='go-draw'){t.travel?.('school',0);return}
     if(key==='album'){openAlbum(life.album.length-1);return}
     if(key==='older'||key==='newer'){openAlbum(page+(key==='older'?-1:1));return}
     if(key==='more'||key==='fridge'){gallery();return}
@@ -250,3 +267,4 @@ function gifts(t:Table){
     saveCreation(t,()=>{sending=false;gallery(true);t.voice(cue)})
   }
 }
+

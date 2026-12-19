@@ -96,6 +96,9 @@
 .quilt-2 .blanket-edge {filter:hue-rotate(119deg)}
 .lights-out .blanket-edge {box-shadow:inset 0 0 60px #3f3d785e}
 .sleep-zzz,.rise-sun,.clean-glow {position:absolute;right:9%;top:12%;font-size:clamp(32px,6vw,70px);font-weight:bold;color:#fff8be;filter:drop-shadow(0 3px 6px #27155c);animation:sway 2.5s ease-in-out infinite}
+.clean-glow {display:grid;place-items:center;width:1.4em;height:1.4em}
+.clean-spark {display:block;width:1em;height:1em;background:linear-gradient(160deg,#fffbe0,#ffd54a);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 7px #ffcf3d)}
+.smudge .clean-spark {width:1.15em;height:1.15em}
 .dream-star {width:15%;height:26%;border-radius:50%;background:#41336977;font-size:clamp(23px,6vmin,55px)}
 .dream-star:disabled {background:#fff4d9da}
 .dream-star.star-0 {left:5%;top:4%}.dream-star.star-1 {right:6%;top:9%}.dream-star.star-2 {right:15%;bottom:9%}

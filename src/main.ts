@@ -29,7 +29,7 @@ import { browserKey, currentService, customService, defaultService, normalizedSe
 import { between, distance, findPath, manualStep, meters, nearest, neighborhood, travel } from './roads'
 import { cheer, interiors, spotMatches, type RoomAction } from './indoors'
 import { changeBack, outfitIsSaved, takeDeparture } from './travel-outfit'
-import { visitGame } from './visiting-games'
+import { preloadVisit, visitGame } from './visiting-games'
 import { acceptPin, choosePin, confirmed, doActivity, finishRound, fresh, ids, allPlaces, outingIds, itemNames, note, places, winClawPrize, type Mode, type Place, type Point, type Item } from './state'
 import { craftPicture } from './town-table'
 import { pictureGames, isTownGame, type TownKey } from './town-games'
@@ -555,6 +555,8 @@ async function startRoom(version:number,firstGame?:TownKey){
     })
     if(version!==epoch){opened.destroy();return}
     room=opened;renderPanel()
+    if(roomId==='home'&&roomPart===1)preloadVisit('wardrobe',save.sound)
+    else if(roomId==='school'&&roomPart===0)preloadVisit('poetry',save.sound)
     if(firstGame&&!dialog.open)play(firstGame)
   }catch{if(version===epoch)el('room-surface').innerHTML='<div class="map-empty">'+sticker('home',65)+button('retry-room','再开门','btn primary compact')+'</div>'}
 }
@@ -576,7 +578,7 @@ function travelTo(target:Place,part:number,firstGame?:TownKey){
   leaveRoom()
   arrivalRoom={place:target,part,play:firstGame};void go(target)
 }
-function play(choice:RoomAction){
+function play(choice:RoomAction, hurry=false){
   if(!room||screen!=='room')return
   let key=choice
   if(key==='meal'){
@@ -588,7 +590,7 @@ function play(choice:RoomAction){
   }
   const index=interiors[roomId][roomPart].choices.findIndex(spot=>spotMatches(spot,key)),version=epoch
   if(index<0)return
-  room.visit(index,()=>{if(version===epoch)act(key)})
+  room.visit(index,()=>{if(version===epoch)act(key)},hurry)
 }
 function showRound(hint=false) {
   if(!round)return
@@ -672,7 +674,8 @@ function act(key:string) {
       life:save.life,voice,sound:()=>save.sound,
       enableSound:()=>{save.sound=true;persist();syncSound()},
       save:()=>{const saved=persist();if(key==='blocks'||key==='fridge'||key==='table')void room?.refresh();return saved},
-      done:(cue,art)=>{close();reward(cue,art)}
+      done:(cue,art)=>{close();reward(cue,art)},
+      travel:(place,part)=>{close();travelTo(place as Place,part)}
     })
     return
   }
@@ -911,7 +914,7 @@ document.addEventListener('click',event=>{
   else if(action==='rooms'&&screen==='room')pop('去哪个房间？',roomChoices(roomId,roomPart))
   else if(action==='switch-room'&&hit.dataset.part!==undefined){if(dialog.contains(hit))close();switchRoom(Number(hit.dataset.part))}
   else if(action==='restore-outfit'&&screen==='room'&&roomId==='home'&&roomPart===1){changeBack();mount()}
-  else if(action==='play')play(hit.dataset.key as RoomAction)
+  else if(action==='play')play(hit.dataset.key as RoomAction,true)
   else if(action==='flavor'){close();play(hit.dataset.key as Cue)}
   else if(action==='place'&&displayedPlaces().includes(id))selectPlace(id)
   else if(action==='result'){const row=searchResults[Number(hit.dataset.index)];if(row){street?.focus(row.point);pick(row.point);el('search-results').replaceChildren();el<HTMLInputElement>('search-word').value=''}}

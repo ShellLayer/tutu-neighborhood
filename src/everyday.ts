@@ -140,7 +140,7 @@ function wash(t:TownTable,brush:boolean){
   t.backdrop(brush?toySceneURL('bathroom'):tourURL('mirror'))
   function surface(working=false){
     const marks=Array.from({length:count},(_,i)=>touch('wipe'+i,brush?'刷刷牙':'擦一擦',
-      clean.has(i)?'✨':'<i></i>','smudge mark-'+i,clean.has(i)||!working)).join('')
+      clean.has(i)?'<span class="clean-spark"></span>':'<i></i>','smudge mark-'+i,clean.has(i)||!working)).join('')
     return '<div class="wash-view '+(brush?'tooth-model':'cheeks')+'">'+(brush?cutout('teeth'):tutuPortrait())+marks+'</div>'
   }
   function scrub(){
@@ -153,7 +153,7 @@ function wash(t:TownTable,brush:boolean){
       t.foley('brush')
       if(t.sound())tapNote('xylophone')
       const btn=t.stage.querySelector<HTMLButtonElement>('button[data-town="'+id+'"]')
-      if(btn){btn.disabled=true;btn.innerHTML='✨';btn.removeAttribute('data-suggest')}
+      if(btn){btn.disabled=true;btn.innerHTML='<span class="clean-spark"></span>';btn.removeAttribute('data-suggest')}
       if(clean.size<count){
         const next=Array.from({length:count},(_,i)=>i).find(i=>!clean.has(i))
         if(next!==undefined)t.stage.querySelector('button[data-town="wipe'+next+'"]')?.setAttribute('data-suggest','')
@@ -166,7 +166,7 @@ function wash(t:TownTable,brush:boolean){
         if(action!=='finishWash')return
         t.foley(brush?'splash':'fabric')
         t.backdrop(tourURL('mirror'))
-        t.finish(brush?'刷出了亮晶晶的小牙':'小脸洗干净啦','<div class="wash-view cheeks">'+tutuPortrait()+'<div class="clean-glow">✨</div></div>','cleanSmile')
+        t.finish(brush?'刷出了亮晶晶的小牙':'小脸洗干净啦','<div class="wash-view cheeks">'+tutuPortrait()+'<div class="clean-glow"><span class="clean-spark"></span></div></div>','cleanSmile')
       })
     }
     t.listen(id=>cleanSpot(id))
@@ -235,7 +235,7 @@ function bubbleBath(t:TownTable){
       }else if(next==='dry'){
         t.foley('fabric')
         t.backdrop(tourURL('mirror'))
-        t.finish('洗完澡，香喷喷','<div class="wash-view cheeks">'+tutuPortrait()+'<div class="clean-glow">✨</div></div>','cleanSmile')
+        t.finish('洗完澡，香喷喷','<div class="wash-view cheeks">'+tutuPortrait()+'<div class="clean-glow"><span class="clean-spark"></span></div></div>','cleanSmile')
       }
     })
   }
@@ -379,3 +379,5 @@ function eggKitchen(t:TownTable){
     }
   })
 }
+
+

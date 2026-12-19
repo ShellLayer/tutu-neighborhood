@@ -30,6 +30,37 @@ type VisitMessage =
   | {type:'tutu:classroom-go';section:Lesson}
   | {type:'tutu:classroom-sound';enabled:boolean}
 
+// The wardrobe and the poetry classroom are separate pages. Starting them while
+// the child is still walking around the room means the wardrobe is usually
+// ready by the time "换装" is tapped.
+let preloaded:{kind:'wardrobe'|'poetry';frame:HTMLIFrameElement;loaded:boolean}|null=null
+function visitURL(kind:'wardrobe'|'poetry',sound:boolean){
+  const url=new URL(kind==='wardrobe'?wardrobe:poetry)
+  url.searchParams.set('tutu',kind==='wardrobe'?'wardrobe':'classroom')
+  url.searchParams.set('sound',sound?'on':'off')
+  if(kind==='wardrobe'){
+    const look=currentLook()
+    url.hash=look?'look='+encodeURIComponent(JSON.stringify(look)):'portrait='+encodeURIComponent(actorImage())
+  }else{
+    url.searchParams.set('poem',lastPoem)
+  }
+  return url
+}
+export function preloadVisit(kind:'wardrobe'|'poetry',sound=true){
+  if(preloaded?.kind===kind)return
+  try{preloaded?.frame.remove()}catch{}
+  const frame=document.createElement('iframe')
+  frame.title=kind==='wardrobe'?'花间小公主衣橱':'古诗小乐园'
+  frame.referrerPolicy='origin'
+  if(kind!=='wardrobe')frame.allow='microphone; autoplay'
+  frame.style.cssText='position:fixed;left:-9999px;top:0;width:420px;height:640px;opacity:0;pointer-events:none;border:0'
+  const entry={kind,frame,loaded:false}
+  frame.onload=()=>{entry.loaded=true}
+  frame.src=visitURL(kind,sound).href
+  document.body.append(frame)
+  preloaded=entry
+}
+
 export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', sound:boolean, close:()=>void,
   dressed:(stay:boolean)=>void, changeSound:(enabled:boolean)=>void) {
   const dress = kind === 'wardrobe'
@@ -90,14 +121,19 @@ export function visitGame(dialog:HTMLDialogElement, kind:'wardrobe'|'poetry', so
     updateVolume()
     if(wear)wear.disabled=true
     retry.hidden=true;status.hidden=false;message.textContent='正在打开…'
-    frame=document.createElement('iframe')
+    const reusable=preloaded?.kind===(dress?'wardrobe':'poetry')?preloaded:null
+    preloaded=null
+    frame=reusable?.frame??document.createElement('iframe')
     frame.title=dress ? '花间小公主衣橱' : '古诗小乐园'
     frame.referrerPolicy='origin'
     frame.inert=true
+    frame.style.cssText=''
     if(!dress)frame.allow='microphone; autoplay'
     const visitingFrame=frame
     frame.onload=()=>greet(visitingFrame)
-    frame.src=url.href;dialog.append(frame)
+    if(!reusable?.loaded)frame.src=url.href
+    dialog.append(frame)
+    if(reusable?.loaded)greet(visitingFrame)
     timer=window.setTimeout(()=>{message.textContent=dress?'衣柜还没打开':'古诗还没打开';retry.hidden=false},8500)
   }
   retry.onclick=load

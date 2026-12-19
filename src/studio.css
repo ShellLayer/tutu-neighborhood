@@ -17,6 +17,9 @@
 }
 .workshop .studio-close {margin-left:auto}
 .studio-body {padding:clamp(10px,3vw,20px)}
+.studio-hint {margin:0 auto 10px;padding:5px 16px;width:max-content;max-width:100%;border:1px solid #d5c3a7;border-radius:28px;background:#fffbf0f0;color:#463d2a;font-weight:750;font-size:clamp(15px,3vmin,19px);text-align:center;text-wrap:balance}
+.studio-stage {display:block}
+.studio-ear .shop-art>.tour-art {width:26px;height:26px}
 .studio-actions {justify-content:space-between;flex-wrap:wrap;margin-top:10px}
 .studio-actions .studio-ok {display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#c3dfab;border-color:#91aa7b;padding:0 13px;font-size:17px}
 .workshop [aria-pressed=true] {outline:3px solid #507962;outline-offset:1px}
@@ -30,14 +33,19 @@
 .studio-notice,.short-line,.page-caption {text-align:center;font-weight:750;font-size:18px}
 .studio-notice:empty {display:none}
 .studio-notice:not(:empty),.short-line {margin:9px 0}
-.block-board {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:min(100%,420px);margin:auto;padding:8px;border-radius:17px;border:2px solid #ad8f6b;background:repeating-linear-gradient(6deg,#e8ce9f 0 9px,#efd6ac 11px 20px)}
+.block-board {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:min(100%,420px);margin:auto;padding:8px;border-radius:17px;border:2px solid #c3a987;background:repeating-linear-gradient(6deg,#f2e0bd 0 9px,#f7e8ca 11px 20px)}
 .block-board button {width:100%;height:auto;min-height:44px;aspect-ratio:1.14;display:grid;place-items:center;padding:0;border:1px dashed #b9966594;border-radius:6px}
 .block-board button:hover {background:#fff5d97d}
 .block-board button:has(svg) {border:0}
 .block-board svg {width:100%;height:100%}
 .block-board i {font-size:15px;color:#ac8d65;font-style:normal}
 .block-pieces {justify-content:center;gap:clamp(6px,2vw,13px);margin-top:13px}
-.block-pieces button {padding:3px}
+.block-pieces button {padding:6px 8px;border-radius:18px}
+.block-pieces button svg {width:52px;height:52px}
+.block-board {box-shadow:inset 0 2px 8px #8a6a3f2e, 0 3px 0 #b08a5c66}
+.block-board button {border-radius:10px;transition:background .15s, box-shadow .15s}
+.block-board button:enabled:hover {background:#fff5d7c9;box-shadow:inset 0 0 0 2px #e0b87799}
+.block-board i {font-size:20px;color:#b5976c}
 .fridge-display {border:2px solid #98b9a6;border-radius:18px;background:linear-gradient(130deg,#c8dfcd,#a8cbbb);min-height:140px;display:grid;place-items:center;padding:19px}
 .pinned-sheet {width:83%;position:relative;transform:rotate(-2deg)}
 .pinned-sheet:after {content:'';position:absolute;top:-7px;left:49%;width:16px;height:16px;border-radius:50%;background:#dc806a;border:2px solid #a76352}

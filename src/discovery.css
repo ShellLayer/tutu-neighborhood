@@ -56,12 +56,14 @@
   .town-dialog#dialog {width:min(780px,76vw)}
   .town-work {height:min(72vh,610px)}
   .town-card i {font-size:clamp(45px,5vw,67px)}
-  .on-street .toy-row.all-places {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.7vw,10px)}
-  .all-places .postcard-picture {height:clamp(40px,7.8vh,85px)}
-  .all-places .postcard-name {min-height:30px;justify-content:center;line-height:1.1}
+  .on-street .toy-row.all-places {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,.55vw,8px)}
+  .all-places .postcard-picture {height:clamp(26px,5vh,54px)}
+  .all-places .postcard-name {min-height:24px;justify-content:center;line-height:1.1;padding:1px 4px}
+  .place-postcard .postcard-name b {font-size:clamp(15px,1.2vw,19px)}
   .all-places .postcard-name>svg {display:none}
   .all-places .postcard-toys {bottom:28px;right:2px}
   .all-places .postcard-toys svg {width:clamp(25px,2.45vw,40px);height:clamp(25px,2.45vw,40px)}
+  .on-street .toy-dock:has(.all-places) {overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#c9bfa3 transparent}
 }
 @media(max-width:999px) and (orientation:portrait){
   .on-street:has(.all-places) {position:relative}

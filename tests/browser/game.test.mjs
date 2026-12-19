@@ -153,7 +153,9 @@ test('a full bag does not award an ice cream; a purchased ice cream has the corr
 test('wardrobe can retry a missed handshake and the classroom inherits mute on every poem',async t=>{
   const ctx=await game(t);let attempts=0
   await ctx.route('https://shelllayer.github.io/petal-princess-wardrobe/**',async route=>{
-    if(++attempts===1)return route.abort()
+    // The bedroom preloads the wardrobe, so the first two loads are the
+    // preload and the automatic retry when the wardrobe actually opens.
+    if(++attempts<=2)return route.abort()
     await route.fulfill({contentType:'text/html',body:'<script>onmessage=e=>{if(e.data.type==="tutu:open-wardrobe")parent.postMessage({type:"tutu:visit-ready"},e.origin)}</script>'})
   })
   await ctx.route('https://shelllayer.github.io/gushi-toybox/**',route=>route.fulfill({contentType:'text/html',body:'<script>onmessage=e=>parent.postMessage({type:"tutu:visit-ready"},e.origin)</script>'}))

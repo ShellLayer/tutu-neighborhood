@@ -36,7 +36,7 @@ function visibleSides(image:HTMLImageElement) {
   return {left:half-first,right:last+1-half}
 }
 export type RoomHandle = {
-  visit(index:number, arrive:()=>void):void; skate():void; animate(key:string):void; refresh():void; destroy():void
+  visit(index:number, arrive:()=>void, hurry?:boolean):void; skate():void; animate(key:string):void; refresh():void; destroy():void
   highlight(key:string|null):void; moving():boolean
 }
 type Controls = {
@@ -56,7 +56,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const scale = Math.min(2, Math.max(1, element.clientWidth * devicePixelRatio / 900))
   const cones:Point[] = [[260,385],[453,352],[644,417]]
-  let pos:Point = [startX,422], target:Point|null = null, arrive:(()=>void)|undefined, near = -1
+  let pos:Point = [startX,422], target:Point|null = null, arrive:(()=>void)|undefined, near = -1, hurry = false
   let disposed = false, revision = 0, coneIndex = -1
   let slidePose:{x:number; floorY:number; lift:number}|undefined
   let scene:Phaser.Scene|undefined, actor:Phaser.GameObjects.Image, shadow:Phaser.GameObjects.Ellipse
@@ -187,9 +187,10 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
           placeActor(slidePose.x,slidePose.floorY,slidePose.lift)
           return
         }
-        const [dx,dy]=control.dir(), step=(coneIndex>=0?330:271)*Math.min(delta,48)/1000
+        const [dx,dy]=control.dir(), step=(coneIndex>=0?330:271)*(hurry?2.7:1)*Math.min(delta,48)/1000
         let moving=false, done:(()=>void)|undefined
         if (dx || dy) {
+          hurry = false
           target=null;arrive=undefined
           pos=[Phaser.Math.Clamp(pos[0]+dx*step,33,867),Phaser.Math.Clamp(pos[1]+dy*step,323,480)]
           if (dx) actor.setFlipX(dx<0)
@@ -198,7 +199,7 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
           moving=true
         } else if (target) {
           const gap=distance(pos,target)
-          if (gap<=step) {pos=target;target=null;done=arrive;arrive=undefined}
+          if (gap<=step) {pos=target;target=null;done=arrive;arrive=undefined;hurry=false}
           else {actor.setFlipX(target[0]<pos[0]);pos=between(pos,target,step/gap)}
           moving=true
         }
@@ -222,9 +223,10 @@ export async function openRoom(element:HTMLElement, id:Place, part:number, start
       else halo?.setVisible(false)
     },
     moving:()=>!!target||!!slidePose||coneIndex>=0,
-    visit(index,callback) {
+    visit(index,callback,fast=false) {
       if (!choices[index]) return
       if (coneIndex>=0) {coneIndex=-1;markCone()}
+      hurry = fast
       moveTo(choices[index].point,()=>{near=index;control.near(index);callback()})
     },
     skate() {

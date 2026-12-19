@@ -19,7 +19,8 @@ const symbols:Record<string,string>={
   '🥬':'cabbage','🔴':'redChecker','🌷':'blossom','🍊':'orangeFruit','🍜':'noodles','🍽️':'dinner','🥯':'bun',
   '🌸':'blossom','☀️':'sunflower','🦶🏻':'foot','🦶':'foot','🥄':'spoon','🪜':'ladder','💧':'drop','🏠':'home','🫂':'handHold','🙈':'teddy','🛝':'slide','💦':'drop','✨':'star','💤':'moon','〰️':'noodles','🟫':'brick','🔺':'redRoof','🟦':'blueCube','🟨':'yellowArch','🟠':'orangePaint',
   '🟣':'purplePaint','🟢':'greenPaint','🔵':'blueChecker',
-  '🧺':'basket','✋':'waveHand','🔊':'ear','👧🏻':'bunny','🌾':'wheat','🟡':'dough'
+  '🧺':'basket','✋':'waveHand','🔊':'ear','👧🏻':'bunny','🌾':'wheat','🟡':'dough',
+  '🥐':'bun','🥻':'quilt','✿':'blossom','♩':'musicNote','♪':'musicNote','♫':'musicNote','♬':'musicNote'
 }
 const icons:Record<string,string>={
   schoolRun:'backpack',schoolHello:'teacher',schoolPickup:'handHold',dayStory:'lunchBag',

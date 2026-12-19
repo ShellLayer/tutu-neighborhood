@@ -1,9 +1,10 @@
 import type { Cue } from './voice'
-import type { Memories } from './state'
+import type { Memories, Place } from './state'
 
 export type StudioActions={
   life:Memories; save:()=>Promise<boolean>; done:(cue:Cue,art:string)=>void; voice:(cue:Cue)=>void
   sound:()=>boolean; enableSound:()=>void
+  travel?:(place:Place,part:number)=>void
 }
 export type Table=StudioActions & {
   body:HTMLElement; signal:AbortSignal

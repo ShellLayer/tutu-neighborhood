@@ -74,7 +74,9 @@ function sports(t:TownTable,key:'shoot'|'football'|'sprint'){
   function show(){
     const lanes=[0,1,2].map(i=>{
       const lit=i===target
-      const mark=running?(lit?'⭐':'🚧'):lit?'⭐':''
+      const mark=running
+        ? (lit?cutout('star'):'<span class="lane-cone" aria-hidden="true"></span>')
+        : lit?cutout('star'):''
       return touch('goal'+i,lit?'星星':'再找一找',mark,'goal '+(lit?'lit':''),!armed||flying)
     }).join('')
     const ball=cutout(running?'shoe':basket?'basketball':'ball')
@@ -88,7 +90,7 @@ function sports(t:TownTable,key:'shoot'|'football'|'sprint'){
     if(flying)return
     flying=true;show();sound(t,0)
     later(t,()=>{
-      if(++round===3){t.finish(running?'跑到终点啦':'进了三个球',object('🏅','⭐⭐⭐'),'playDone');return}
+      if(++round===3){t.finish(running?'跑到终点啦':'进了三个球',object('🏅','<span class="medal-stars">'+cutout('star').repeat(3)+'</span>'),'playDone');return}
       target=(target+1+Math.floor(Math.random()*2))%3
       flying=false;armed=!basket;show()
     })
@@ -256,7 +258,7 @@ export function colors(t:TownTable){
     const paint=touch('mix','搅一搅',picks.map(i=>'<i style="--paint:'+paints[i]+'"></i>').join(''),'paint-pot',picks.length!==2)
     const sheet=Array.from({length:6},(_,i)=>{
       const ink=stamps.get(i)
-      return touch('stamp'+i,'印一朵花','<span style="color:'+(ink===undefined?'#d7cdb9':mixColors[ink])+'">✿</span>','flower-stamp',mixed===undefined)
+      return touch('stamp'+i,'印一朵花','<span class="stamp-flower" style="--ink:'+(ink===undefined?'#d7cdb9':mixColors[ink])+'"></span>','flower-stamp',mixed===undefined)
     }).join('')
     const stage=field('paint-studio','<div class="paint-sheet">'+sheet+'</div>'+(mixed!==undefined?'<button type="button" class="mixed" data-town="mixed" aria-label="把调好的颜色拖到画纸上" style="background:'+mixColors[mixed]+'"></button>':paint))
     const hint=mixed!==undefined?'把颜色拖到画纸上':picks.length===2?'把两种颜色拖进颜料罐':'选两种颜色，拖进颜料罐'
