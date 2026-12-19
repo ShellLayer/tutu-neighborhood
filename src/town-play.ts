@@ -132,8 +132,9 @@ function echoGame(t:TownTable,game:PictureGame,key:string){
     if(i!==melody[position]){shake(t.stage.querySelector('.echo-garden')??t.stage);demonstrate();return}
     ring(i);haptic();position++
     if(position<round){board('接着点',i);return}
-    if(round===3){t.finish(game.result,object(game.icon,'♫'),'playDone');return}
+    if(round===3){t.finish(game.result,object(game.icon,'<span class="note-badge">'+tileArt('♫')+'</span>'),'playDone');return}
     round++;demonstrate()
   })
   t.voice('echoTune');demonstrate()
 }
+

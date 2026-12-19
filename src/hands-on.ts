@@ -105,7 +105,7 @@ function bedroom(t:TownTable,key:'bear'|'basket'){
   const picked=new Set<number>()
   let peeking=false
   const scene=()=>'<div class="bedroom-toy'+(peeking?' peekaboo':'')+'" data-drop="toy">'+(bear?toyArt('bear'):itemArt('basket'))+
-    [...picked].map((i,slot)=>'<i class="packed-extra extra-'+slot+'">'+tileArt(items[i])+'</i>').join('')+(peeking?'<b>💛</b>':'')+'</div>'
+    [...picked].map((i,slot)=>'<i class="packed-extra extra-'+slot+'">'+tileArt(items[i])+'</i>').join('')+(peeking?'<b class="peek-heart">'+cutout('heart')+'</b>':'')+'</div>'
   function show(){
     const options=peeking?card('take',['🫂','抱抱小熊']):items.map((item,i)=>card('pick'+i,[item,names[i]],picked.has(i))).join('')+
       card('ready',bear?['🙈','躲猫猫']:['🧺','提起来'],!picked.size)
@@ -195,3 +195,4 @@ function tasteSnack(t:TownTable,key:'eatIce'|'shareFruit'){
     if(!ice&&/^guest[01]$/.test(id))plate(Number(id.at(-1)))
   })
 }
+

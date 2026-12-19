@@ -20,7 +20,8 @@ const symbols:Record<string,string>={
   '🌸':'blossom','☀️':'sunflower','🦶🏻':'foot','🦶':'foot','🥄':'spoon','🪜':'ladder','💧':'drop','🏠':'home','🫂':'handHold','🙈':'teddy','🛝':'slide','💦':'drop','✨':'star','💤':'moon','〰️':'noodles','🟫':'brick','🔺':'redRoof','🟦':'blueCube','🟨':'yellowArch','🟠':'orangePaint',
   '🟣':'purplePaint','🟢':'greenPaint','🔵':'blueChecker',
   '🧺':'basket','✋':'waveHand','🔊':'ear','👧🏻':'bunny','🌾':'wheat','🟡':'dough',
-  '🥐':'bun','🥻':'quilt','✿':'blossom','♩':'musicNote','♪':'musicNote','♫':'musicNote','♬':'musicNote'
+  '🥐':'bun','🥻':'quilt','✿':'blossom','♩':'musicNote','♪':'musicNote','♫':'musicNote','♬':'musicNote',
+  '🧻':'tissue','🧣':'scarf'
 }
 const icons:Record<string,string>={
   schoolRun:'backpack',schoolHello:'teacher',schoolPickup:'handHold',dayStory:'lunchBag',

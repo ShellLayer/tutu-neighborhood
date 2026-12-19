@@ -331,7 +331,7 @@ function concert(t:TownTable,key:'concert'|'puppetShow'){
     if(playing)return
     if(id==='replay'){replay(0);return}
     if(id==='finish'&&tune.length>=3){
-      t.finish(puppets?'木偶演出结束啦':'编好了一首新曲子',object(tourGames[key].icon,'♫'),'playDone')
+      t.finish(puppets?'木偶演出结束啦':'编好了一首新曲子',object(tourGames[key].icon,'<span class="note-badge">'+cutout('musicNote')+'</span>'),'playDone')
       return
     }
     const i=Number(id.slice(-1))
@@ -343,3 +343,4 @@ function concert(t:TownTable,key:'concert'|'puppetShow'){
   })
   show()
 }
+
