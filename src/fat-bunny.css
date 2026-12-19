@@ -737,14 +737,15 @@
 .fb-trophy {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
+  gap: 7px;
+  padding: 7px 12px;
   border-radius: 999px;
   background: #fffdf5;
   border: 1.5px solid var(--accent, #c7b493);
-  font-size: 13px;
+  font-size: 14px;
 }
-.fb-trophy i { font-style: normal; font-size: 17px; }
+.fb-trophy i { font-style: normal; font-size: 22px; }
+.fb-trophy i .tour-art { width: 22px; height: 22px; }
 .fb-empty-tip { margin: 0; font-size: 13px; color: #847765; }
 
 .rest-activity-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;margin:3px 0 6px}
