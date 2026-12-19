@@ -929,7 +929,7 @@
 .playtime-card { position: relative; }
 .playtime-resume { display: block; min-height: 58px; margin: 14px auto 4px; padding: 10px 30px; border: 2px solid #7fa38a; border-radius: 999px; background: #dff0d7; color: #2d5a3b; font-size: 20px; font-weight: 900; box-shadow: 0 4px 0 #9dbfa4; }
 .playtime-resume:active { transform: translateY(2px); box-shadow: 0 2px 0 #9dbfa4; }
-.playtime-notice { position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 99997; padding: 8px 18px; border-radius: 999px; border: 1.5px solid #d8c69c; background: #fff9e6f2; color: #5d5138; font-size: 14px; font-weight: 750; box-shadow: 0 6px 18px #3b4a4a22; pointer-events: none; animation: playtime-notice-in .3s ease; }
+.playtime-notice { position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 99997; width: max-content; max-width: calc(100vw - 24px); padding: 8px 18px; border-radius: 999px; border: 1.5px solid #d8c69c; background: #fff9e6f2; color: #5d5138; font-size: 14px; font-weight: 750; white-space: nowrap; box-shadow: 0 6px 18px #3b4a4a22; pointer-events: none; animation: playtime-notice-in .3s ease; }
 @keyframes playtime-notice-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .fb-emoji { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .fb-emoji > i { font-style: normal; font-size: 26px; }

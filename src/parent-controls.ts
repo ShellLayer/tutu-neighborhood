@@ -1,8 +1,8 @@
-import {beginPlaytime,normalizePlaytime,playtimeChoices,tickPlaytime,type PlaytimeState} from '../shared/playtime.mjs'
+import {beginPlaytime,normalizePlaytime,playtimeChoices,refundPlaytime,settlePlaytime,tickPlaytime,type PlaytimeState} from '../shared/playtime.mjs'
 
 const PLAYTIME_KEY='tutu-neighborhood.playtime.v1'
 const PIN_KEY='tutu-neighborhood.parent-pin.v1'
-export {beginPlaytime,playtimeChoices,tickPlaytime}
+export {beginPlaytime,playtimeChoices,refundPlaytime,settlePlaytime,tickPlaytime}
 export type {PlaytimeState}
 
 export function loadPlaytime():PlaytimeState{

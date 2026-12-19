@@ -1,5 +1,6 @@
 export const playtimeChoices=[10,15,20,30,45,60,0]
 export const BREAK_SECONDS=300
+export const IDLE_PAUSE_SECONDS=300
 
 export function normalizePlaytime(value,now=Date.now()){
   const minutes=playtimeChoices.includes(value?.minutes)?value.minutes:0
@@ -28,6 +29,22 @@ export function tickPlaytime(state,seconds,now=Date.now()){
   if(!state.startedAt||!state.minutes)return state
   const remaining=Math.max(0,state.remaining-seconds)
   return remaining?{...state,remaining}:{...state,remaining:0,breakStartedAt:now,breakRemaining:300}
+}
+
+// Time that was counted while the child was already walking away is given
+// back once the idle pause starts. A refund never exceeds the session limit
+// and is ignored during the mandatory break, which runs on wall-clock time.
+export function refundPlaytime(state,seconds){
+  if(state.breakStartedAt||!state.startedAt||!state.minutes)return state
+  const refund=Math.max(0,Math.min(Number(seconds)||0,state.minutes*60-state.remaining))
+  return refund?{...state,remaining:state.remaining+refund}:state
+}
+
+// One guard tick: optionally refund the idle window, then advance either the
+// play clock or the break clock. Keeping this pure makes the timing rules
+// testable without waiting five real minutes.
+export function settlePlaytime(state,{seconds=0,refund=0,now=Date.now()}={}){
+  return tickPlaytime(refund>0?refundPlaytime(state,refund):state,seconds,now)
 }
 
 export function formatPlaytime(seconds){
