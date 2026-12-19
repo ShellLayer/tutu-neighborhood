@@ -105,7 +105,7 @@ function bedroom(t:TownTable,key:'bear'|'basket'){
   const picked=new Set<number>()
   let peeking=false
   const scene=()=>'<div class="bedroom-toy'+(peeking?' peekaboo':'')+'" data-drop="toy">'+(bear?toyArt('bear'):itemArt('basket'))+
-    [...picked].map((i,slot)=>'<i class="packed-extra extra-'+slot+'">'+(items[i]==='🥛'?itemArt('milk'):items[i])+'</i>').join('')+(peeking?'<b>💛</b>':'')+'</div>'
+    [...picked].map((i,slot)=>'<i class="packed-extra extra-'+slot+'">'+tileArt(items[i])+'</i>').join('')+(peeking?'<b>💛</b>':'')+'</div>'
   function show(){
     const options=peeking?card('take',['🫂','抱抱小熊']):items.map((item,i)=>card('pick'+i,[item,names[i]],picked.has(i))).join('')+
       card('ready',bear?['🙈','躲猫猫']:['🧺','提起来'],!picked.size)
@@ -172,7 +172,7 @@ function tasteSnack(t:TownTable,key:'eatIce'|'shareFruit'){
     if(ice)return '<div class="taste-cup">'+toyArt(dessert.base)+[0,1,2].map(i=>{
       const scoop=dessert.scoops[i%dessert.scoops.length]
       return '<button type="button" class="ice-bite bite-'+i+(scoop==='mintScoop'?' mint':'')+'" data-town="bite'+i+'" aria-label="尝一口冰淇淋"'+(eaten.has(i)?' disabled':'')+'>'+toyArt(scoop==='mintScoop'?'vanillaScoop':scoop)+'</button>'
-    }).join('')+(dessert.fruit&&!eaten.size?'<i class="ice-fruit">'+(dessert.fruit==='cherry'?'🍒':itemArt('berry'))+'</i>':'')+'</div>'
+    }).join('')+(dessert.fruit&&!eaten.size?'<i class="ice-fruit">'+(dessert.fruit==='cherry'?tileArt('🍒'):itemArt('berry'))+'</i>':'')+'</div>'
     return '<div class="family-supper">'+['👴🏻','👵🏻'].map((who,i)=>'<button type="button" class="family-seat" data-town="guest'+i+'" data-drop="plate'+i+'" aria-label="'+(i?'奶奶':'爷爷')+'的餐盘"'+(selected<0||plated[i]>=0?' disabled':'')+'><b>'+tileArt(who)+'</b><i>'+(plated[i]>=0?fruitArt(plated[i]):itemArt('plate'))+'</i></button>').join('')+'</div>'
   }
   function show(){

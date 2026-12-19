@@ -16,9 +16,10 @@ const symbols:Record<string,string>={
   '📏':'ruler','🥣':'porridge','🐰':'bunny','🌳':'tree','🌊':'wave','🍃':'leaf','🦜':'parrot','🪶':'feather',
   '🐣':'chick','🪨':'stone','⛲':'fountain','🔖':'bookmark','👨‍🍳':'chef','⚙️':'gear','🏰':'castle',
   '🏭':'ersha','🏥':'hospital','🌈':'rainbow','🧱':'brick','🍁':'leaf','🧼':'bubbles','🧸':'teddy',
-  '🥬':'cabbage','🔴':'redChecker','🌷':'blossom','🍊':'fruits','🍜':'noodles','🍽️':'dinner','🥯':'bun',
+  '🥬':'cabbage','🔴':'redChecker','🌷':'blossom','🍊':'orangeFruit','🍜':'noodles','🍽️':'dinner','🥯':'bun',
   '🌸':'blossom','☀️':'sunflower','🦶🏻':'foot','🦶':'foot','🥄':'spoon','🪜':'ladder','💧':'drop','🏠':'home','🫂':'handHold','🙈':'teddy','🛝':'slide','💦':'drop','✨':'star','💤':'moon','〰️':'noodles','🟫':'brick','🔺':'redRoof','🟦':'blueCube','🟨':'yellowArch','🟠':'orangePaint',
-  '🟣':'purplePaint','🟢':'greenPaint','🔵':'blueChecker'
+  '🟣':'purplePaint','🟢':'greenPaint','🔵':'blueChecker',
+  '🧺':'basket','✋':'waveHand','🔊':'ear','👧🏻':'bunny','🌾':'wheat','🟡':'dough'
 }
 const icons:Record<string,string>={
   schoolRun:'backpack',schoolHello:'teacher',schoolPickup:'handHold',dayStory:'lunchBag',

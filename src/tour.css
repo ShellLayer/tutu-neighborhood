@@ -148,6 +148,8 @@
 .bread-slice.finished,.rinse:disabled {visibility:hidden}
 .wash-food {background:transparent;border:none;width:57%;height:94%}
 .rinse,.wash-board b {position:absolute;border-radius:50%;background:#c8ecffce}
+.rinse {width:1.75em;height:1.75em;padding:0;display:grid;place-items:center}
+.rinse>.tour-art {width:100%;height:100%}
 .rinse.spot-0 {left:25%;top:22%}.rinse.spot-1 {left:45%;top:45%}.rinse.spot-2 {right:21%;top:12%}
 .wash-board b {top:2%;font-size:48px;color:#b45c31;background:transparent}
 .packed-basket {width:51%;height:86%;position:relative}

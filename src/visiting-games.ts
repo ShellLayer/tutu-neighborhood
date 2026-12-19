@@ -15,9 +15,7 @@ let lastPoem:Lesson = 'yonge'
 
 function classroomTools() {
   const buttons = lessons.map(item => {
-    const src = item.id === 'books' || item.id === 'garden'
-      ? import.meta.env.BASE_URL+'tour/'+item.picture+'.webp'
-      : new URL('art/'+item.picture+'.webp',poetry).href
+    const src = import.meta.env.BASE_URL+'tour/'+item.picture+'.webp'
     return `<button type="button" aria-label="${item.title}" data-poem="${item.id}">
       <img alt="" loading="lazy" decoding="async" src="${src}"><b>${item.title}</b>
     </button>`

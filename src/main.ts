@@ -18,6 +18,7 @@ import { desktopBoard, roomChoices, roomTabs, actionDock, button, destinationDoc
 import { installChildGuide } from './child-guide'
 import { postcards, isCue, roomPreview, activityPreview } from './discovery'
 import { replay, say, stopVoice, type Cue } from './voice'
+import { shopArt } from './shop-art'
 import { child, icon, mapArt, landmark, arrangeLandmarks, streetArtwork } from './art'
 import { chooseToy, cueFor, extras, newRound, type Round } from './pastimes'
 import { playTable } from './play-table'
@@ -814,7 +815,10 @@ function family(){
 }
 function showPlaytimeSettings(){
   const current=loadPlaytime()
-  const choices=[10,15,20,30,45,60,0].map(minutes=>`<button type="button" data-play-minutes="${minutes}" class="playtime-choice${current.minutes===minutes?' selected':''}" aria-pressed="${current.minutes===minutes}"><span aria-hidden="true">${minutes===0?'∞':minutes===10?'🌤️':minutes===20?'☀️':minutes>=45?'🌙':'🌈'}</span><b>${minutes?minutes+' 分钟':'不限时'}</b></button>`).join('')
+  const choices=[10,15,20,30,45,60,0].map(minutes=>{
+    const art=minutes===0?'rainbow':minutes===10?'sunCloud':minutes===20?'sun':minutes>=45?'moon':'rainbow'
+    return `<button type="button" data-play-minutes="${minutes}" class="playtime-choice${current.minutes===minutes?' selected':''}" aria-pressed="${current.minutes===minutes}"><span aria-hidden="true">${minutes===0?'∞':shopArt(art)}</span><b>${minutes?minutes+' 分钟':'不限时'}</b></button>`
+  }).join('')
   pop('单次游玩时间','<p>只统计本页面正在使用的时间，切到后台会暂停计时。连续 1 分钟没有触摸或按键，会自动暂停并退还这 1 分钟；动一下屏幕就继续。到时自动进入 5 分钟休息，不能由孩子长按跳过。</p><div class="playtime-choices">'+choices+'</div><p class="playtime-current" role="status">当前：'+(current.minutes?current.minutes+' 分钟':'不限时')+'</p><div class="dialog-buttons">'+button('close','完成','btn primary')+'</div>')
   dialog.querySelectorAll<HTMLButtonElement>('[data-play-minutes]').forEach(control=>control.addEventListener('click',()=>{
     setPlaytimeLimit(Number(control.dataset.playMinutes))

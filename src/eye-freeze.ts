@@ -1,5 +1,6 @@
 import { tutuPortrait } from './art'
 import { playFoley } from './foley'
+import { shopArt } from './shop-art'
 import { stopVoice } from './voice'
 import { radio } from './home-radio'
 import {
@@ -74,9 +75,9 @@ export function mountEyeFreeze(
   const circumference = 2 * Math.PI * 66
   root.innerHTML = `<div class="eye-freeze-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="eye-freeze-card">
-      <div class="eye-badge">🌿 休息打工模式 · 离开屏幕中</div>
-      <button type="button" class="eye-hear-btn" aria-label="再听一遍休息提示">👂</button>
-      <div class="eye-break-activity"><span>${activity.icon}</span><b>${activity.name}</b></div>
+      <div class="eye-badge">${shopArt('leaf', 'eye-badge-art')} 休息打工模式 · 离开屏幕中</div>
+      <button type="button" class="eye-hear-btn" aria-label="再听一遍休息提示">${shopArt('ear')}</button>
+      <div class="eye-break-activity"><span>${shopArt(activity.icon)}</span><b>${activity.name}</b></div>
       <div class="eye-stage">
         <div class="eye-ring-wrap">
           <svg class="eye-ring" viewBox="0 0 156 156" aria-hidden="true">
@@ -85,7 +86,7 @@ export function mountEyeFreeze(
               stroke-linecap="round" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="0"
               transform="rotate(-90 78 78)"/>
           </svg>
-          <div class="eye-actor">${tutuPortrait()}<span class="eye-job-icon" aria-hidden="true">${shift.jobIcon}</span></div>
+          <div class="eye-actor">${tutuPortrait()}<span class="eye-job-icon" aria-hidden="true">${shopArt(shift.jobIcon)}</span></div>
         </div>
         <div class="eye-clock" aria-live="off">${formatClock(shift.durationSec)}</div>
       </div>
@@ -139,20 +140,20 @@ export function mountEyeFreeze(
     saveFatBunny(state)
     voice?.('fatBunnyPayday')
 
-    heading.textContent = `${activity.icon} ${activity.name}完成，发工资啦！`
+    heading.textContent = `${activity.name}完成，发工资啦！`
     tipEl.textContent = `获得「${activity.name}小达人」徽章！休息和打工都完成啦！`
     lockNote.hidden = true
     parentBar.hidden = true
     const staffRows = dividend.lines
-      .map(line => `<li>${line.icon} ${line.name}（${line.staff}）分红 <b>+${line.bonus} 🪙</b></li>`)
+      .map(line => `<li>${shopArt(line.icon, 'payday-staff-art')} ${line.name}（${line.staff}）分红 <b>+${line.bonus} 🪙</b></li>`)
       .join('')
     rewardBox.hidden = false
     rewardBox.innerHTML = `<div class="payday-total">+${totalPay} 🪙</div>
       <ul class="payday-list">
-        <li>${shift.jobIcon} 兔兔「${shift.jobName}」工资 <b>+${shift.reward} 🪙</b></li>
+        <li>${shopArt(shift.jobIcon, 'payday-job-art')} 兔兔「${shift.jobName}」工资 <b>+${shift.reward} 🪙</b></li>
         ${staffRows}
       </ul>
-      <button type="button" class="payday-claim">🪙 收进钱包，去胖兔来了！</button>`
+      <button type="button" class="payday-claim">${shopArt('coin', 'payday-coin-art')} 收进钱包，去胖兔来了！</button>`
     rewardBox.querySelector<HTMLButtonElement>('.payday-claim')!.addEventListener('click', () => {
       playFoley('snap', soundEnabled())
       cleanupLock()

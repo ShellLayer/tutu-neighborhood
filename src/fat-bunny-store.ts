@@ -25,11 +25,11 @@ export type ActiveShift = {
 }
 
 export const REST_ACTIVITIES: readonly {id:RestActivityId;name:string;icon:string;cue:Cue;tips:readonly string[]}[] = [
-  {id:'distance',name:'看看远方',icon:'🌳',cue:'rest-distance',tips:['看看窗外远处的大树或房子吧。','轻轻眨眨眼，找找远处的新东西。','看完远处，也可以起来慢慢走一走。']},
-  {id:'water',name:'喝点水',icon:'🥛',cue:'rest-water',tips:['去喝几口水，慢慢喝，不着急。','喝完把杯子放好，再伸个懒腰。','也可以和家人一起喝点水。']},
-  {id:'toilet',name:'上个厕所',icon:'🚽',cue:'rest-toilet',tips:['需要时去上个厕所，可以请大人陪你。','便后记得冲水，再把小手洗干净。','回来后可以喝口水、看看远处。']},
-  {id:'walk',name:'散散步',icon:'🚶',cue:'rest-walk',tips:['和家人在屋里或楼下慢慢走一走。','抬头看看周围的树、云朵和房子。','不着急，慢慢走，数一数小脚步。']},
-  {id:'stretch',name:'伸伸懒腰',icon:'🙆',cue:'rest-stretch',tips:['伸伸手，动动肩膀，慢慢抬抬腿。','像小树一样向上伸一伸，不蹦蹦跳。','做完可以看看远处，喝几口水。']},
+  {id:'distance',name:'看看远方',icon:'tree',cue:'rest-distance',tips:['看看窗外远处的大树或房子吧。','轻轻眨眨眼，找找远处的新东西。','看完远处，也可以起来慢慢走一走。']},
+  {id:'water',name:'喝点水',icon:'waterCup',cue:'rest-water',tips:['去喝几口水，慢慢喝，不着急。','喝完把杯子放好，再伸个懒腰。','也可以和家人一起喝点水。']},
+  {id:'toilet',name:'上个厕所',icon:'toilet',cue:'rest-toilet',tips:['需要时去上个厕所，可以请大人陪你。','便后记得冲水，再把小手洗干净。','回来后可以喝口水、看看远处。']},
+  {id:'walk',name:'散散步',icon:'walk',cue:'rest-walk',tips:['和家人在屋里或楼下慢慢走一走。','抬头看看周围的树、云朵和房子。','不着急，慢慢走，数一数小脚步。']},
+  {id:'stretch',name:'伸伸懒腰',icon:'stretch',cue:'rest-stretch',tips:['伸伸手，动动肩膀，慢慢抬抬腿。','像小树一样向上伸一伸，不蹦蹦跳。','做完可以看看远处，喝几口水。']},
 ] as const
 
 export type FatBunnyState = {
@@ -83,7 +83,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: 'computer',
     name: '创作小电脑',
-    icon: '💻',
+    icon: 'computer',
     price: 40,
     shopId: 'studio',
     shopName: '胖兔游戏工作室',
@@ -93,7 +93,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: 'oven',
     name: '烤箱和裱花器',
-    icon: '🎂',
+    icon: 'cake',
     price: 50,
     shopId: 'cake',
     shopName: '胖兔来了 蛋糕店',
@@ -103,7 +103,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: 'stationery',
     name: '彩色纸和魔法笔',
-    icon: '📖',
+    icon: 'book',
     price: 40,
     shopId: 'book',
     shopName: '胖兔来了 书店',
@@ -113,7 +113,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: 'printer3d',
     name: '3D 打印机和颜料',
-    icon: '🖨️',
+    icon: 'printer3d',
     price: 70,
     shopId: 'toy',
     shopName: '胖兔来了 玩具店',
@@ -123,7 +123,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     id: 'skateRack',
     name: '轮滑装备架',
-    icon: '🛼',
+    icon: 'skate',
     price: 60,
     shopId: 'skate',
     shopName: '胖兔来了 轮滑店',
@@ -136,7 +136,7 @@ export const STAFF: readonly StaffDef[] = [
   {
     id: 'bearChef',
     name: '小熊甜点师',
-    icon: '🐻',
+    icon: 'bear',
     price: 30,
     shopId: 'cake',
     shopName: '胖兔来了 蛋糕店',
@@ -147,7 +147,7 @@ export const STAFF: readonly StaffDef[] = [
   {
     id: 'catLibrarian',
     name: '小猫书店长',
-    icon: '🐱',
+    icon: 'cat',
     price: 25,
     shopId: 'book',
     shopName: '胖兔来了 书店',
@@ -158,7 +158,7 @@ export const STAFF: readonly StaffDef[] = [
   {
     id: 'monkeyMaker',
     name: '小猴打印师',
-    icon: '🐵',
+    icon: 'monkey',
     price: 35,
     shopId: 'toy',
     shopName: '胖兔来了 玩具店',
@@ -169,7 +169,7 @@ export const STAFF: readonly StaffDef[] = [
   {
     id: 'dogCoach',
     name: '小狗轮滑教练',
-    icon: '🐶',
+    icon: 'dog',
     price: 30,
     shopId: 'skate',
     shopName: '胖兔来了 轮滑店',
@@ -180,25 +180,25 @@ export const STAFF: readonly StaffDef[] = [
 ]
 
 export const JOBS: readonly JobDef[] = [
-  { id: 'train', name: '小火车送包裹', icon: '🚂', desc: '坐绿皮火车远行送货，等它开回来', color: '#6ba37d', voice: 'restJob-train' },
-  { id: 'boat', name: '小帆船河边送信', icon: '⛵', desc: '顺着小河慢慢漂呀漂，去河对面送信', color: '#5fa4ba', voice: 'restJob-boat' },
-  { id: 'balloon', name: '热气球看云朵', icon: '🎈', desc: '飞到蓝天白云边报天气，抬头看看窗外', color: '#e28b6b', voice: 'restJob-balloon' },
-  { id: 'windmill', name: '风车草坪晒果干', icon: '🌾', desc: '风车慢慢转，等阳光把果干晒香香', color: '#cfa052', voice: 'restJob-windmill' },
-  { id: 'beacon', name: '小镇晚安广播亭', icon: '📻', desc: '给小动物播温柔音乐，闭眼歇一会儿', color: '#8f7eb8', voice: 'restJob-beacon' },
+  { id: 'train', name: '小火车送包裹', icon: 'train', desc: '坐绿皮火车远行送货，等它开回来', color: '#6ba37d', voice: 'restJob-train' },
+  { id: 'boat', name: '小帆船河边送信', icon: 'boat', desc: '顺着小河慢慢漂呀漂，去河对面送信', color: '#5fa4ba', voice: 'restJob-boat' },
+  { id: 'balloon', name: '热气球看云朵', icon: 'balloon', desc: '飞到蓝天白云边报天气，抬头看看窗外', color: '#e28b6b', voice: 'restJob-balloon' },
+  { id: 'windmill', name: '风车草坪晒果干', icon: 'wheat', desc: '风车慢慢转，等阳光把果干晒香香', color: '#cfa052', voice: 'restJob-windmill' },
+  { id: 'beacon', name: '小镇晚安广播亭', icon: 'radio', desc: '给小动物播温柔音乐，闭眼歇一会儿', color: '#8f7eb8', voice: 'restJob-beacon' },
 ]
 
 export const DURATIONS = [
-  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 6, icon: '🌤️', voice: 'workOne' },
-  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 16, icon: '☀️', voice: 'workThree' },
-  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 26, icon: '🌈', voice: 'workFive' },
-  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 50, icon: '🌙', voice: 'workTen' },
+  { minutes: 1, label: '1 分钟', tag: '小试一下', reward: 6, icon: 'sunCloud', voice: 'workOne' },
+  { minutes: 3, label: '3 分钟', tag: '护眼推荐', reward: 16, icon: 'sun', voice: 'workThree' },
+  { minutes: 5, label: '5 分钟', tag: '好好歇眼', reward: 26, icon: 'rainbow', voice: 'workFive' },
+  { minutes: 10, label: '10 分钟', tag: '远眺大休', reward: 50, icon: 'moon', voice: 'workTen' },
 ] as const
 
 export const STORE_BOOKS = [
-  { id: 'b-star', title: '《星星的秘密》', icon: '🌟', color: '#6b70a8', price: 8 },
-  { id: 'b-music', title: '《森林音乐会》', icon: '🎻', color: '#6ca37b', price: 8 },
-  { id: 'b-train', title: '《彩虹小火车》', icon: '🚂', color: '#d97d65', price: 8 },
-  { id: 'b-dino', title: '《恐龙去哪了》', icon: '🦕', color: '#5c9bb0', price: 8 },
+  { id: 'b-star', title: '《星星的秘密》', icon: 'star', color: '#6b70a8', price: 8 },
+  { id: 'b-music', title: '《森林音乐会》', icon: 'violin', color: '#6ca37b', price: 8 },
+  { id: 'b-train', title: '《彩虹小火车》', icon: 'train', color: '#d97d65', price: 8 },
+  { id: 'b-dino', title: '《恐龙去哪了》', icon: 'dino', color: '#5c9bb0', price: 8 },
 ] as const
 
 const STORAGE_KEY = 'tutu-neighborhood.fat-bunny.v1'

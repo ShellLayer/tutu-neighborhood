@@ -581,6 +581,13 @@
   box-shadow: 0 5px 0 #46617244;
 }
 
+.game-screen .shop-art {
+  padding: 5px;
+  border-radius: 50%;
+  background: #fffaf0e6;
+  box-shadow: 0 1px 0 #d8c7a8;
+}
+
 .cake-art { position: relative; width: 150px; height: 112px; display: grid; place-items: end center; }
 .cake-plate { width: 140px; height: 14px; border-radius: 50%; background: #e8e1d2; border: 2px solid #bfb39c; }
 .cake-layer { position: absolute; bottom: 10px; width: 108px; height: 52px; border-radius: 14px 14px 10px 10px; border: 2px solid #a87b6466; }

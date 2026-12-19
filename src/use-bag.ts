@@ -107,7 +107,7 @@ function vegetables(t:TownTable,item?:Item){
   let stage=0
   const drops=new Set<number>()
   function show(){
-    const water=[0,1,2].map(i=>touch('wash'+i,'洗一洗','💦','rinse spot-'+i,drops.has(i))).join('')
+    const water=[0,1,2].map(i=>touch('wash'+i,'洗一洗',tileArt('💦'),'rinse spot-'+i,drops.has(i))).join('')
     const food=stage===0?itemArt(uncooked):cutout(stage===1?(tomato?'halfTomato':'washed'):finished)
     const options=stage===1?card('cook',['👩🏻','请妈妈做饭']):stage===2?card('serve',['🍽️','盛出来']):''
     const hint=['点水花洗干净','一起做饭','盛到餐桌上','尝尝味道'][stage]

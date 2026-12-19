@@ -9,3 +9,31 @@ dialog{width:min(465px,calc(100% - 28px));padding:23px;max-height:85dvh;overflow
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 #map-service-form label{display:block;font-weight:700;margin:12px 0 6px}#map-service-url{width:100%;padding:11px 12px;border:1px solid #c2cdbd;border-radius:10px;background:#fffefa}#map-service-form p{margin:10px 0;line-height:1.5}.service-default{font-size:12px;overflow-wrap:anywhere}#map-service-status:not(:empty){font-weight:650;color:#7c5131}.map-loading{padding:24px;text-align:center}
 .family-sharing h3{margin:16px 0 5px;font-size:17px}.family-sharing p{margin:5px 0 12px}.family-sharing .dialog-buttons{flex-wrap:wrap}.family-link-input{width:100%;padding:10px;margin:9px 0;border:1px solid #c2cdbd;border-radius:10px;background:#fffefa}.setup-page .bar-tools{flex-wrap:wrap}
+
+/* Watercolour shop cards replace the old emoji icons. The wrapper keeps the
+   picture on the text baseline and lets each context size it with font-size. */
+.shop-art{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0;flex:none}
+.shop-art>.tour-art{width:1.15em;height:1.15em}
+.fb-head-art>.tour-art,.fb-tab-art>.tour-art{width:22px;height:22px}
+.fb-banner-prep>.tour-art,.fb-bonus-art>.tour-art{width:18px;height:18px}
+.fb-flow-arrow .shop-art>.tour-art,.fb-nudge-art>.tour-art{width:20px;height:20px}
+.fb-staff-art>.tour-art,.fb-notice-art>.tour-art{width:20px;height:20px}
+.fb-awning-art>.tour-art{width:26px;height:26px}
+.fb-sell-art>.tour-art{width:22px;height:22px}
+.fb-wallet-coin>.tour-art{width:20px;height:20px}
+.fb-ear-btn .shop-art>.tour-art{width:24px;height:24px}
+.fb-shop-staff .shop-art>.tour-art{width:18px;height:18px}
+.story-opt-art>.tour-art{width:34px;height:34px}
+.eye-badge-art>.tour-art{width:22px;height:22px}
+.eye-hear-btn .shop-art>.tour-art{width:30px;height:30px}
+.payday-staff-art>.tour-art,.payday-job-art>.tour-art{width:24px;height:24px}
+.payday-coin-art>.tour-art{width:20px;height:20px}
+.work-site-leaf .shop-art>.tour-art,.work-site-coin .shop-art>.tour-art{width:18px;height:18px}
+.scene-source-token .shop-art>.tour-art{width:44px;height:44px}
+.scene-target-token .shop-art>.tour-art{width:40px;height:40px}
+.scene-record-slot .shop-art>.tour-art{width:28px;height:28px}
+.scene-radio-replay .shop-art>.tour-art{width:26px;height:26px}
+.listen-again-art>.tour-art{width:24px;height:24px}
+.welcome-foot>.tour-art{width:24px;height:24px}
+.fb-pill-art>.tour-art{width:16px;height:16px}
+.wallet-leaf>.tour-art{width:18px;height:18px}

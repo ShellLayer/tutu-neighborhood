@@ -7,6 +7,7 @@ import { ids, places, type Place } from './state'
 import { activityPreview, postcards, roomPreview, visitCue } from './discovery'
 import { loadFatBunny } from './fat-bunny-store'
 import { toySceneThumbURL, toyTheme, type ToyTheme } from './toy-scene'
+import { shopArt } from './shop-art'
 
 export const desktopBoard=matchMedia('(min-width:1000px) and (min-height:600px)')
 
@@ -16,7 +17,7 @@ export function tool(action:string,symbol:string,label:string,badge=0) {
   const hints:Record<string,string>={return:'guideStreet',bag:'guideBag',diary:'guideDiary'}
   if(action==='business'){
     const coins=loadFatBunny().coins
-    return button(action,'<i class="fb-pill-coin" aria-hidden="true">🏪</i><span>'+label+' · '+coins+'🪙</span><b class="fb-pill-num" aria-hidden="true">'+coins+'</b>','kid-tool fat-bunny-tool','aria-label="'+label+' · '+coins+'🪙"')
+    return button(action,'<i class="fb-pill-coin" aria-hidden="true">'+shopArt('cart','fb-pill-art')+'</i><span>'+label+' · '+coins+'🪙</span><b class="fb-pill-num" aria-hidden="true">'+coins+'</b>','kid-tool fat-bunny-tool','aria-label="'+label+' · '+coins+'🪙"')
   }
   const art=action==='bag'?sticker('bag',28):action==='diary'?sticker('album',28):icon(symbol,21)
   const count=badge>0?'<b class="tool-badge" aria-hidden="true">'+(badge>9?'9+':badge)+'</b>':''
@@ -30,7 +31,7 @@ export function toy(action:string,key:string,label:string,extra='',cls=''){
   return button(action,sticker(key,56)+'<b>'+label+'</b>','toy-button '+cls,extra)
 }
 export function welcome(sound:boolean){
-  return '<div class="kid-page">'+playHeader(sound)+'<div class="welcome-card"><div class="cover-sky" aria-hidden="true"><i></i><i></i><i></i></div><div class="cover-shape"></div><div class="welcome-hero">'+avatarIcon(138)+'</div><h1>兔兔，出发啦！</h1><div class="cover-toys" aria-hidden="true">'+ids.map(id=>sticker(id,42)).join('')+'</div>'+button('start','<span aria-hidden="true">👣</span> 出发'+icon('arrow',24),'start-adventure','aria-label="出发" data-guide="guideStart"')+'</div></div>'
+  return '<div class="kid-page">'+playHeader(sound)+'<div class="welcome-card"><div class="cover-sky" aria-hidden="true"><i></i><i></i><i></i></div><div class="cover-shape"></div><div class="welcome-hero">'+avatarIcon(138)+'</div><h1>兔兔，出发啦！</h1><div class="cover-toys" aria-hidden="true">'+ids.map(id=>sticker(id,42)).join('')+'</div>'+button('start','<span aria-hidden="true">'+shopArt('foot','welcome-foot')+'</span> 出发'+icon('arrow',24),'start-adventure','aria-label="出发" data-guide="guideStart"')+'</div></div>'
 }
 const postcardThemes:Partial<Record<Place,ToyTheme>>={
   home:'home',school:'school',grand:'kitchen',mall:'shop',market:'market',
@@ -59,7 +60,7 @@ export function playShell(sound:boolean,room:Place|null,stage:string,part=0,bagC
   const roomMenu=room?'<nav class="room-menu" aria-label="选择房间">'+roomTabs(room,part)+'</nav>':''
   return '<div class="kid-page '+(room?'in-room':'on-street')+'">'+playHeader(sound)+'<article class="play-book" data-theme="'+(room||'world')+'"><header class="story-heading">'+
     '<div class="story-title">'+(room?sticker(room,42):icon('compass',32))+'<h1>'+name+'</h1></div><div class="story-nav">'+
-    (room?tool('return','back','上街'):'')+button('hear','<span aria-hidden="true">👂</span>','replay listen-again','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
+    (room?tool('return','back','上街'):'')+button('hear','<span aria-hidden="true">'+shopArt('ear','listen-again-art')+'</span>','replay listen-again','aria-label="再听一遍" title="再听一遍"')+'</div></header>'+roomMenu+'<div class="stage-wrap">'+stage+
     '<div id="reward" class="reward" role="status" aria-live="polite"></div></div><div id="side" class="toy-dock" aria-label="'+(room?'可以玩的活动':'想去的地点')+'"></div></article><div class="pocket-tools">'+tool('bag','bag','书包',bagCount)+tool('diary','journal','贴纸')+tool('business','store','胖兔来了')+'</div><span id="caption" class="visually-hidden" role="status"></span></div>'
 }
 export function destinationDock(active:Place|null,ride:boolean,door:Place|null,ready:boolean,walking:boolean,list:readonly Place[]){

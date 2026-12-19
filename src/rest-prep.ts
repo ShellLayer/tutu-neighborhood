@@ -2,7 +2,7 @@ import {playFoley} from './foley'
 import {tapNote} from './music'
 import {bindSwirlBowl} from './tactile'
 import {bindDragToTargets, bindPathTrace} from './gesture'
-import {tileArt} from './picnic-art'
+import { shopArt } from './shop-art'
 import type {Cue} from './voice'
 
 export type PrepJob='train'|'boat'|'balloon'|'windmill'|'beacon'
@@ -10,24 +10,24 @@ export type PrepDefinition={id:string;name:string;icon:string;cue:Cue}
 
 export const PREP_GAMES:Record<PrepJob,readonly [PrepDefinition,PrepDefinition]>={
   train:[
-    {id:'train-parcels',name:'装包裹',icon:'📦',cue:'prep-train-parcels'},
-    {id:'train-tracks',name:'铺铁轨',icon:'🛤️',cue:'prep-train-tracks'},
+    {id:'train-parcels',name:'装包裹',icon:'parcel',cue:'prep-train-parcels'},
+    {id:'train-tracks',name:'铺铁轨',icon:'railTrack',cue:'prep-train-tracks'},
   ],
   boat:[
-    {id:'boat-letters',name:'分信件',icon:'✉️',cue:'prep-boat-letters'},
-    {id:'boat-route',name:'点浮标画航线',icon:'⛵',cue:'prep-boat-route'},
+    {id:'boat-letters',name:'分信件',icon:'envelope',cue:'prep-boat-letters'},
+    {id:'boat-route',name:'点浮标画航线',icon:'boat',cue:'prep-boat-route'},
   ],
   balloon:[
-    {id:'balloon-clouds',name:'云朵配对',icon:'☁️',cue:'prep-balloon-clouds'},
-    {id:'balloon-stars',name:'按住升气球',icon:'🎈',cue:'prep-balloon-stars'},
+    {id:'balloon-clouds',name:'云朵配对',icon:'cloud',cue:'prep-balloon-clouds'},
+    {id:'balloon-stars',name:'按住升气球',icon:'balloon',cue:'prep-balloon-stars'},
   ],
   windmill:[
-    {id:'windmill-fruit',name:'摆果干',icon:'🍎',cue:'prep-windmill-fruit'},
-    {id:'windmill-turn',name:'画圈转风车',icon:'🌬️',cue:'prep-windmill-turn'},
+    {id:'windmill-fruit',name:'摆果干',icon:'apple',cue:'prep-windmill-fruit'},
+    {id:'windmill-turn',name:'画圈转风车',icon:'wind',cue:'prep-windmill-turn'},
   ],
   beacon:[
-    {id:'beacon-listen',name:'听声音找图',icon:'👂',cue:'prep-beacon-listen'},
-    {id:'beacon-records',name:'自由排节目单',icon:'🎵',cue:'prep-beacon-records'},
+    {id:'beacon-listen',name:'听声音找图',icon:'ear',cue:'prep-beacon-listen'},
+    {id:'beacon-records',name:'自由排节目单',icon:'musicNote',cue:'prep-beacon-records'},
   ],
 }
 
@@ -46,7 +46,7 @@ const twoStepGames:Record<string,{icons:string[];names:string[];sources:XY[];tar
     sources:[[39,40],[35,80],[55,80]],targets:[[39,52],[55,52],[70,50]],
   },
   'boat-letters':{
-    icons:['🐻','🐱','🦆'],names:['小熊信件','小猫信件','小鸭信件'],
+    icons:['bear','cat','duck'],names:['小熊信件','小猫信件','小鸭信件'],
     sources:[[38,72],[52,79],[74,79]],targets:[[40,43],[58,43],[79,43]],
   },
   'balloon-clouds':{
@@ -54,7 +54,7 @@ const twoStepGames:Record<string,{icons:string[];names:string[];sources:XY[];tar
     sources:[[31,81],[50,81],[69,81]],targets:[[25,25],[54,31],[79,25]],
   },
   'windmill-fruit':{
-    icons:['🍎','🍊','🍐'],names:['苹果果篮','橘子果篮','梨果篮'],
+    icons:['apple','orangeFruit','pear'],names:['苹果果篮','橘子果篮','梨果篮'],
     sources:[[17,84],[50,84],[81,84]],targets:[[18,58],[49,58],[79,58]],
   },
 }
@@ -73,7 +73,7 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   const scene=(content:string)=>`<div class="prep-scene" style="background-image:url('${prepImage(sceneId)}')">${content}</div>`
   const shell=(content:string,progress:number,total:number)=>{
     host.innerHTML=`<div class="prep-game">
-      <div class="prep-game-title"><span class="prep-title-icon"><img src="${restJobIcon(options.job)}" alt=""></span><b>${definition.name}</b><button type="button" class="prep-hear" aria-label="再听玩法">${tileArt('👂')}</button></div>
+      <div class="prep-game-title"><span class="prep-title-icon"><img src="${restJobIcon(options.job)}" alt=""></span><b>${definition.name}</b><button type="button" class="prep-hear" aria-label="再听玩法">${shopArt('ear')}</button></div>
       <div class="prep-progress" aria-label="准备进度">${Array.from({length:total},(_,i)=>`<i class="${i<progress?'lit':''}"></i>`).join('')}</div>
       <div class="prep-play-area">${content}</div>
       <button type="button" class="prep-early">准备好了，直接出发 ➜</button>
@@ -99,9 +99,9 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     function render(){
       const target=step%3
       const source=hit('source',config.names[target],config.sources[target],21,23,
-        `<span class="scene-source-token">${config.icons[target]}</span>`,selected?'scene-selected':'scene-source-active')
+        `<span class="scene-source-token">${shopArt(config.icons[target])}</span>`,selected?'scene-selected':'scene-source-active')
       const targets=config.targets.map((point,index)=>hit('target'+index,config.names[index]+'的位置',point,22,25,
-        selected?`<span class="scene-target-token">${config.icons[index]}</span>`:'',selected?'scene-target-active':'scene-target-waiting')).join('')
+        selected?`<span class="scene-target-token">${shopArt(config.icons[index])}</span>`:'',selected?'scene-target-active':'scene-target-waiting')).join('')
       shell(scene(source+targets+`<div class="scene-caption">${selected?'再点图片里一样的地方':'先点发光的图片'}</div>`),step,rounds)
       const sourceButton=host.querySelector<HTMLButtonElement>('[data-hit=source]')!
       sourceButton.addEventListener('click',()=>{
@@ -215,11 +215,11 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   }
 
   function listen(){
-    const points:XY[]=[[39,42],[60,42],[80,42]],icons=['🥁','🔔','🐦'],names=['小鼓','铃铛','小鸟'],notes=['drum','bell','chirp']
+    const points:XY[]=[[39,42],[60,42],[80,42]],icons=['redDrum','bell','bluebird'],names=['小鼓','铃铛','小鸟'],notes=['drum','bell','chirp']
     function render(){
       const target=step%3
-      const cards=points.map((point,index)=>hit('sound'+index,names[index],point,20,31,`<span>${icons[index]}</span>`,'scene-sound-card')).join('')
-      shell(scene(cards+'<button type="button" class="scene-radio-replay" aria-label="再听声音">📻 👂</button>'),step,rounds)
+      const cards=points.map((point,index)=>hit('sound'+index,names[index],point,20,31,`<span>${shopArt(icons[index])}</span>`,'scene-sound-card')).join('')
+      shell(scene(cards+'<button type="button" class="scene-radio-replay" aria-label="再听声音">'+shopArt('radio')+shopArt('ear')+'</button>'),step,rounds)
       const play=()=>{if(options.sound())tapNote(notes[target])}
       host.querySelector<HTMLButtonElement>('.scene-radio-replay')!.addEventListener('click',play,{signal:controller.signal})
       host.querySelectorAll<HTMLButtonElement>('[data-hit^=sound]').forEach(button=>button.addEventListener('click',()=>{
@@ -232,7 +232,7 @@ export function mountRestPrep(host:HTMLElement,options:Options){
   }
 
   function records(){
-    const icons=['⭐','💗','🌿'],colors=['#6296c3','#db849d','#72a276']
+    const icons=['star','heart','leaf'],colors=['#6296c3','#db849d','#72a276']
     const sources:XY[]=[[36,80],[53,80],[71,80]],slots:XY[]=[[43,45],[56,45],[69,45]]
     const picked=new Set<number>(),order:(number|undefined)[]=[undefined,undefined,undefined]
     function place(index:number,slot:number){
@@ -248,10 +248,10 @@ export function mountRestPrep(host:HTMLElement,options:Options){
     function render(){
       const slotArt=slots.map((point,index)=>{
         const record=order[index]
-        return `<span class="scene-record-slot${record===undefined?'':' filled'}" data-town="slot${index}" style="left:${point[0]}%;top:${point[1]}%;--record:${record===undefined?'#fff6cf':colors[record]}">${record===undefined?'':icons[record]}</span>`
+        return `<span class="scene-record-slot${record===undefined?'':' filled'}" data-town="slot${index}" style="left:${point[0]}%;top:${point[1]}%;--record:${record===undefined?'#fff6cf':colors[record]}">${record===undefined?'':shopArt(icons[record])}</span>`
       }).join('')
       const discs=sources.map((point,index)=>hit('record'+index,['星星唱片','爱心唱片','树叶唱片'][index],point,17,22,
-        `<span style="--record:${colors[index]}">${picked.has(index)?'✓':icons[index]}</span>`,picked.has(index)?'scene-record-picked':'scene-record')).join('')
+        `<span style="--record:${colors[index]}">${picked.has(index)?'✓':shopArt(icons[index])}</span>`,picked.has(index)?'scene-record-picked':'scene-record')).join('')
       shell(scene(slotArt+discs+'<div class="scene-caption">把三张唱片拖到唱片架上，怎么排都好听</div>'),round,rounds)
       host.querySelectorAll<HTMLButtonElement>('[data-hit^=record]').forEach(button=>button.addEventListener('click',()=>{
         const index=Number(button.dataset.hit!.slice(6))

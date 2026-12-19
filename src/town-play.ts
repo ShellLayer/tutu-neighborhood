@@ -53,7 +53,7 @@ export function openTownPlay(dialog:HTMLDialogElement,key:TownKey|HandKey,place:
       const saved=await actions.save()
       if(controller.signal.aborted)return
       writing=false;tray.inert=false;stage.inert=false
-      if(!saved){view('请再保存一次',center,card('retry',['💾','再保存一次']));handle=()=>void write();return}
+    if(!saved){view('请再保存一次',center,card('retry',['📒','再保存一次']));handle=()=>void write();return}
       const destination=next==='dining'?['🍽️','去餐厅'] as const:next==='picnic'?['🪁','去公园野餐'] as const:next?.tile
       const onward=destination?card('next',destination):''
       const replay=repeatable?card('again',['↶','再玩一次']):''

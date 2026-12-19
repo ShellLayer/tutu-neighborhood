@@ -1,5 +1,6 @@
 import { child, icon } from './art'
 import { sticker } from './stickers'
+import { shopArt } from './shop-art'
 import { tourURL } from './tour-art'
 import { radio } from './home-radio'
 import { control, type Table } from './studio-controls'
@@ -199,7 +200,8 @@ const storyProps: Record<string, string> = {
   umbrella: 'umbrella', raincoat: 'raincoat', scope: 'telescope', lantern: 'lantern', wagon: 'wagon',
   basket: 'basket', conch: 'conch', starfish: 'starfish', jam: 'jam', drum: 'redDrum', bell: 'bell',
   butterfly: 'butterfly', fish: 'goldfish', water: 'watering', sun: 'sunflower', coat: 'raincoat',
-  scarf: 'scarf', cart: 'cart', jar: 'jar', torch: 'lantern', mirror: 'mirror', bubble: 'bubbles',
+  scarf: 'scarf', cart: 'cart', jar: 'jar', torch: 'lantern', mirror: 'mirrorIcon', bubble: 'bubbles',
+  honey: 'honey',
 }
 
 function weatherBits(kind: StoryWeather) {
@@ -247,7 +249,7 @@ export function comicBook(t:Table){
         `class="story-tab" role="tab" style="--book:${item.color}" aria-selected="${i===storyIndex}"`)
     ).join('')}</div>`
     const choiceButtons=story.options.map(opt=>{
-      const art=story.id==='rain'&&(opt.id==='umbrella'||opt.id==='raincoat')?sticker(opt.id,50):`<span class="story-opt-emoji">${opt.emoji}</span>`
+      const art=story.id==='rain'&&(opt.id==='umbrella'||opt.id==='raincoat')?sticker(opt.id,50):`<span class="story-opt-art">${shopArt(storyProps[opt.id] ?? opt.emoji)}</span>`
       return control(opt.id,opt.label,art+'<small>'+opt.label+'</small>','class="story-opt"')
     }).join('')
     const actions=page===1?`<div class="comic-choices">${choiceButtons}</div>`:control(page===3?'again':'next',page===3?'再看一遍':'下一页',page===3?icon('replay',24):'➜')
@@ -300,6 +302,9 @@ export function comicBook(t:Table){
 function recordArt(track:Track){
   if(track.cover){
     return `<div class="record-cover-photo" style="--label:${track.color}"><img alt="" loading="lazy" decoding="async" src="${esc(track.cover)}"></div>`
+  }
+  if(track.source==='builtin'){
+    return `<div class="record-cover-photo" style="--label:${track.color}"><img alt="" loading="eager" decoding="async" src="${tourURL('cover-'+track.id)}"></div>`
   }
   return `<svg aria-hidden="true" viewBox="0 0 120 105"><rect x="10" y="5" width="99" height="94" rx="10" fill="${track.color}"/><path d="M13 75q28-28 52-18t39-18v49q0 8-8 8H19q-6 0-6-6Z" fill="#ffefc7" opacity=".32"/><circle cx="60" cy="49" r="35" fill="#445d59"/><g fill="none" stroke="#6b7d6e"><circle cx="60" cy="49" r="30"/><circle cx="60" cy="49" r="25"/></g><circle cx="60" cy="49" r="19" fill="${track.color}"/><g transform="translate(45 36) scale(.54)">${weather(track.symbol)}</g></svg>`
 }
@@ -410,7 +415,7 @@ export function recordPlayer(t:Table){
       if(list)list.innerHTML=searchResults.map((song,idx)=>{
         const saved=tracks.some(item=>item.url===song.url)
         return `<div class="search-song">
-          ${song.cover?`<img alt="" loading="lazy" decoding="async" src="${esc(song.cover)}">`:'<i aria-hidden="true">🎵</i>'}
+    ${song.cover?`<img alt="" loading="lazy" decoding="async" src="${esc(song.cover)}">`:'<i aria-hidden="true">'+shopArt('musicNote')+'</i>'}
           <div class="song-meta"><b>${esc(song.name)}</b><small>${esc(song.artist)}</small></div>
           <div class="song-ops">
             ${control('preview:'+idx,'试听'+song.name,'▶','class="song-op"')}

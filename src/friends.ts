@@ -4,6 +4,7 @@ import { card, touch, shuffle, saveCreation, craftMaterial, craftPicture, type T
 import { bindDragToTargets } from './gesture'
 import { bindSlideCurtain } from './tactile'
 import { tapNote } from './music'
+import { shopArt } from './shop-art'
 
 const classmates=['friendBlue','friendGold','friendGreen']
 const studentNames=['乐乐','朵朵','小宇']
@@ -21,7 +22,7 @@ function passBall(t:TownTable){
   function show(){
     const friend=turns[round]
     const players=classmates.map((person,i)=>{
-      const request=i===friend&&!catching?'<b class="hand-up">✋</b>':''
+  const request=i===friend&&!catching?'<b class="hand-up">'+shopArt('waveHand')+'</b>':''
       return touch('pass'+i,'传给'+studentNames[i],cutout(person)+request,'playmate',catching)
     }).join('')
     const ball=touch('catch',catching?'接住皮球':'把球传给举手的朋友',cutout('playBall'),'rolling-ball '+(catching?'coming-back from-'+friend:''))
@@ -63,7 +64,7 @@ function hideSeek(t:TownTable){
     const buttons=spots.map((i,index)=>{
       const person=i===-1?'':cutout(classmates[i])
       const open=found.has(index)||empty.has(index)
-      return touch('look'+index,open?'找过啦':'拉开看看',person+(open&&i===-1?'🍃':'')+'<b>'+cutout(hiding[index])+'</b>'+
+  return touch('look'+index,open?'找过啦':'拉开看看',person+(open&&i===-1?shopArt('leaf'):'')+'<b>'+cutout(hiding[index])+'</b>'+
         (open?'':'<b class="peek-cover" aria-hidden="true"></b>'),'hiding-place',open)
     }).join('')
     const next=spots.findIndex((n,index)=>n!==-1&&!found.has(index))
@@ -99,7 +100,7 @@ function shareToys(t:TownTable){
     const players=classmates.map((person,i)=>{
       const selected=turns.includes(i)
       const holding=handed&&i===turns.at(-1)
-      const signal=holding?'<b class="took-toy">'+cutout(toy)+'</b>':selected?'<b class="happy-friend">💗</b>':''
+  const signal=holding?'<b class="took-toy">'+cutout(toy)+'</b>':selected?'<b class="happy-friend">'+shopArt('heart')+'</b>':''
       return touch('friend'+i,'借给'+studentNames[i],cutout(person)+signal,'playmate',handed||selected)
     }).join('')
     const center='<div class="share-circle">'+players+'</div>'
@@ -117,7 +118,7 @@ function shareToys(t:TownTable){
       }})
   }
   const choices=toys.map(([image,owned],i)=>touch('pick'+i,(owned?'书包里的':'教室的')+names[i],cutout(image)+
-    (owned?'<b>🎒</b>':''),'friend-choice')).join('')
+  (owned?'<b>'+shopArt('backpack')+'</b>':''),'friend-choice')).join('')
   t.view('选一个娃娃和大家分享',cheer(),choices,undefined,'pick'+Math.max(0,toys.findIndex(([,n])=>!!n)))
   t.voice('friendPick')
   t.listen(id=>{
@@ -148,7 +149,7 @@ export function classBlocks(t:TownTable){
     const helper='<div class="block-friend">'+cutout(classmates[pieces.size%3])+'<b>'+craftMaterial('togetherBlocks',chosen)+'</b></div>'
     const sites=[0,1,2].map(col=>touch('place'+col,'放到这里','＋','build-slot '+(pieces.has(col+3)?'upper':'lower'),pieces.has(col))).join('')
     const stage='<div class="friends-build">'+helper+'<div class="class-board">'+picture()+sites+'</div></div>'
-    const controls=blocksOffered+card('undo',['↶','退一步'],!pieces.size)+card('save',['📒','收好'],pieces.size<3)
+  const controls=blocksOffered+card('undo',['↶','退一步'],!pieces.size)+card('save',['📒','收好'],pieces.size<3)
     t.view(full?'放进作品盒吧':'接过积木，选一个位置',stage,controls,undefined,full?'save':'place'+[0,1,2].find(i=>!pieces.has(i+3)||pieces.size>=3&&!pieces.has(i)))
     bindDragToTargets({root:t.root,sourcesSelector:'[data-town^="block"]',targetsSelector:'.build-slot',
       signal:t.stepSignal(),foley:t.foley,onDrop:(id,target)=>{chosen=Number(id.slice(5));place(Number(target.slice(5)))}})
@@ -176,3 +177,4 @@ export function classBlocks(t:TownTable){
     render()
   })
 }
+

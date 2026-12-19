@@ -5,6 +5,7 @@ import { tapNote } from './music'
 import { itemArt } from './picnic-art'
 import {earnCoinsButton,spendCoins,walletBalance,walletPrices} from './wallet'
 import { caregivers, schoolStories, schoolSupplies, type SchoolSupply, type Caregiver, type SchoolTrip } from './state'
+import { shopArt } from './shop-art'
 import { card, shuffle, touch, type NextStop, type TownTable } from './town-table'
 import type { OutingGame } from './town-games'
 import { cutout, tourURL } from './tour-art'
@@ -123,7 +124,7 @@ function crossStreet(t:TownTable,trip:SchoolTrip,arrive:()=>void){
   function crossing(){
     const walker='<div class="street-pair crossing-'+step+'">'+walkers(trip.adult)+'</div>'
     const signal='<div class="walk-signal">'+cutout(green?'greenLight':'redLight')+'</div>'
-    const steps=[0,1,2].map(i=>touch('foot'+i,'和家人向前走','👣','footprint foot-'+i,!green||i!==step)).join('')
+    const steps=[0,1,2].map(i=>touch('foot'+i,'和家人向前走',shopArt('foot'),'footprint foot-'+i,!green||i!==step)).join('')
     t.view(green?'牵着手，点脚印一起走':'红灯，和家人等一等','<div class="school-crossing">'+signal+steps+walker+'</div>','',step,green?'foot'+step:undefined)
   }
   t.listen(id=>{
@@ -150,7 +151,7 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
   let seat=-1,buckled=false,boarding=false
   const price=walletPrices.busFare
   function fare(){
-    const cardArt='<div class="bus-fare-card"><span>🐰</span><b>胖兔公交卡</b><small>滴 · '+price+' 🪙</small></div>'
+    const cardArt='<div class="bus-fare-card"><span>'+shopArt('bunny')+'</span><b>胖兔公交卡</b><small>滴 · '+price+' 🪙</small></div>'
     t.view(`公交卡连接胖兔钱包 · 余额 ${walletBalance()} 🪙`,cardArt,
       touch('fare',`刷公交卡，支付${price}金币`,cutout('ticket')+'<b>滴！刷卡</b>','bus-card')+
       touch('walk','不坐车，免费牵手走路',cutout('handHold')+'<b>免费步行</b>','bus-walk'),undefined,'fare')
@@ -180,7 +181,7 @@ function bus(t:TownTable,adult:Caregiver,arrive:()=>void,walk:()=>void){
       if(id!=='fare')return
       const payment=spendCoins(price,'乘坐公交')
       if(!payment.ok){
-        t.view(`刷卡余额不足，还差 ${payment.missing} 🪙`,'<div class="bus-fare-card"><span>🐰</span><b>可以打工充值，也可以免费步行</b></div>',
+    t.view(`刷卡余额不足，还差 ${payment.missing} 🪙`,'<div class="bus-fare-card"><span>'+shopArt('bunny')+'</span><b>可以打工充值，也可以免费步行</b></div>',
           earnCoinsButton()+touch('walk','免费牵手走路',cutout('handHold')+'<b>免费步行</b>','bus-walk'))
         t.voice('fatBunnyNeedCoins')
         return
@@ -200,11 +201,11 @@ function hello(t:TownTable){
   const trip:SchoolTrip=t.life.schoolTrip?.stage==='outbound'?t.life.schoolTrip:
     {adult:'mother',transport:'walk',stage:'outbound',story:'draw',badge:0}
   t.backdrop(toySceneURL('school'))
-  t.view('老师早！',group(avatarIcon(240)+touch('teacher','和老师打招呼','👋','teacher-wave'),'morning-gate'),'',undefined,'teacher')
+    t.view('老师早！',group(avatarIcon(240)+touch('teacher','和老师打招呼',shopArt('waveHand'),'teacher-wave'),'morning-gate'),'',undefined,'teacher')
   t.voice('seeTeacher')
   t.listen(id=>{
     if(id!=='teacher')return
-    t.view('和'+caregivers[trip.adult]+'说再见',family(trip.adult),touch('wave','挥挥手','👋'),undefined,'wave')
+    t.view('和'+caregivers[trip.adult]+'说再见',family(trip.adult),touch('wave','挥挥手',shopArt('waveHand')),undefined,'wave')
     t.voice('teacherHello')
     t.listen(action=>{
       if(action!=='wave')return
@@ -245,7 +246,7 @@ function pickup(t:TownTable){
       let tries=0
       t.listen(who=>{
         if(who!==adult){t.voice(++tries===1?'checkAgain':'showGrownUp');return}
-        t.view('和老师挥挥手',family(adult),touch('wave','和老师说再见','👋'),undefined,'wave')
+    t.view('和老师挥挥手',family(adult),touch('wave','和老师说再见',shopArt('waveHand')),undefined,'wave')
         t.voice('sayBye')
         t.listen(next=>{
           if(next==='wave')chooseTransport(t,{...t.life.schoolTrip,stage:'inbound',adult,transport:'walk',story,badge:mark})
@@ -306,3 +307,4 @@ export function playOuting(t:TownTable,key:OutingGame){
   if(key==='dayStory')return shareDay(t)
   visitClinic(t,key)
 }
+

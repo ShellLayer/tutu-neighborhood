@@ -1,5 +1,6 @@
 import {canPay} from '../shared/wallet.mjs'
 import {loadFatBunny,saveFatBunny} from './fat-bunny-store'
+import { shopArt } from './shop-art'
 
 export {cartTotal,walletPrices} from '../shared/wallet.mjs'
 
@@ -31,5 +32,5 @@ export function walletNotice(price:number){
 }
 
 export function earnCoinsButton(){
-  return '<button type="button" class="wallet-earn" data-action="business" aria-label="去休息打工挣金币">🌿 去休息打工挣金币</button>'
+  return '<button type="button" class="wallet-earn" data-action="business" aria-label="去休息打工挣金币">'+shopArt('leaf','wallet-leaf')+' 去休息打工挣金币</button>'
 }
