@@ -166,7 +166,7 @@ export function mountPlaytimeGuard(options:{openParent:(onDone:()=>void)=>void;v
       idleBeforeHide=now-lastInputAt
       return
     }
-    const away=hiddenAt?now-hiddenAt:0
+    const away=hiddenAt?Math.max(0,now-hiddenAt):0
     const awayIdle=idleBeforeHide+away>=IDLE_MS
     if(awayIdle&&countedSinceInput>0){
       const before=loadPlaytime()
